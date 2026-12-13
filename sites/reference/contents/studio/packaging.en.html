@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Packaging &amp; VS Code Integration</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML follows a <strong>site package convention</strong> that gathers all configuration (<code>conf/</code>) and assets (<code>contents/</code>, <code>template/</code>) for a site into a single folder. Use <code>mghstudio</code> CLI subcommands to scaffold, ZIP-package, and extract sites.
+</p>
+
+<h2>Package Management Commands</h2>
+<p>
+  Run <code>init</code>, <code>pack</code>, and <code>unpack</code> via the bundled CLI wrapper (Windows: <code>.\bin\mghstudio.bat</code>, macOS: <code>./bin/mghstudio</code>).
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>Command (Windows Example)</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.\bin\mghstudio.bat init &lt;site-dir&gt;</code></td>
+      <td>Creates a new minimal site package (<code>conf/mghsite.json</code>, <code>mghtable.json</code>, <code>contents/</code>, <code>template/</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.\bin\mghstudio.bat pack &lt;site-dir&gt; [-o site.zip]</code></td>
+      <td>Bundles the specified site package into a ZIP archive for distribution or backup.</td>
+    </tr>
+    <tr>
+      <td><code>.\bin\mghstudio.bat unpack &lt;site.zip&gt; &lt;dest-dir&gt;</code></td>
+      <td>Extracts a ZIP package to the target directory and validates its configuration files.</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  * On macOS, replace <code>.\bin\mghstudio.bat</code> with <code>./bin/mghstudio</code>. When running directly with local PHP 8.3 in the development repository, use <code>php mghstudio/index.php ...</code>.
+</p>
+
+<h2>VS Code Integration (Simple Browser &amp; Auto-Refresh)</h2>
+<ol class="step-list">
+  <li>
+    <strong>Start the mghstudio server</strong>
+    In the terminal, run <code>.\bin\mghstudio.bat serve .\sites\reference --daemon</code> (on macOS: <code>./bin/mghstudio serve ./sites/reference --daemon</code>).
+  </li>
+  <li>
+    <strong>Open in VS Code's Simple Browser</strong>
+    Open the Command Palette (<code>Ctrl+Shift+P</code>), run <code>Simple Browser: Show</code>, and enter <code>http://127.0.0.1:5173/</code> to keep a live preview docked beside your editor.
+  </li>
+  <li>
+    <strong>Save files for automatic updates</strong>
+    Whenever you edit and save files under <code>conf/</code>, <code>contents/</code>, or <code>template/</code> in VS Code or via AI chat, <code>mghstudio</code> detects the changes and automatically runs integrity checks and refreshes the preview.
+  </li>
+</ol>
+
+<div class="callout tip">
+  <p class="callout-title">Security Boundary</p>
+  <p><code>mghstudio</code> binds exclusively to the local loopback interface (<code>127.0.0.1</code>). When publishing to production, run <code>.\bin\mghtool.bat release</code> (macOS: <code>./bin/mghtool release</code>) to automatically generate a clean release package with <code>mghstudio/</code> excluded.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>パッケージ化と VS Code 連携</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML では、1 サイトに必要な設定（<code>conf/</code>）と素材（<code>contents/</code>・<code>template/</code>）を 1 フォルダに集約する<strong>サイトパッケージ規約</strong>を採用しています。<code>mghstudio</code> の CLI サブコマンドでひな形作成・ZIP 化・展開を行えます。
+</p>
+
+<h2>パッケージ操作コマンド</h2>
+<p>
+  同梱の CLI ラッパー（Windows: <code>.\bin\mghstudio.bat</code>、macOS: <code>./bin/mghstudio</code>）から <code>init</code>・<code>pack</code>・<code>unpack</code> を実行できます。
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>コマンド（Windows 例）</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.\bin\mghstudio.bat init &lt;site-dir&gt;</code></td>
+      <td>最小構成のサイトパッケージ（<code>conf/mghsite.json</code>・<code>mghtable.json</code>・<code>contents/</code>・<code>template/</code>）を新規作成します。</td>
+    </tr>
+    <tr>
+      <td><code>.\bin\mghstudio.bat pack &lt;site-dir&gt; [-o site.zip]</code></td>
+      <td>指定したサイトパッケージを配布・バックアップ用の ZIP アーカイブにまとめます。</td>
+    </tr>
+    <tr>
+      <td><code>.\bin\mghstudio.bat unpack &lt;site.zip&gt; &lt;dest-dir&gt;</code></td>
+      <td>ZIP パッケージを指定ディレクトリへ展開し、設定ファイルの妥当性を検証します。</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  ※ macOS では <code>.\bin\mghstudio.bat</code> を <code>./bin/mghstudio</code> に読み替えてください。開発リポジトリ環境でローカルの PHP 8.3 から直接実行する場合は <code>php mghstudio/index.php ...</code> を使用します。
+</p>
+
+<h2>VS Code との連携（Simple Browser &amp; 自動リフレッシュ）</h2>
+<ol class="step-list">
+  <li>
+    <strong>mghstudio サーバーを起動する</strong>
+    ターミナルで <code>.\bin\mghstudio.bat serve .\sites\reference --daemon</code>（macOS は <code>./bin/mghstudio serve ./sites/reference --daemon</code>）を実行します。
+  </li>
+  <li>
+    <strong>VS Code の Simple Browser で開く</strong>
+    コマンドパレット（<code>Ctrl+Shift+P</code>）から <code>Simple Browser: Show</code> を実行し、<code>http://127.0.0.1:5173/</code> を入力すると、エディタの隣にプレビューを常駐表示できます。
+  </li>
+  <li>
+    <strong>ファイルを保存するだけで自動更新</strong>
+    VS Code のエディタや AI チャットで <code>conf/</code>・<code>contents/</code>・<code>template/</code> を編集・保存すると、<code>mghstudio</code> が変更を検知して自動的に整合性チェックとプレビューリフレッシュを実行します。
+  </li>
+</ol>
+
+<div class="callout tip">
+  <p class="callout-title">セキュリティ境界</p>
+  <p><code>mghstudio</code> は <code>127.0.0.1</code> のローカルループバック専用で動作します。本番公開時は <code>.\bin\mghtool.bat release</code>（macOS は <code>./bin/mghtool release</code>）を使うことで、<code>mghstudio/</code> を除外した安全な配布一式を自動生成できます。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

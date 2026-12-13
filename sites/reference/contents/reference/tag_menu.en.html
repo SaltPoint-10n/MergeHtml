@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Menu (mgh:MENU)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:MENU ... --&gt;</code> automatically generates five types of navigation UI from <code>groups[]</code> and <code>contents[]</code> in <code>mghtable.json</code>. The required JavaScript (<code>./mghmenu.js</code>) and default stylesheet (<code>./mghmenu.css</code>) are supplied automatically from built-in core assets, so you do not need to duplicate scripts in your site directory.
+</p>
+
+<h2>Syntax and Attributes by <code>type</code></h2>
+<table>
+  <colgroup>
+    <col style="width: 88px;">
+    <col style="width: 136px;">
+    <col style="width: 161px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></th>
+      <th style="white-space: nowrap;">Required</th>
+      <th style="white-space: nowrap;">Optional (Default)</th>
+      <th>Output Class &amp; Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">bar</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="bar"</code></td>
+      <td><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groupid</code> (default: children of level 0)</td>
+      <td><code>.menu_bar</code> — Outputs direct child groups under the specified <code>groupid</code> (or level 0 if omitted) as a horizontal menu bar. Automatically emits <code>./mghmenu.js</code> and <code>setMenuData(...)</code> for descendant groups/pages, expanding dropdowns according to <code>option.menuDropdown</code>, <code>option.menuBarPages</code>, and <code>width</code>. Multiple menu bars on the same page are supported; an unknown <code>groupid</code> outputs an empty string.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">content</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="content"</code></td>
+      <td>None</td>
+      <td><code>.ct_menu</code> — Lists visible pages in the current page's group in <code>mghtable.json</code> order (excluding pages with <code>option.hideInMenu: true</code>). The current page receives the <code>menu_select</code> class.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">route</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="route"</code></td>
+      <td>None</td>
+      <td><code>.rt_menu</code> — Outputs a breadcrumb trail from <code>root</code> down to the current group and current page (link target is always <code>_top</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">group</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="group"</code></td>
+      <td><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">level</code> (default <code>1</code>)<br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">expand</code> (default <code>""</code> / <code>"open"</code>)</td>
+      <td><code>.gr_menu</code> — Outputs a hierarchical group menu starting at <code>level</code> along the current route. Setting <code>expand="open"</code> expands all branches, and setting <code>option.groupMenuPages: true</code> on a group also displays its child pages in the tree.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">page</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="page"</code></td>
+      <td>None</td>
+      <td><code>.pg_menu</code> — Outputs "Previous Page / Current Page / Next Page" links following the <code>contents[]</code> order in the current group (pages with <code>option.hideInMenu: true</code> are still included in the prev/next sequence).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Global menu bar (expanded from under level 0) --&gt;
+&lt;nav&gt;&lt;!-- mgh:MENU type="bar" --&gt;&lt;/nav&gt;
+
+&lt;!-- Sub menu bar under a specific group (e.g., under the reference group) --&gt;
+&lt;nav&gt;&lt;!-- mgh:MENU type="bar" groupid="reference" --&gt;&lt;/nav&gt;
+
+&lt;!-- Breadcrumb trail --&gt;
+&lt;div class="breadcrumb"&gt;&lt;!-- mgh:MENU type="route" --&gt;&lt;/div&gt;
+
+&lt;!-- Sidebar: page list within the current group --&gt;
+&lt;!-- mgh:MENU type="content" --&gt;
+
+&lt;!-- Sidebar: expand all groups and pages at level 2 and below as a tree --&gt;
+&lt;!-- mgh:MENU type="group" level="2" expand="open" --&gt;
+
+&lt;!-- Previous / Next page navigation at the bottom of an article --&gt;
+&lt;!-- mgh:MENU type="page" --&gt;</code></pre>
+
+<h2>Interaction with <code>option</code> in <code>mghtable.json</code></h2>
+<table>
+  <colgroup>
+    <col style="width: 158px;">
+    <col style="width: 165px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Target</th>
+      <th style="white-space: nowrap;">Flag (Boolean Only)</th>
+      <th>Affected Menus &amp; Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groups[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">menuDropdown</code></td>
+      <td>Enables the dropdown arrow and click-to-expand behavior on <code>level: 1</code> groups in <code>type="bar"</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groups[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">menuBarPages</code></td>
+      <td>Includes pages directly belonging to the group inside the <code>type="bar"</code> dropdown (set to <code>false</code> to show only the group hierarchy).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groups[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groupMenuPages</code></td>
+      <td>Displays pages directly belonging to the group inside the <code>type="group"</code> tree.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">contents[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">hideInMenu</code></td>
+      <td>When <code>true</code>, excludes the page from <code>content</code>, <code>group</code>, and <code>bar</code> lists (direct URL access and <code>type="page"</code> prev/next navigation remain active).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Built-in Core Assets and Styling Customization</h2>
+<ul>
+  <li><strong>Automatic injection rule</strong> — Whenever any <code>mgh:MENU</code> tag is expanded, <code>./mghmenu.css</code> is automatically injected right before the first <code>&lt;link rel="stylesheet"&gt;</code> in the template (<code>type="bar"</code> also references <code>./mghmenu.js</code>). During static generation (<code>mghtool merge</code>), these assets are automatically copied to the output directory.</li>
+  <li><strong>Override via cascade (recommended)</strong> — Because your site's <code>style.css</code> is loaded after <code>./mghmenu.css</code>, you can override colors, spacing, borders, and other styles using standard CSS cascade rules.</li>
+  <li><strong>Full replacement</strong> — If your template explicitly links a stylesheet whose filename contains <code>menu.css</code>, automatic injection of the default <code>./mghmenu.css</code> is skipped.</li>
+</ul>
+
+<h3>Key CSS Selectors</h3>
+<ul>
+  <li><strong>Menu bar</strong>: <code>.menu_bar</code>, <code>.menu_bar td.menu</code>, <code>td.menu_active</code>, <code>td.menu_select</code>, <code>.menu_bar div.memu_item</code>, <code>td.menu_item</code></li>
+  <li><strong>Content / group menu</strong>: <code>.ct_menu</code>, <code>.gr_menu</code>, <code>td.menu_open</code>, <code>td.menu_open_select</code>, <code>td.menu_close</code>, <code>td.menu_close_select</code>, <code>td.menu</code>, <code>td.menu_select</code></li>
+  <li><strong>Breadcrumb / prev-next page</strong>: <code>.rt_menu</code>, <code>.pg_menu</code>, <code>.pg_menu td.prev</code>, <code>.pg_menu td.next</code></li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

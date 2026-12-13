@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>サイト固有設定（mghsite.json）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>sites/&lt;サイト名&gt;/conf/mghsite.json</code> は、サイト単位の振る舞いを定義する UTF-8（BOM なし）JSON ファイルです。ホスト名やポート番号を持たないため、ローカル編集（<code>mghstudio</code>）・ローカル確認（<code>mghserver</code>）・静的生成（<code>mghtool merge</code>）・本番公開のすべてでそのまま共有できます。
+</p>
+
+<h2>1. ルートおよび <code>site</code> セクション（基本設定）</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>"2.0.0"</code> 固定</td>
+      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.0.0"</code>）と厳密一致が必須です。</td>
+    </tr>
+    <tr>
+      <td><code>site.endpoint</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>空文字 <code>""</code>（ドメインルート）または <code>/</code> 始まりのパス（末尾 <code>/</code> なしに正規化）</td>
+      <td>サイトの URL パスプレフィックス（例: <code>"/reference"</code>）。<code>mghserver.json</code> の <code>origin</code> と結合して公開 URL（<code>webRoot</code>）が自動構築されます。</td>
+    </tr>
+    <tr>
+      <td><code>site.topPage</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>既定 <code>"/index.html"</code></td>
+      <td>エンドポイント基準のトップページパス。</td>
+    </tr>
+    <tr>
+      <td><code>site.docRoot</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>既定 <code>".."</code>（<code>mghsite.json</code> 基準の相対パス）</td>
+      <td><code>contents/</code>・<code>template/</code> を置くサイトルート。標準サイトパッケージでは <code>".."</code> を指定します。環境変数 <code>MGH_DOC_ROOT</code> で上書き可能です。</td>
+    </tr>
+    <tr>
+      <td><code>site.webAssetRoot</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>""</code>（空文字時は <code>docRoot</code> を使用）</td>
+      <td>公開素材（<code>contents/</code>・<code>template/</code>）を別ディレクトリに配置する場合の親ディレクトリ。</td>
+    </tr>
+    <tr>
+      <td><code>site.tableFile</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>"mghtable.json"</code>（<code>mghsite.json</code> 基準の相対パス）</td>
+      <td>使用する管理テーブル JSON ファイルのパス。</td>
+    </tr>
+    <tr>
+      <td><code>site.template</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>docRoot</code> 基準の相対パス（例: <code>"./template/reference"</code>）</td>
+      <td>管理テーブル内の <code>${template}</code> プレースホルダーに展開されるテンプレートディレクトリ。</td>
+    </tr>
+    <tr>
+      <td><code>site.defaultTitle</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>任意の文字列（空文字可）</td>
+      <td>通常ページ・エラー画面の既定タイトル。グループ表示名がある場合は末尾に付与されます。空文字の場合はテンプレート側の <code>&lt;title&gt;</code> を使用します。</td>
+    </tr>
+    <tr>
+      <td><code>site.docTypeRule</code></td>
+      <td>文字列 / 任意</td>
+      <td>PCRE2 正規表現（HTML5 推奨: <code>"^&lt;!DOCTYPE html&gt;$"</code>）、空文字で無効</td>
+      <td>取り込む本文 HTML の先頭行を検証する正規表現。一致しない本文 HTML はエラーとして検出されます。</td>
+    </tr>
+    <tr>
+      <td><code>site.writeState</code></td>
+      <td>真偽値 / 任意</td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>Web 公開時のアクセスカウンタ・バナー位置・日別アクセスログ・アクセス集計の自動更新を有効にします。<code>false</code> にした場合はアクセスカウンタの加算やアクセス集計（ランキング）が行われません（保存済みデータの読み取り表示のみ）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. <code>pathConvert</code> セクション（パス自動変換）</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pathConvert.img</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>HTML の <code>src</code> 属性（<code>&lt;img&gt;</code>・<code>&lt;script&gt;</code> 等）のパス自動変換を有効にします。</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.background</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>HTML の <code>background</code> 属性のパス自動変換を有効にします。</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.href</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>HTML の <code>href</code> 属性（<code>&lt;a&gt;</code>・<code>&lt;link&gt;</code> 等）のパス自動変換を有効にします。</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.url</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>CSS 内の <code>url(...)</code> 参照のパス自動変換を有効にします。</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.absolute</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>false</code>）</td>
+      <td>変換後の出力形式。<code>false</code> で相対パス、<code>true</code> で絶対パスとして出力します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. <code>replaceWord</code> セクション（文字列置換）</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>replaceWord</code></td>
+      <td>オブジェクト / 任意</td>
+      <td>既定 <code>{}</code>（<code>{ "正規表現": "置換文字列" }</code> 形式）</td>
+      <td>すべての <code>mgh</code> タグ展開後に適用する正規表現置換マップ。置換値の HTML 特殊文字は自動的にエスケープされます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4. <code>counter</code> / <code>banner</code> セクション（カウンタ・バナー）</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>counter.file</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>既定 <code>"../runtime/data/counter.dat"</code>（空文字で無効）</td>
+      <td>アクセスカウンタ状態ファイルの保存先（<code>mghsite.json</code> 基準の相対パス）。サーバー側で <code>dataDir</code> が指定されている場合は自動的に <code>dataDir</code> 配下へリマップされます。</td>
+    </tr>
+    <tr>
+      <td><code>counter.useCookie</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>Cookie による同日重複カウント防止（有効期限 24 時間）を有効にします。</td>
+    </tr>
+    <tr>
+      <td><code>counter.ipRestriction</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>Cookie が利用できない場合の同一 IP からの再加算を制限します（直近最大 50 件を保持）。</td>
+    </tr>
+    <tr>
+      <td><code>counter.commaSeparate</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>カウンタ表示を 3 桁ごとにカンマ区切りでフォーマットします。</td>
+    </tr>
+    <tr>
+      <td><code>counter.fixedNumber</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>0</code> 以上（既定 <code>9</code>）</td>
+      <td>カウンタ数値をゼロ埋めする最小桁数。</td>
+    </tr>
+    <tr>
+      <td><code>banner.counterFile</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>既定 <code>"../runtime/data/banner_counter.dat"</code></td>
+      <td>ローテーションバナー（<code>&lt;!-- mgh:BANNER --&gt;</code>）の次回表示位置を保存する状態ファイル。<code>dataDir</code> 指定時は自動リマップされます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. <code>accessReport</code> セクション（アクセスログ・ランキング）</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>accessReport.logFile</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>""</code>（例: <code>"../runtime/data/access_%s.log"</code>、空文字で無効）</td>
+      <td>日別アクセスログの保存先パス。<code>%s</code> は日付（<code>YYYYMMDD</code>）に展開されます。<code>dataDir</code> 指定時は自動リマップされます。</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.logCount</code></td>
+      <td>整数 / 任意</td>
+      <td><code>1</code> 以上（既定 <code>31</code>）</td>
+      <td>保持する日別アクセスログの世代数（日数）。超過した古いログは自動削除されます。</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.reportFile</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>"../runtime/data/access_report.dat"</code></td>
+      <td>アクセスランキング集計結果の保存先ファイル。<code>dataDir</code> 指定時は自動リマップされます。</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.sumDays</code></td>
+      <td>整数 / 任意</td>
+      <td><code>1</code> 以上（既定 <code>7</code>）</td>
+      <td>昨日からさかのぼって累積集計する日数。</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.excludeContents</code></td>
+      <td>文字列配列 / <strong>必須</strong></td>
+      <td><code>contentid</code> の文字列配列（既定 <code>["top"]</code>）</td>
+      <td>アクセスランキングの集計対象から除外する <code>contentid</code> の一覧。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例（<code>sites/reference/conf/mghsite.json</code>）</h2>
+<pre><code>{
+  "configVer": "2.0.0",
+  "site": {
+    "endpoint": "/reference",
+    "topPage": "/index.html",
+    "docRoot": "..",
+    "webAssetRoot": "",
+    "tableFile": "mghtable.json",
+    "template": "./template/reference",
+    "defaultTitle": "Merge HTML リファレンス",
+    "docTypeRule": "^&lt;!DOCTYPE html&gt;$",
+    "writeState": true
+  },
+  "pathConvert": {
+    "img": true,
+    "background": true,
+    "href": true,
+    "url": true,
+    "absolute": false
+  },
+  "replaceWord": {},
+  "counter": {
+    "file": "../runtime/data/counter.dat",
+    "useCookie": true,
+    "ipRestriction": true,
+    "commaSeparate": true,
+    "fixedNumber": 9
+  },
+  "banner": {
+    "counterFile": "../runtime/data/banner_counter.dat"
+  },
+  "accessReport": {
+    "logFile": "../runtime/data/access_%s.log",
+    "logCount": 31,
+    "reportFile": "../runtime/data/access_report.dat",
+    "sumDays": 7,
+    "excludeContents": ["top"]
+  }
+}</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

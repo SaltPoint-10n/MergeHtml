@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 2: 本文・取込・値・URL（CONTENT / IMPORT / GROUP）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>CONTENT</code>・<code>IMPORT</code>・<code>GROUP</code> の 3 タグは、HTML 部品の取り込み・管理テーブル（<code>mghtable.json</code>）のメタデータ出力・内部リンク URL 生成を担います。
+</p>
+
+<h2>属性仕様</h2>
+<table>
+  <thead>
+    <tr>
+      <th>タグ</th>
+      <th>必須属性</th>
+      <th>任意属性</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:CONTENT</code></td>
+      <td><code>type="title|body|value" key="..."</code> または <code>type="url" target="..."</code></td>
+      <td>なし</td>
+      <td>現在ページの部品タイトル／本文取込、テーブル値出力、指定 ID のリンク URL 生成</td>
+    </tr>
+    <tr>
+      <td><code>mgh:IMPORT</code></td>
+      <td><code>type="title|body" src="..."</code></td>
+      <td><code>pageid</code>, <code>contentid</code></td>
+      <td><code>docRoot</code> 基準パスで指定した HTML ファイルのタイトル／本文を直接取込</td>
+    </tr>
+    <tr>
+      <td><code>mgh:GROUP</code></td>
+      <td><code>type="value" key="..."</code></td>
+      <td><code>level</code>（省略時は現在グループ）</td>
+      <td>現在の親子経路上のグループ定義から指定キーを HTML エスケープ出力</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/layers.svg" alt="">
+  1. 複数スロットの本文・タイトル取込（CONTENT title / body）
+</h2>
+<p>
+  このページの <code>mghtable.json</code> レコードには <code>content1</code> と <code>content2</code>（<code>contents/com/note_slot.ja.html</code>）の 2 スロットが登録されています。
+</p>
+<pre><code>&lt;p&gt;第 2 スロットのタイトル: &lt;!-- mgh:CONTENT type="title" key="content2" --&gt;&lt;/p&gt;
+&lt;!-- mgh:CONTENT type="body" key="content2" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <p>第 2 スロットのタイトル: <strong><!-- mgh:CONTENT type="title" key="content2" --></strong></p>
+  <!-- mgh:CONTENT type="body" key="content2" -->
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/code.svg" alt="">
+  2. 外部ファイルの直接取込（IMPORT title / body）
+</h2>
+<pre><code>&lt;p&gt;スニペット名: &lt;!-- mgh:IMPORT type="title" src="contents/com/snippet.ja.html" --&gt;&lt;/p&gt;
+&lt;!-- mgh:IMPORT type="body" src="contents/com/snippet.ja.html" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <p>スニペット名: <strong><!-- mgh:IMPORT type="title" src="contents/com/snippet.ja.html" --></strong></p>
+  <!-- mgh:IMPORT type="body" src="contents/com/snippet.ja.html" -->
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/book.svg" alt="">
+  3. テーブル値出力（CONTENT value / GROUP value）と内部リンク（CONTENT url）
+</h2>
+<p>
+  <code>mgh:CONTENT</code> と <code>mgh:GROUP</code> は、管理テーブル <code>conf/mghtable.json</code> の <code>pages[]</code>・<code>groups[]</code> レコード（および各レコード内の <code>contents.&lt;contentid&gt;</code> パターン別属性マップ）から値を引き出します。
+  以下は、<strong>このページ（<code>lesson_content</code>）で実際に参照している <code>conf/mghtable.json</code> の抜粋</strong>です。
+</p>
+
+<h3>参照元メタデータのサンプル（<code>conf/mghtable.json</code> 抜粋）</h3>
+<pre><code>{
+  "version": "2.0.0",
+  "groups": [
+    {
+      "level": 0,                                // ← ④ level="0"（ルートグループ）に一致
+      "parent": "",
+      "groupid": "root",
+      "url": "&lt;!-- mgh:CONTENT type='url' target='top' --&gt;",
+      "target": "_top",
+      "contents": {
+        "ja": {                                  // ← 現在ページの contentid（"ja"）に一致（default 不要）
+          "caption": "チュートリアル"              // ← ④ GROUP type="value" key="caption" level="0"
+        }
+      }
+    },
+    {
+      "level": 1,
+      "parent": "root",
+      "groupid": "content",                      // ← 現在ページの groupid と一致（現在グループ）
+      "option": {
+        "menuDropdown": false,
+        "menuBarPages": false,
+        "groupMenuPages": true
+      },
+      "width": 115,
+      "url": "&lt;!-- mgh:CONTENT type='url' target='lesson_content' --&gt;",
+      "target": "_top",
+      "contents": {
+        "ja": {                                  // ← パターン別属性マップ（グループ共通属性へ上書き適用）
+          "caption": "2. 取込・値",
+          "subtitle": "CONTENT / IMPORT / GROUP タグ" // ← ③ GROUP type="value" key="subtitle"（カスタムキー）
+        }
+      }
+    }
+  ],
+  "pages": [
+    {
+      "groupid": "content",
+      "pageid": "lesson_content",                // ← 現在表示中のページレコード
+      "template": "${template}/page.html",
+      "contents": {
+        "ja": {                                  // ← 現在のコンテンツパターン（contentid="ja"）
+          "caption": "Lesson 2: 本文・取込・値・URL（CONTENT / IMPORT / GROUP）", // ← ① CONTENT type="value" key="caption"
+          "default": true,
+          "content1": "contents/lesson2_content.ja.html",
+          "content2": "contents/com/note_slot.ja.html", // ← ⑥ セクション1の CONTENT type="title|body" key="content2"
+          "badge": "Lesson 2",
+          "author": "Merge HTML Team",           // ← ② CONTENT type="value" key="author"（カスタムキー）
+          "width": 260,
+          "lastupd": "2026/12/06"
+        }
+      }
+    },
+    {
+      "groupid": "menu",
+      "pageid": "lesson_menu",                   // ← ⑤ CONTENT type='url' target='lesson_menu' の遷移先 pageid
+      "template": "${template}/page.html",
+      "contents": {
+        "ja": {
+          "caption": "Lesson 3-1: ナビゲーション（MENU 全 5 種）",
+          "default": true
+        }
+      }
+    }
+  ]
+}</code></pre>
+<p style="font-size:0.86rem;color:var(--mgh-text-subtle);margin-top:-6px;">
+  ※ <code>// ← ①</code> などの注釈は説明用です。実際の JSON ファイルにはコメントを書かずに記述します。<br>
+  ※ <code>groups[].contents</code> は任意です。現在ページの <code>contentid</code> に一致するエントリの <code>caption</code>・<code>width</code>・<code>option</code>・カスタムキー等がグループ共通属性へ上書き適用されます（<code>default</code> キーは不要。一致キーがない場合はトップレベル <code>caption</code> または <code>contents</code> 先頭エントリへフォールバックします）。
+</p>
+
+<h3>タグとメタデータの対応表</h3>
+<table>
+  <colgroup>
+    <col style="width: 52px;">
+    <col style="width: 38%;">
+    <col style="width: 32%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">番号</th>
+      <th>テンプレート／本文のタグ記述</th>
+      <th>リンク先のメタデータ箇所（<code>conf/mghtable.json</code>）</th>
+      <th>補足</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>①</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;</code></td>
+      <td><code>pages</code> の現在ページ（<code>pageid="lesson_content"</code>）→ <code>contents.ja.caption</code></td>
+      <td>標準キーの値を HTML エスケープ出力</td>
+    </tr>
+    <tr>
+      <td><strong>②</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="author" --&gt;</code></td>
+      <td><code>pages</code> の現在ページ（<code>pageid="lesson_content"</code>）→ <code>contents.ja.author</code></td>
+      <td>任意のカスタムキーもそのまま参照可能</td>
+    </tr>
+    <tr>
+      <td><strong>③</strong></td>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;</code></td>
+      <td><code>groups</code> の現在グループ（<code>groupid="content"</code>）→ <code>contents.ja.subtitle</code></td>
+      <td><code>level</code> 省略時は現在ページの所属グループを参照（<code>contents.&lt;contentid&gt;</code> があれば上書き適用）</td>
+    </tr>
+    <tr>
+      <td><strong>④</strong></td>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;</code></td>
+      <td><code>groups</code> の親子経路上で <code>level=0</code>（<code>groupid="root"</code>）→ <code>contents.ja.caption</code></td>
+      <td><code>level</code> 指定で親・ルート階層のグループを参照</td>
+    </tr>
+    <tr>
+      <td><strong>⑤</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type='url' target='lesson_menu' --&gt;</code></td>
+      <td><code>pages</code> 内の <code>pageid="lesson_menu"</code> レコード</td>
+      <td>動的配信／静的出力に応じて遷移先 URL を自動生成（<code>target="pageid/contentid"</code> でパターン指定も可）</td>
+    </tr>
+    <tr>
+      <td><strong>⑥</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type="title|body" key="content2" --&gt;</code></td>
+      <td><code>pages</code> の現在ページ（<code>pageid="lesson_content"</code>）→ <code>contents.ja.content2</code></td>
+      <td>セクション 1 で参照している第 2 スロットのファイルパス</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>記述例とライブ展開結果</h3>
+<p>HTML の二重引用符属性内（<code>href="..."</code>）では、単一引用符 <code>'</code> を使うとエディタの構文エラーを防げます。</p>
+<pre><code>&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;               &lt;!-- ① pages[lesson_content].contents.ja.caption --&gt;
+&lt;!-- mgh:CONTENT type="value" key="author" --&gt;                &lt;!-- ② pages[lesson_content].contents.ja.author --&gt;
+&lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;                &lt;!-- ③ groups[content].contents.ja.subtitle --&gt;
+&lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;       &lt;!-- ④ groups[root(level=0)].contents.ja.caption --&gt;
+&lt;a href="&lt;!-- mgh:CONTENT type='url' target='lesson_menu' --&gt;"&gt;   &lt;!-- ⑤ pages[lesson_menu] の URL --&gt;
+  次のレッスンへ
+&lt;/a&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>① CONTENT type="value" key="caption"<br><small>pages[lesson_content].contents.ja.caption</small></dt><dd><!-- mgh:CONTENT type="value" key="caption" --></dd></div>
+    <div class="value-preview-item"><dt>② CONTENT type="value" key="author"<br><small>pages[lesson_content].contents.ja.author</small></dt><dd><!-- mgh:CONTENT type="value" key="author" --></dd></div>
+    <div class="value-preview-item"><dt>③ GROUP type="value" key="subtitle"<br><small>groups[content].contents.ja.subtitle</small></dt><dd><!-- mgh:GROUP type="value" key="subtitle" --></dd></div>
+    <div class="value-preview-item"><dt>④ GROUP type="value" key="caption" level="0"<br><small>groups[root].contents.ja.caption</small></dt><dd><!-- mgh:GROUP type="value" key="caption" level="0" --></dd></div>
+  </dl>
+  <p style="margin-top:12px;">⑤ 生成されたリンク（<code>pageid="lesson_menu"</code>）: <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_menu' -->">Lesson 3-1: ナビゲーションへ進む &rarr;</a></p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

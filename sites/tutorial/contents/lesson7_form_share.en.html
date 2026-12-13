@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 7-2: Cross-Page Value Sharing (state &amp; type='value')</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  This page uses the same <code>state="tutorial_profile"</code> identifier as <a href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">Lesson 7-1</a>.
+  Values saved on Lesson 7-1 are loaded directly here, and edits submitted on this page are reflected back on Lesson 7-1 as well.
+</p>
+
+<h2>Markup Example</h2>
+<pre><code>&lt;p&gt;Welcome, &lt;!-- mgh:FORM type="value" state="tutorial_profile" name="username" default="Guest" --&gt;!&lt;/p&gt;
+&lt;p&gt;Selected topics: &lt;!-- mgh:FORM type="value" state="tutorial_profile" name="topics" default="None" separator=" / " --&gt;&lt;/p&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Values Carried Over from Lesson 7-1</div>
+  <p style="font-size:1.05rem;">
+    Welcome, <strong><!-- mgh:FORM type="value" state="tutorial_profile" name="username" default="Guest" --></strong>!
+  </p>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>Email Address</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="email" default="(Not entered)" --></dd></div>
+    <div class="value-preview-item"><dt>Years of Experience</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="years" default="(Not entered)" --></dd></div>
+    <div class="value-preview-item"><dt>Start Date</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="start_date" default="(Not entered)" --></dd></div>
+    <div class="value-preview-item"><dt>Theme Color</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="fav_color" default="#2563eb" --></dd></div>
+    <div class="value-preview-item"><dt>Topics of Interest</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="topics" default="(None selected)" separator=" / " --></dd></div>
+    <div class="value-preview-item"><dt>Memo</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="memo" default="(Not entered)" multiline="true" --></dd></div>
+  </dl>
+</div>
+
+<h2>Update Shared Values from This Page</h2>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Edit the Same state="tutorial_profile" from Another Page</div>
+  <form class="mgh-form-demo" autocomplete="off">
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="field-label">Update Name (<code>state="tutorial_profile"</code>)</label>
+        <!-- mgh:FORM type="text" state="tutorial_profile" name="username" autocomplete="off" placeholder="Try changing from another page" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">Update Memo</label>
+        <!-- mgh:FORM type="text" state="tutorial_profile" name="memo" autocomplete="off" placeholder="Changes also appear on Lesson 7-1" -->
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-submit" type="submit">Update Shared Values</button>
+      <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">&larr; Return to Lesson 7-1 to Verify</a>
+    </div>
+  </form>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

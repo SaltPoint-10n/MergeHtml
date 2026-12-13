@@ -1,0 +1,13 @@
+{
+    "description": "Merge HTML site renderer and command-line tools",
+    "require": {
+        "php": ">=8.3",
+        "ext-dom": "*",
+        "mensbeam/html-parser": "^1.4.6"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        }
+    }
+}

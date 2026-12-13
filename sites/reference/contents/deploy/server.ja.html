@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>mghserver での動的公開（1 フォルダ完結デプロイ）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  PHP 8.3 が動作する Web サーバー（Apache / Nginx + PHP-FPM / さくらのレンタルサーバなど）では、<code>mghserver</code> を用いてサイトを動的配信できます。サイト内検索（<code>/search</code>）・カウンタ・アクセスランキング・ローテーションバナー・状態保持フォーム（<code>mgh:FORM</code>）をフル活用でき、<code>mghtool release</code> で生成した<strong>1 フォルダ完結の公開パッケージ</strong>をそのままアップロードするだけで稼働します。
+</p>
+
+<h2>公開パッケージ構成</h2>
+<div class="diagram-box">
+  <img src="./images/deploy-5areas.ja.svg" alt="公開入口と非公開領域を分離したデプロイ構成図">
+  <p class="diagram-caption">公開入口（public/）と非公開領域（conf/・app/・sites/・data/・logs/）を分離し、各非公開フォルダに保護用 .htaccess を自動配置</p>
+</div>
+
+<h2>公開パッケージの生成（<code>mghtool release</code>・バッチ起動）</h2>
+<p>
+  あらかじめ <code>mghstudio</code> の「リリース」タブで公開先別のリリースコンフィグセット（<code>mghstudio/conf/releases/&lt;name&gt;.json</code>、<code>configVer: "2.0.0"</code>）を作成し、<code>mghtool release</code> で公開パッケージを生成します（<code>mghstudio/</code>・<code>mghtool/</code>・<code>runtime/</code> は自動で除外されます）。
+</p>
+
+<pre><code># Windows（バッチ起動）
+.\bin\mghtool.bat release -f --config=.\mghstudio\conf\releases\prod.json
+.\bin\mghtool.bat release -f --config=.\mghstudio\conf\releases\prod.json --output=.\dist\prod
+
+# macOS（シェル起動）
+./bin/mghtool release -f --config=./mghstudio/conf/releases/prod.json
+./bin/mghtool release -f --config=./mghstudio/conf/releases/prod.json --output=./dist/prod</code></pre>
+
+<p>生成された <code>dist/prod/</code> には以下がすべて揃っており、そのままサーバーへアップロードできます。</p>
+<pre><code>dist/prod/
+├─ .htaccess               # ルート書き換え（public/ へ振り分け・任意で HTTPS 転送）
+├─ public/
+│  ├─ index.php            # Web エントリポイント
+│  └─ .htaccess
+├─ conf/mghserver.json     # 公開用サーバー設定（configVer: "2.0.0"）+ 保護 .htaccess
+├─ app/                    # mghcore/・mghserver/・vendor/ + 保護 .htaccess
+├─ sites/&lt;site&gt;/           # 対象サイト（runtime/・html/ 除外）+ 保護 .htaccess
+├─ data/                   # 永続データ空枠（カウンタ・ログ・form_state）+ 保護 .htaccess
+└─ logs/                   # 診断ログ空枠 + 保護 .htaccess</code></pre>
+
+<h2>ローカルでの事前確認（<code>mghtool serve</code>）</h2>
+<pre><code># Windows
+.\bin\mghtool.bat serve --site=.\sites --port=5080
+
+# macOS
+./bin/mghtool serve --site=./sites --port=5080</code></pre>
+
+<h2>Web サーバー別の設定ポイント</h2>
+<table>
+  <colgroup>
+    <col style="width: 30%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>サーバー</th>
+      <th>設定のポイント</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Apache / さくらのレンタルサーバ</strong></td>
+      <td><code>mod_rewrite</code> と <code>AllowOverride FileInfo</code> を有効にし、同梱の <code>.htaccess</code> をそのまま利用します。PHP バージョンは 8.3、<code>php.ini</code> は <code>date.timezone = "Asia/Tokyo"</code>・<code>display_errors = Off</code> を推奨します。</td>
+    </tr>
+    <tr>
+      <td><strong>Nginx + PHP-FPM</strong></td>
+      <td>同梱の <code>conf/nginx-public.conf.example</code> を参考に、ドキュメントルートを <code>public/</code> へ向け、リクエストを <code>index.php</code> へ渡します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>日常の更新とマルチサイト運用</h2>
+<ul>
+  <li><strong>サイト更新</strong> — 新しいサイトフォルダを <code>sites/&lt;site&gt;/</code> へ差し替えるか、<code>conf/mghserver.json</code> の <code>siteDir</code> を切り替えるだけで更新できます（<code>data/</code> 配下のカウンタ・ログは維持されます）。</li>
+  <li><strong>メンテナンス停止</strong> — <code>conf/mghserver.json</code> の拡張形式 <code>sites[]</code> で対象サイトの <code>"enabled": false</code> を設定すると HTTP 503（<code>Retry-After: 300</code>）を返せます。</li>
+  <li><strong>マルチサイト配信</strong> — <code>sites/</code> 配下に複数サイトを配置するだけで、各サイトの <code>site.endpoint</code> に応じて自動ルーティングされます。</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

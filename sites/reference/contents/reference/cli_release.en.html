@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>release Command</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  The <code>release</code> command automatically builds a <strong>self-contained single-folder release package</strong> ready to upload directly to a production web server (such as Sakura Rental Server or Apache), based on a <a href="<!-- mgh:CONTENT type='url' target='ref_config_release' -->">release config set (<code>mghstudio/conf/releases/&lt;name&gt;.json</code>)</a>.
+</p>
+
+<h2>Syntax and Options</h2>
+<pre><code>.\bin\mghtool.bat release --config=&lt;path&gt; [--output=&lt;dir&gt;] [-f] [--lang=&lt;code&gt;]</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Required / Optional</th>
+      <th>Default / Accepted Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--config=&lt;path&gt;</code> / <code>-c &lt;path&gt;</code></td>
+      <td><strong>Required</strong></td>
+      <td>Release config set JSON with <code>configVer: "2.0.0"</code></td>
+      <td>Release configuration file defining the production origin, included sites, <code>dataDir</code>, and log/lock settings.</td>
+    </tr>
+    <tr>
+      <td><code>--output=&lt;dir&gt;</code> / <code>-o &lt;dir&gt;</code></td>
+      <td>Optional</td>
+      <td>Defaults to <code>release.outputDir</code> in the release config</td>
+      <td>Overrides the output directory for the release package.</td>
+    </tr>
+    <tr>
+      <td><code>-f</code></td>
+      <td>Optional</td>
+      <td>Enabled when flag is passed</td>
+      <td>Overwrites the output directory without prompting even if it already exists.</td>
+    </tr>
+    <tr>
+      <td><code>--lang=&lt;code&gt;</code> / <code>-l &lt;code&gt;</code></td>
+      <td>Optional</td>
+      <td>Default <code>en</code> (use <code>ja</code> for Japanese)</td>
+      <td>Specifies the language for build logs and generated documentation.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Generated Single-Folder Release Package Structure</h2>
+<pre><code>&lt;outputDir&gt;/
+├─ public/                  # Public web document root (.htaccess / index.php, etc.)
+├─ conf/
+│  └─ mghserver.json        # Production server config auto-generated from the release config
+├─ mghcore/                 # Core rendering engine
+├─ mghserver/               # Dynamic web server runtime
+├─ sites/
+│  └─ &lt;target-site&gt;/        # Bundled site packages (runtime/ excluded)
+├─ data/                    # Persistent data area (counters, logs, locks)
+└─ logs/                    # Diagnostic log area</code></pre>
+
+<h2>Examples</h2>
+<pre><code># Generate a release package from a release config set (overwriting existing output)
+.\bin\mghtool.bat release -f --config=.\mghstudio\conf\releases\sakura-prod.json --lang=en
+
+# Build temporarily to a different output folder
+.\bin\mghtool.bat release -f --config=.\mghstudio\conf\releases\sakura-prod.json --output=.\dist\staging</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">Running from the <code>mghstudio</code> GUI</p>
+  <p>
+    In the "Release" view of <code>mghstudio</code>, you can edit and save release config sets, run <code>mghtool release</code> with one click, and automatically open the generated output folder directly from the GUI.
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

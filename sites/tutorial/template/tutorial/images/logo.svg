@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Merge HTML">
+  <defs>
+    <linearGradient id="mgh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="55%" stop-color="#1d9bf0"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="mgh-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="mgh-fold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="mgh-code" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="mgh-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- 角丸スクエアバッジ -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#mgh-bg)"/>
+
+  <!-- 背面ドキュメントカード -->
+  <rect x="24" y="32" width="68" height="76" rx="9" fill="url(#mgh-back)" filter="url(#mgh-shadow)"/>
+
+  <!-- 前面ドキュメントカード（右上折り目） -->
+  <path d="M 43 22 H 83 L 103 42 V 91 Q 103 99 95 99 H 43 Q 35 99 35 91 V 30 Q 35 22 43 22 Z" fill="#ffffff" filter="url(#mgh-shadow)"/>
+  <!-- エメラルド折り目フラップ -->
+  <path d="M 83 22 L 103 42 H 90 Q 83 42 83 35 Z" fill="url(#mgh-fold)"/>
+
+  <!-- HTML 山括弧 < > -->
+  <path d="M 62 52 L 50 64 L 62 76" fill="none" stroke="url(#mgh-code)" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M 76 52 L 88 64 L 76 76" fill="none" stroke="url(#mgh-code)" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
+</svg>

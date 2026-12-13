@@ -1,0 +1,904 @@
+{
+    "version": "2.0.0",
+    "groups": [
+        {
+            "level": 0,
+            "parent": "",
+            "groupid": "root",
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"top\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Home"
+                },
+                "ja": {
+                    "caption": "トップ"
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "top",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"top\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Home",
+                    "width": 85
+                },
+                "ja": {
+                    "caption": "トップ",
+                    "width": 90
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "guide",
+            "option": {
+                "menuDropdown": true,
+                "menuBarPages": true,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"guide_overview\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Getting Started",
+                    "width": 145
+                },
+                "ja": {
+                    "caption": "はじめに",
+                    "width": 110
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "studio",
+            "option": {
+                "menuDropdown": true,
+                "menuBarPages": true,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"studio_overview\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "mghstudio",
+                    "width": 115
+                },
+                "ja": {
+                    "caption": "mghstudio",
+                    "width": 115
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "reference",
+            "option": {
+                "menuDropdown": true,
+                "menuBarPages": false,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"ref_tags\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Reference",
+                    "width": 115
+                },
+                "ja": {
+                    "caption": "リファレンス",
+                    "width": 120
+                }
+            }
+        },
+        {
+            "level": 2,
+            "parent": "reference",
+            "groupid": "ref_tags",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "width": 260,
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"ref_tags\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "mgh Tags"
+                },
+                "ja": {
+                    "caption": "mgh タグ"
+                }
+            }
+        },
+        {
+            "level": 2,
+            "parent": "reference",
+            "groupid": "ref_config",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "width": 260,
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"ref_config\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Configuration Files"
+                },
+                "ja": {
+                    "caption": "設定ファイル"
+                }
+            }
+        },
+        {
+            "level": 2,
+            "parent": "reference",
+            "groupid": "ref_site",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "width": 260,
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"ref_site\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Site Structure"
+                },
+                "ja": {
+                    "caption": "サイト構成ファイル"
+                }
+            }
+        },
+        {
+            "level": 2,
+            "parent": "reference",
+            "groupid": "ref_cli",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "width": 260,
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"ref_cli\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "CLI Tool (mghtool)"
+                },
+                "ja": {
+                    "caption": "CLI ツール（mghtool）"
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "deploy",
+            "option": {
+                "menuDropdown": true,
+                "menuBarPages": true,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"deploy_static\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Publishing & Ops",
+                    "width": 155
+                },
+                "ja": {
+                    "caption": "公開・運用",
+                    "width": 115
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "demo",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type=\"url\" target=\"demo_showcase\" -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Live Demo",
+                    "width": 110
+                },
+                "ja": {
+                    "caption": "機能デモ",
+                    "width": 105
+                }
+            }
+        }
+    ],
+    "pages": [
+        {
+            "groupid": "top",
+            "pageid": "top",
+            "template": "${template}/top.html",
+            "contents": {
+                "en": {
+                    "caption": "Home",
+                    "default": true,
+                    "content1": "contents/top/hero.en.html",
+                    "content2": "contents/top/features.en.html",
+                    "content3": "contents/top/news.en.html",
+                    "content4": "contents/top/ranking.en.html",
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "トップページ",
+                    "content1": "contents/top/hero.ja.html",
+                    "content2": "contents/top/features.ja.html",
+                    "content3": "contents/top/news.ja.html",
+                    "content4": "contents/top/ranking.ja.html",
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "guide",
+            "pageid": "guide_overview",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "What is Merge HTML?",
+                    "default": true,
+                    "content1": "contents/guide/overview.en.html",
+                    "width": 240,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Merge HTML とは？",
+                    "content1": "contents/guide/overview.ja.html",
+                    "width": 220,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "guide",
+            "pageid": "guide_quickstart",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Install & Build Your First Page",
+                    "default": true,
+                    "content1": "contents/guide/quickstart.en.html",
+                    "width": 240,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "インストール & 1 ページ作る",
+                    "content1": "contents/guide/quickstart.ja.html",
+                    "width": 220,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "guide",
+            "pageid": "guide_workflow",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Workflow from Authoring to Publishing",
+                    "default": true,
+                    "content1": "contents/guide/workflow.en.html",
+                    "width": 240,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "制作から公開までの流れ",
+                    "content1": "contents/guide/workflow.ja.html",
+                    "width": 220,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "studio",
+            "pageid": "studio_overview",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "mghstudio Overview & Screen Layout",
+                    "default": true,
+                    "content1": "contents/studio/overview.en.html",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "mghstudio 概要と画面レイアウト",
+                    "content1": "contents/studio/overview.ja.html",
+                    "width": 240,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "studio",
+            "pageid": "studio_editing",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Tree Editing, Preview & Configuration",
+                    "default": true,
+                    "content1": "contents/studio/editing.en.html",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "ツリー編集・プレビュー・設定管理",
+                    "content1": "contents/studio/editing.ja.html",
+                    "width": 240,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "studio",
+            "pageid": "studio_packaging",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Packaging & VS Code Integration",
+                    "default": true,
+                    "content1": "contents/studio/packaging.en.html",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "パッケージ化と VS Code 連携",
+                    "content1": "contents/studio/packaging.ja.html",
+                    "width": 240,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tags",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "mgh Tags Overview",
+                    "default": true,
+                    "content1": "contents/reference/tags.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "mgh タグ概要",
+                    "content1": "contents/reference/tags.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_content",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Content (mgh:CONTENT)",
+                    "default": true,
+                    "content1": "contents/reference/tag_content.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "コンテンツ（mgh:CONTENT）",
+                    "content1": "contents/reference/tag_content.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_import",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Import (mgh:IMPORT)",
+                    "default": true,
+                    "content1": "contents/reference/tag_import.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "インポート（mgh:IMPORT）",
+                    "content1": "contents/reference/tag_import.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_group",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Group (mgh:GROUP)",
+                    "default": true,
+                    "content1": "contents/reference/tag_group.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "グループ（mgh:GROUP）",
+                    "content1": "contents/reference/tag_group.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_menu",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Menu (mgh:MENU)",
+                    "default": true,
+                    "content1": "contents/reference/tag_menu.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "メニュー（mgh:MENU）",
+                    "content1": "contents/reference/tag_menu.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_access",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Access Counter & Report (mgh:ACCESS)",
+                    "default": true,
+                    "content1": "contents/reference/tag_access.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "アクセス集計（mgh:ACCESS）",
+                    "content1": "contents/reference/tag_access.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_banner",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Banner (mgh:BANNER)",
+                    "default": true,
+                    "content1": "contents/reference/tag_banner.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "バナー（mgh:BANNER）",
+                    "content1": "contents/reference/tag_banner.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_search",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Built-in Site Search (mgh:SEARCH)",
+                    "default": true,
+                    "content1": "contents/reference/search.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "組み込みサイト内検索（mgh:SEARCH）",
+                    "content1": "contents/reference/search.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_form",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Form (mgh:FORM)",
+                    "default": true,
+                    "content1": "contents/reference/tag_form.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "フォーム（mgh:FORM）",
+                    "content1": "contents/reference/tag_form.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_tags",
+            "pageid": "ref_tag_selector",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Selector (mgh:SELECTOR)",
+                    "default": true,
+                    "content1": "contents/reference/tag_selector.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "セレクター（mgh:SELECTOR）",
+                    "content1": "contents/reference/tag_selector.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                }
+            }
+        },
+        {
+            "groupid": "ref_config",
+            "pageid": "ref_config",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Configuration Files Overview",
+                    "default": true,
+                    "content1": "contents/reference/config.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "設定ファイル概要",
+                    "content1": "contents/reference/config.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_config",
+            "pageid": "ref_config_server",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "mghserver Configuration (mghserver.json)",
+                    "default": true,
+                    "content1": "contents/reference/config_server.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "mghserver 設定（mghserver.json）",
+                    "content1": "contents/reference/config_server.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_config",
+            "pageid": "ref_config_studio",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "mghstudio Configuration (mghstudio.json)",
+                    "default": true,
+                    "content1": "contents/reference/config_studio.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "mghstudio 設定（mghstudio.json）",
+                    "content1": "contents/reference/config_studio.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_config",
+            "pageid": "ref_config_release",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Release Config Sets (releases/*.json)",
+                    "default": true,
+                    "content1": "contents/reference/config_release.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "リリースコンフィグセット（releases/*.json）",
+                    "content1": "contents/reference/config_release.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_site",
+            "pageid": "ref_site",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Site Structure Overview",
+                    "default": true,
+                    "content1": "contents/reference/site.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "サイト構成概要",
+                    "content1": "contents/reference/site.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_site",
+            "pageid": "ref_config_site",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Site-Specific Configuration (mghsite.json)",
+                    "default": true,
+                    "content1": "contents/reference/config_site.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "サイト固有設定（mghsite.json）",
+                    "content1": "contents/reference/config_site.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_site",
+            "pageid": "ref_table",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "Management Table (mghtable.json)",
+                    "default": true,
+                    "content1": "contents/reference/table.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "管理テーブル（mghtable.json）",
+                    "content1": "contents/reference/table.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_cli",
+            "pageid": "ref_cli",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "CLI Tool Overview (mghtool)",
+                    "default": true,
+                    "content1": "contents/reference/cli.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "CLI ツール概要（mghtool）",
+                    "content1": "contents/reference/cli.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_cli",
+            "pageid": "ref_cli_check",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "check Command",
+                    "default": true,
+                    "content1": "contents/reference/cli_check.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "check コマンド",
+                    "content1": "contents/reference/cli_check.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_cli",
+            "pageid": "ref_cli_merge",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "merge Command",
+                    "default": true,
+                    "content1": "contents/reference/cli_merge.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "merge コマンド",
+                    "content1": "contents/reference/cli_merge.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_cli",
+            "pageid": "ref_cli_serve",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "serve Command",
+                    "default": true,
+                    "content1": "contents/reference/cli_serve.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "serve コマンド",
+                    "content1": "contents/reference/cli_serve.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "ref_cli",
+            "pageid": "ref_cli_release",
+            "template": "${template}/doc_group.html",
+            "contents": {
+                "en": {
+                    "caption": "release Command",
+                    "default": true,
+                    "content1": "contents/reference/cli_release.en.html",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "release コマンド",
+                    "content1": "contents/reference/cli_release.ja.html",
+                    "width": 280,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "deploy",
+            "pageid": "deploy_static",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Static HTML Publishing",
+                    "default": true,
+                    "content1": "contents/deploy/static.en.html",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "静的 HTML による公開",
+                    "content1": "contents/deploy/static.ja.html",
+                    "width": 260,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "deploy",
+            "pageid": "deploy_server",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Dynamic Publishing with mghserver (Single-Folder Deploy)",
+                    "default": true,
+                    "content1": "contents/deploy/server.en.html",
+                    "width": 370,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "mghserver 動的公開（5 領域分離）",
+                    "content1": "contents/deploy/server.ja.html",
+                    "width": 260,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "deploy",
+            "pageid": "deploy_state",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "State Files, Rankings, and File Locking",
+                    "default": true,
+                    "content1": "contents/deploy/state.en.html",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "状態ファイル・ランキング・排他制御",
+                    "content1": "contents/deploy/state.ja.html",
+                    "width": 260,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "demo",
+            "pageid": "demo_showcase",
+            "template": "${template}/doc.html",
+            "contents": {
+                "en": {
+                    "caption": "Live Feature Demo (All mgh Tags Showcase)",
+                    "default": true,
+                    "content1": "contents/demo/showcase.en.html",
+                    "badge": "Live Demo",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "機能デモ（全 mgh タグ実動ショーケース）",
+                    "content1": "contents/demo/showcase.ja.html",
+                    "badge": "Live Demo (JA)",
+                    "width": 260,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        }
+    ]
+}

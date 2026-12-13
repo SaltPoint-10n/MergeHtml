@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Site Structure Overview</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  In Merge HTML, each website is managed as a self-contained <strong>site package</strong> under <code>sites/&lt;site-name&gt;/</code>. Because it contains no hostname or port settings, the exact same site package can be used across local editing (<code>mghstudio</code>), local preview (<code>mghserver</code>), static generation (<code>mghtool merge</code>), and production deployment.
+</p>
+
+<h2>Basic Site Directory Structure</h2>
+<pre><code>sites/&lt;site-name&gt;/
+├─ conf/
+│  ├─ mghsite.json          # Site-specific config (endpoint, template, path conversion, counter, etc.)
+│  └─ mghtable.json         # Management table (group hierarchy, page list, template bindings)
+├─ template/
+│  └─ &lt;template-name&gt;/
+│     ├─ page.html          # Layout template HTML (containing mgh tags)
+│     ├─ style.css          # Site-specific stylesheet
+│     └─ images/            # Template images and icons
+├─ contents/
+│  ├─ welcome.html          # Page body HTML fragments
+│  ├─ com/                  # Shared HTML snippets (included via &lt;!-- mgh:IMPORT --&gt;)
+│  └─ &lt;section&gt;/            # Section-specific body HTML and images
+└─ runtime/                 # Auto-generated runtime state &amp; lock area (excluded from Git)
+   ├─ data/                 # Counter, banner state, daily access logs, ranking reports
+   └─ locks/                # Exclusive lock files (when dataDir is not set)</code></pre>
+
+<h2>Role of Each Directory and File</h2>
+<table>
+  <colgroup>
+    <col style="width: 165px;">
+    <col style="width: 112px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Path</th>
+      <th style="white-space: nowrap;">Type</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">conf/mghsite.json</code></td>
+      <td style="white-space: nowrap;">Required File</td>
+      <td>Defines site-specific settings including the endpoint, template base path, DOCTYPE validation rule, automatic path conversion, string replacement, counter, banner, and access ranking. See <a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">Site-Specific Configuration (mghsite.json)</a> for details.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">conf/mghtable.json</code></td>
+      <td style="white-space: nowrap;">Required File</td>
+      <td>Defines the site's menu hierarchy (<code>groups</code>), page definitions (<code>contents</code>), and mappings between templates and body HTML files. See <a href="<!-- mgh:CONTENT type='url' target='ref_table' -->">Management Table (mghtable.json)</a> for details.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">template/&lt;name&gt;/</code></td>
+      <td style="white-space: nowrap;">Directory</td>
+      <td>Holds the template set referenced by <code>site.template</code> in <code>mghsite.json</code>. Referenced from <code>mghtable.json</code> as <code>${template}/doc.html</code>, etc.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">contents/</code></td>
+      <td style="white-space: nowrap;">Directory</td>
+      <td>Holds page body HTML files, shared snippets, and images referenced within articles. Relative links and image paths in body HTML are automatically rewritten based on each file's location.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">runtime/</code></td>
+      <td style="white-space: nowrap;">Runtime Area</td>
+      <td>Stores access counters, access logs, rankings, and exclusive locks during local preview. In production, setting <code>server.dataDir</code> in <code>mghserver.json</code> automatically separates persistent data under <code>dataDir</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Site Configuration Files (2 JSON Files)</h2>
+<ul>
+  <li><a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">Site-Specific Configuration (<code>mghsite.json</code>)</a> — Controls site behavior, path conversion, counters, logs, and rankings</li>
+  <li><a href="<!-- mgh:CONTENT type='url' target='ref_table' -->">Management Table (<code>mghtable.json</code>)</a> — Defines site hierarchy, page list, and template-to-content mappings</li>
+</ul>
+
+<div class="callout tip">
+  <p class="callout-title">Scaffolding a New Site Package</p>
+  <p>You can automatically generate a minimal site package using <code>mghstudio init</code>:</p>
+  <pre><code>php mghstudio/index.php init ./sites/my-site</code></pre>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Static HTML Publishing</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML can export all pages as static HTML for static hosting environments where PHP is not available (such as GitHub Pages, Cloudflare Pages, or object storage).
+</p>
+
+<h2>Build Steps (Batch / Shell Launcher)</h2>
+<ol class="step-list">
+  <li>
+    <strong>Validate the management table and referenced files</strong>
+    <pre><code># Windows
+.\bin\mghtool.bat check -gcr --site=.\sites\reference
+
+# macOS
+./bin/mghtool check -gcr --site=./sites/reference</code></pre>
+  </li>
+  <li>
+    <strong>Export all pages to static HTML</strong>
+    Combine <code>-a</code> (all pages), <code>-p</code> (collect referenced images and CSS), <code>-c</code> (clear output directory), and <code>-f</code> (skip confirmation prompts) to generate files into <code>--output</code> (defaults to <code>./html</code> in the current directory).
+    <pre><code># Windows
+.\bin\mghtool.bat merge -apcf --site=.\sites\reference --output=.\dist\static-reference
+
+# macOS
+./bin/mghtool merge -apcf --site=./sites/reference --output=./dist/static-reference</code></pre>
+  </li>
+  <li>
+    <strong>Upload the generated folder</strong>
+    Deploy the generated <code>*.html</code> files and collected assets (such as <code>image/</code>) from <code>--output</code> to your web hosting root. The home page is output as <code>top.html</code> (copy or redirect to <code>index.html</code> as needed).
+  </li>
+</ol>
+
+<h2>Notes on Static Publishing</h2>
+<ul>
+  <li><strong>Automatic internal link conversion</strong> — <code>&lt;!-- mgh:CONTENT type='url' target='...' --&gt;</code> tags are automatically converted to <code>./&lt;contentid&gt;.html</code> format.</li>
+  <li><strong>Handling of dynamic features</strong> — <code>&lt;!-- mgh:SEARCH type="box" --&gt;</code> renders as a placeholder search box preserving the visual layout and displays a message stating that search is unavailable in static HTML when submitted (<code>mghsearch.js</code> and <code>mghsearch.css</code> are automatically copied). <code>&lt;!-- mgh:ACCESS type="count" ... --&gt;</code> outputs <code>0</code> using the configured format. If you want site search, access counters, and stateful forms (<code>mgh:FORM</code>), use <a href="<!-- mgh:CONTENT type='url' target='deploy_server' -->">Dynamic Publishing with mghserver</a>.</li>
+  <li><strong>Collecting referenced files (<code>-p</code>)</strong> — To export and distribute just a single page along with its referenced images and CSS, run <code>.\bin\mghtool.bat merge -pf &lt;contentid&gt; --site=.\sites\reference</code>.</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

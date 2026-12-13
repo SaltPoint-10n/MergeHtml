@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mghserver Configuration (mghserver.json)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>conf/mghserver.json</code> (or <code>&lt;MGH_HOME&gt;/conf/mghserver.json</code> in production) is the self-contained configuration file for launching the dynamic web server (<code>mghserver</code>). It defines the public origin, deployed site references, persistent data root, diagnostic logs, and exclusive locks.
+</p>
+
+<div class="callout note">
+  <p class="callout-title">Search Priority &amp; Unified Local/Production Schema</p>
+  <p>
+    <code>mghserver.json</code> is searched in the following order: <code>MGH_SERVER_CONFIG</code> &rarr; <code>&lt;MGH_HOME&gt;/conf/mghserver.json</code> &rarr; <code>conf/mghserver.json</code> directly under the package root. Local preview and production deployments share the exact same schema.
+  </p>
+</div>
+
+<h2>Basic Format Properties (Single Site / Multi-Site on Same Host)</h2>
+<p>
+  In the basic format using <code>server.siteDir</code>, if <code>conf/mghsite.json</code> exists directly inside the target directory, it is served as a <strong>single site</strong>. If not, and child directories contain <code>&lt;child&gt;/conf/mghsite.json</code>, <strong>all sites under the directory</strong> are automatically detected and served simultaneously.
+</p>
+
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Fixed <code>"2.0.0"</code></td>
+      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>); missing or mismatched values cause a load error.</td>
+    </tr>
+    <tr>
+      <td><code>server.origin</code></td>
+      <td>String / <strong>Required</strong> (Optional in extended format)</td>
+      <td><code>http://</code> or <code>https://</code> + hostname (+ optional port), no trailing <code>/</code></td>
+      <td>Public origin URL (e.g., <code>"http://127.0.0.1:5000"</code>, <code>"https://example.sakura.ne.jp"</code>). Can be temporarily overridden via <code>MGH_SERVER_ORIGIN</code> or <code>mghtool serve</code> options.</td>
+    </tr>
+    <tr>
+      <td><code>server.siteDir</code></td>
+      <td>String / <strong>Required</strong> (when <code>sites</code> is omitted)</td>
+      <td>Path relative to <code>mghserver.json</code> or absolute path</td>
+      <td>A single site folder or a parent folder containing multiple sites (e.g., <code>"../sites"</code>). Can be temporarily overridden via <code>MGH_SITE_DIR</code> or <code>mghtool serve --site</code>.</td>
+    </tr>
+    <tr>
+      <td><code>server.dataDir</code></td>
+      <td>String / Optional</td>
+      <td>Unset when omitted (uses each site's internal <code>runtime/</code>)</td>
+      <td>Storage root for separating persistent data (counters, logs, locks) from the site files (e.g., <code>"../data"</code>). When a multi-site parent folder is used, <code>&lt;dataDir&gt;/&lt;site-name&gt;</code> is assigned automatically. Can also be overridden via <code>MGH_DATA_DIR</code>.</td>
+    </tr>
+    <tr>
+      <td><code>server.upperLevelAccess</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (normally <code>false</code>)</td>
+      <td>Flag allowing access to files above <code>docRoot</code>. For security reasons, keep this set to <code>false</code> in normal operation.</td>
+    </tr>
+    <tr>
+      <td><code>log.file</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>""</code> (empty string disables logging)</td>
+      <td>Diagnostic log output path for <code>mghserver</code> (relative to <code>mghserver.json</code>, e.g., <code>"../logs/mghserver.log"</code>). When empty, no log is written.</td>
+    </tr>
+    <tr>
+      <td><code>log.maxSize</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>1024</code> or greater (default example: <code>1024000</code>)</td>
+      <td>Log rotation threshold in bytes. The log file is automatically rotated once it exceeds this limit.</td>
+    </tr>
+    <tr>
+      <td><code>lock.dir</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Supports <code>${docRoot}</code> / <code>${dataDir}</code> expansion</td>
+      <td>Directory for exclusive lock files (local example: <code>"${docRoot}/runtime/locks"</code>; production example: <code>"${dataDir}/locks"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>lock.retryCount</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>0</code> or greater (default example: <code>50</code>)</td>
+      <td>Number of retry attempts when lock acquisition fails.</td>
+    </tr>
+    <tr>
+      <td><code>lock.waitTime</code></td>
+      <td>Number / <strong>Required</strong></td>
+      <td><code>0</code> or greater (seconds, default example: <code>0.2</code>)</td>
+      <td>Wait interval in seconds between lock retry attempts.</td>
+    </tr>
+    <tr>
+      <td><code>lock.timeOut</code></td>
+      <td>Number / <strong>Required</strong></td>
+      <td><code>1</code> or greater (seconds, default example: <code>10</code>)</td>
+      <td>Maximum timeout in seconds for acquiring a lock. Also used to determine when stale lock files expire.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Extended Format Properties (<code>sites</code> Array)</h2>
+<p>
+  Defining the <code>sites</code> array enables fine-grained control over multi-domain hosting, per-site <code>endpoint</code> overrides, and maintenance mode (HTTP 503 responses). Detailed settings for each site are always read directly from <code>siteDir/conf/mghsite.json</code>.
+</p>
+
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>sites[].enabled</code></td>
+      <td>Boolean / Optional</td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>When set to <code>false</code>, requests to the site return HTTP <code>503 Service Unavailable</code> (maintenance mode).</td>
+    </tr>
+    <tr>
+      <td><code>sites[].origin</code></td>
+      <td>String / Conditionally Required</td>
+      <td><code>http://</code> or <code>https://</code> + hostname</td>
+      <td>Site-specific public origin. Inherits <code>server.origin</code> when omitted (required if <code>server.origin</code> is also empty).</td>
+    </tr>
+    <tr>
+      <td><code>sites[].siteDir</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Directory containing <code>conf/mghsite.json</code> directly inside</td>
+      <td>Directory path to the target site (relative to <code>mghserver.json</code> or absolute path).</td>
+    </tr>
+    <tr>
+      <td><code>sites[].dataDir</code></td>
+      <td>String / Optional</td>
+      <td>When omitted, falls back to a subdirectory of <code>server.dataDir</code> or the site's <code>runtime/</code></td>
+      <td>Dedicated persistent data directory for the target site.</td>
+    </tr>
+    <tr>
+      <td><code>sites[].endpoint</code></td>
+      <td>String / Optional</td>
+      <td>Empty string <code>""</code> (domain root) or path starting with <code>/</code></td>
+      <td>Specify only when overriding <code>site.endpoint</code> from the site's <code>mghsite.json</code> on the server side. When omitted, the value in <code>mghsite.json</code> is used as-is.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+
+<h3>1. Local Preview (<code>conf/mghserver.json</code>)</h3>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "origin": "http://127.0.0.1:5000",
+    "siteDir": "../sites",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${docRoot}/runtime/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+
+<h3>2. Production — Basic Format (<code>MGH_HOME/conf/mghserver.json</code>)</h3>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "origin": "https://example.sakura.ne.jp",
+    "siteDir": "../sites",
+    "dataDir": "../data",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "../logs/mghserver.log",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${dataDir}/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+
+<h3>3. Production — Extended Format (Multi-Domain &amp; <code>endpoint</code> Override)</h3>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "upperLevelAccess": false
+  },
+  "sites": [
+    {
+      "enabled": true,
+      "origin": "https://example.sakura.ne.jp",
+      "siteDir": "../sites/surasura",
+      "dataDir": "../data/surasura"
+    },
+    {
+      "enabled": true,
+      "origin": "https://docs.example.com",
+      "siteDir": "../sites/reference",
+      "dataDir": "../data/reference",
+      "endpoint": ""
+    }
+  ],
+  "log": {
+    "file": "../logs/mghserver.log",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${dataDir}/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

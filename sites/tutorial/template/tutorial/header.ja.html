@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>共通ヘッダー</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<header class="site-header" id="page-top">
+  <div class="container">
+    <div class="header-top">
+      <a class="brand" href="<!-- mgh:CONTENT type='url' target='top' -->">
+        <img class="brand-logo" src="./images/logo.svg" alt="Merge HTML" width="42" height="42">
+        <div>
+          <p class="brand-title">Merge HTML 2.0.0 チュートリアル</p>
+          <p class="brand-subtitle">全 mgh タグ実動サンプル &amp; ハンズオンガイド</p>
+        </div>
+      </a>
+      <div class="header-utilities">
+        <div class="header-search">
+          <!-- mgh:SEARCH type="box" placeholder="タグやレッスンを検索..." button="検索" -->
+        </div>
+        <div class="header-counter" aria-label="アクセスカウンタ">
+          <span>累計 <strong><!-- mgh:ACCESS type="count" range="total" --></strong></span>
+          <span>昨日 <strong><!-- mgh:ACCESS type="count" range="yesterday" --></strong></span>
+          <span>本日 <strong><!-- mgh:ACCESS type="count" range="today" --></strong></span>
+        </div>
+        <div class="header-lang" aria-label="Language selector">
+          <!-- mgh:SELECTOR selectkey="contentid" type="button" class="header-lang-switch" selectkeys="en:English,ja:日本語" -->
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="header-nav" aria-label="グローバルナビゲーション">
+    <div class="container">
+      <!-- mgh:MENU type="bar" -->
+    </div>
+  </nav>
+</header>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

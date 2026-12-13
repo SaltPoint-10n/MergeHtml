@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 4: アクセス集計（ACCESS）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:ACCESS type="..." --&gt;</code> は、累計・昨日・当日のアクセスカウンタ（<code>type="count"</code>）と、累積アクセスランキング表（<code>type="report"</code>）を展開します。
+</p>
+
+<h2><code>type</code> 別属性仕様</h2>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>任意属性（既定値）</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>count</code></td>
+      <td><code>range</code>（<code>"total"</code> / <code>"yesterday"</code> / <code>"today"</code>）</td>
+      <td><code>mghsite.json</code> の <code>counter</code> 設定（桁数・カンマ区切り）に従ってアクセス数を表示。静的出力時は 0 表示。</td>
+    </tr>
+    <tr>
+      <td><code>report</code></td>
+      <td><code>days</code>（<code>1</code>）, <code>top</code>（<code>1</code>）, <code>view</code>（<code>"content_only"</code> / <code>"simple"</code> / <code>"simple2"</code> / <code>"detail"</code>）, <code>title</code>（<code>"0"</code> / <code>"1"</code>）, <code>pageids</code>（<code>"*"</code>）, <code>contentids</code>（<code>""</code>）</td>
+      <td><code>days</code> 日前の累積集計を上位 <code>top</code> 件表示。<code>pageids</code> / <code>contentids</code> は <code>"*"</code>（すべて区別）・<code>""</code>（合算）・カンマ区切り ID（<code>${pageid}</code> / <code>${contentid}</code> 可）に対応。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/trophy.svg" alt="">
+  1. アクセスカウンタ（type="count"）
+</h2>
+<pre><code>累計: &lt;!-- mgh:ACCESS type="count" range="total" --&gt;
+昨日: &lt;!-- mgh:ACCESS type="count" range="yesterday" --&gt;
+当日: &lt;!-- mgh:ACCESS type="count" range="today" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>range="total"（累計）</dt><dd><!-- mgh:ACCESS type="count" range="total" --></dd></div>
+    <div class="value-preview-item"><dt>range="yesterday"（昨日）</dt><dd><!-- mgh:ACCESS type="count" range="yesterday" --></dd></div>
+    <div class="value-preview-item"><dt>range="today"（当日）</dt><dd><!-- mgh:ACCESS type="count" range="today" --></dd></div>
+  </dl>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/book.svg" alt="">
+  2. アクセスランキング（type="report"）
+</h2>
+<pre><code>&lt;!-- 既定（pageids="*" contentids=""）: contentid を合算して pageid 単位で表示 --&gt;
+&lt;!-- mgh:ACCESS type="report" days="1" top="5" view="simple" title="1" --&gt;
+
+&lt;!-- 表示中ページの contentid で絞り込み --&gt;
+&lt;!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="${contentid}" --&gt;
+
+&lt;!-- すべての (pageid, contentid) を区別して表示 --&gt;
+&lt;!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="*" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <p><strong>view="simple" title="1"（既定: pageid 単位で合算）:</strong></p>
+  <!-- mgh:ACCESS type="report" days="1" top="5" view="simple" title="1" -->
+  <p style="margin-top:12px;"><strong>view="detail" title="1" contentids="${contentid}"（現在言語のみ）:</strong></p>
+  <!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="${contentid}" -->
+  <p style="margin-top:12px;"><strong>view="detail" title="1" contentids="*"（すべてのコンテンツを集計）:</strong></p>
+  <!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="ja" -->
+  <p style="font-size:0.85rem;color:#64748b;margin-top:8px;">※ <code>access_report.dat</code> が未生成の初期状態では見出し行のみ表示されます。また、<code>mghsite.json</code> の <code>site.writeState</code> が <code>false</code> の場合はカウンタの加算およびアクセス集計は行われません（保存済みデータの読み取り表示のみ）。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

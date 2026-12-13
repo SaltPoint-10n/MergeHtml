@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 5: ローテーションバナー（BANNER）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  バナー一覧ファイルから項目を順番に取り出して表示する <code>mgh:BANNER</code> タグの使い方を体験します。アクセスごとに表示順が自動でローテーションし、3 種類の表示形式（既定・リスト・テーブル）を選べます。
+</p>
+
+<h2>属性仕様</h2>
+<table>
+  <thead>
+    <tr>
+      <th>タグ</th>
+      <th>必須属性</th>
+      <th>任意属性（既定値）</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:BANNER</code></td>
+      <td><code>src</code></td>
+      <td><code>type</code>（<code>"rotation"</code>）, <code>count</code>（<code>1</code>）, <code>view</code>（<code>""</code>〔<code>&lt;BR&gt;</code> 区切り〕 / <code>"list"</code> / <code>"table"</code>）</td>
+      <td><code>mgh-st:BANNER</code> 〜 <code>mgh-ed:BANNER</code> 内の項目を順に <code>count</code> 件表示</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/bell.svg" alt="">
+  1. ローテーションバナー（mgh:BANNER）の 3 つの表示形式
+</h2>
+<pre><code>&lt;!-- 既定（&lt;BR&gt; 区切り・1 件） --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.ja.html" count="1" --&gt;
+
+&lt;!-- リスト表示（view="list"・2 件） --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.ja.html" count="2" view="list" --&gt;
+
+&lt;!-- テーブル行表示（view="table"・2 件） --&gt;
+&lt;table&gt;
+  &lt;!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.ja.html" count="2" view="table" --&gt;
+&lt;/table&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <p><strong>既定（count="1"）:</strong></p>
+  <div><!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.ja.html" count="1" --></div>
+
+  <p style="margin-top:14px;"><strong>view="list"（count="2"）:</strong></p>
+  <div><!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.ja.html" count="2" view="list" --></div>
+
+  <p style="margin-top:14px;"><strong>view="table"（count="2"）:</strong></p>
+  <table>
+    <!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.ja.html" count="2" view="table" -->
+  </table>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

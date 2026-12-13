@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Banner (mgh:BANNER)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:BANNER ... --&gt;</code> rotates through multiple banner items defined in a banner list HTML file in sequential order on each page render. The next display position is persisted in <code>banner.counterFile</code> configured in <a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">mghsite.json</a>.
+</p>
+
+<h2>Attributes</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Default / Allowed Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">src</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Relative path from <code>docRoot</code> (legacy alias: <code>file</code>)</td>
+      <td>Path to the banner list HTML file (e.g., <code>"./contents/com/banner_list.html"</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"rotation"</code> (default <code>"rotation"</code>)</td>
+      <td>Banner display mode.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">count</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Integer &ge; <code>1</code> (default <code>1</code>)</td>
+      <td>Number of banners to display per render.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">view</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>""</code> (<code>&lt;BR&gt;</code>-delimited, default) / <code>"list"</code> (<code>&lt;ul&gt;&lt;li&gt;</code>) / <code>"table"</code> (<code>&lt;table&gt;</code>)</td>
+      <td>Output HTML format when displaying multiple banners.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Rotate 1 banner at a time in list format --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.html" count="1" view="list" --&gt;
+
+&lt;!-- Display 2 banners at a time in table format --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.html" count="2" view="table" --&gt;</code></pre>
+
+<h2>Banner List HTML File Format</h2>
+<p>
+  In the HTML file referenced by <code>src</code>, place <code>&lt;!-- mgh-st:BANNER --&gt;</code> and <code>&lt;!-- mgh-ed:BANNER --&gt;</code> on standalone lines and separate each banner item inside with <code>&lt;BR&gt;</code>.
+</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;body&gt;
+&lt;!-- mgh-st:BANNER --&gt;
+&lt;a href="https://example.com/a"&gt;Banner A&lt;/a&gt;
+&lt;BR&gt;
+&lt;a href="https://example.com/b"&gt;Banner B&lt;/a&gt;
+&lt;BR&gt;
+&lt;a href="https://example.com/c"&gt;Banner C&lt;/a&gt;
+&lt;!-- mgh-ed:BANNER --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

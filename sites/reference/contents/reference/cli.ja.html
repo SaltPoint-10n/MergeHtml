@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>CLI ツール概要（mghtool）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghtool</code> は、設定・管理テーブルの検証、静的 HTML の一括生成、ローカル確認サーバー（<code>mghserver</code>）の起動、1 フォルダ完結の本番リリースパッケージ作成を行うコマンドラインツールです。専用の設定ファイルは持たず、起動オプションと既定値のみで完結します。
+</p>
+
+<h2>起動方法</h2>
+<p>
+  ポータブル ZIP 版では同梱のラッパー（<code>bin\mghtool.bat</code> / <code>./bin/mghtool</code>）がバンドル PHP 8.3 を自動実行します。開発リポジトリではローカルの <code>php</code> から直接起動します。
+</p>
+<pre><code># ポータブル ZIP 版（Windows）
+.\bin\mghtool.bat &lt;コマンド&gt; [オプション]
+
+# ポータブル ZIP 版（macOS）
+./bin/mghtool &lt;コマンド&gt; [オプション]
+
+# 開発リポジトリ（PHP 8.3 直接実行）
+php mghtool/index.php &lt;コマンド&gt; [オプション]</code></pre>
+
+<h2>共通オプション</h2>
+<table>
+  <colgroup>
+    <col style="width: 230px;">
+    <col style="width: 210px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">オプション</th>
+      <th style="white-space: nowrap;">既定値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--site=&lt;dir&gt;</code></td>
+      <td><code>conf/mghserver.json</code> または <code>sites/</code> 先頭</td>
+      <td>対象サイトフォルダ（<code>serve</code> では複数サイトの親フォルダも自動判別）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--output=&lt;dir&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-o &lt;dir&gt;</code></td>
+      <td>カレント <code>./html</code></td>
+      <td><code>merge</code> または <code>release</code> の出力先ディレクトリ。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--encode=&lt;charset&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-e</code></td>
+      <td><code>UTF-8</code></td>
+      <td>コンソール出力文字コード（例: <code>UTF-8</code>, <code>cp932</code>）。生成される HTML ファイルは常に UTF-8 です。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--lang=&lt;code&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-l &lt;code&gt;</code></td>
+      <td><code>en</code></td>
+      <td>CLI メッセージ言語（7 言語対応: <code>en</code>, <code>ja</code>, <code>zh-CN</code>, <code>es</code>, <code>fr</code>, <code>de</code>, <code>pt</code>）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>コマンド一覧</h2>
+<table>
+  <thead>
+    <tr>
+      <th>コマンド</th>
+      <th>概要</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>version</code> / <code>--help</code></td>
+      <td>システム（<code>2.0.0</code>）・設定（<code>2.0.0</code>）・管理テーブルのバージョン表示、および全コマンドのヘルプ表示。</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_check' -->"><code>check</code></a></td>
+      <td>グループ定義（<code>-g</code>）・コンテンツと参照ファイル（<code>-c</code>）・階層ルート順（<code>-r</code>）の整合性を検証します。</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_merge' -->"><code>merge</code></a></td>
+      <td>単一ページ・グループ単位・全ページの静的 HTML 生成と関連素材の収集（<code>-p</code>）を行います。</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_serve' -->"><code>serve</code></a></td>
+      <td>ローカル確認用の <code>mghserver</code> を起動します（単一／複数サイト自動判別・<code>--dry-run</code> 対応）。</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_release' -->"><code>release</code></a></td>
+      <td>リリースコンフィグセットから、本番サーバーへそのまま配備できる 1 フォルダ完結の公開パッケージを生成します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">バッチからの自動化（CI / 定期ビルド）</p>
+  <p>確認プロンプトを省略する <code>-f</code> オプションを付けることで、独自の <code>.bat</code> ファイルや CI ワークフローから無人で <code>check -gcr</code>・<code>merge</code>・<code>release</code> を連続実行できます。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

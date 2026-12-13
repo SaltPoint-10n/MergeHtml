@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>組み込みサイト内検索（mgh:SEARCH）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:SEARCH ... --&gt;</code> は、外部の検索サービスやデータベースを使わずにサイト内の全ページを全文検索できる<strong>組み込みサイト内検索ボックス</strong>を展開するタグです。動的配信（<code>mghserver</code> / <code>mghstudio</code> プレビュー）では <code>./search</code> エンドポイントで全文検索を実行し、静的生成（<code>mghtool merge</code>）では見た目を維持したダミー検索ボックスを出力します。
+</p>
+
+<h2>属性一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 136px;">
+    <col style="width: 56px;">
+    <col style="width: 36%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>既定値・許容値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>"box"</code>（既定 <code>"box"</code>）</td>
+      <td>検索ボックス出力モードを指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">placeholder</code></td>
+      <td style="text-align: center;">－</td>
+      <td>既定 <code>"サイト内検索..."</code></td>
+      <td>検索入力欄のプレースホルダー文字列。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">button</code></td>
+      <td style="text-align: center;">－</td>
+      <td>既定 <code>"検索"</code></td>
+      <td>検索ボタンの表示ラベル。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">class</code></td>
+      <td style="text-align: center;">－</td>
+      <td>既定 <code>""</code></td>
+      <td>ラッパー <code>&lt;div class="mgh-search-box ..."&gt;</code> に追加する任意の CSS クラス名。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">static_message</code></td>
+      <td style="text-align: center;">－</td>
+      <td>既定 <code>"静的 HTML 版ではサイト内検索は利用できません。"</code></td>
+      <td>静的 HTML 出力（<code>mghtool merge</code>）でフォーム送信した際に <code>./mghsearch.js</code> がダイアログ表示するメッセージ。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- 最小記述（すべて既定値） --&gt;
+&lt;!-- mgh:SEARCH type="box" --&gt;
+
+&lt;!-- プレースホルダー・ボタン名・クラス・静的時メッセージを指定 --&gt;
+&lt;!-- mgh:SEARCH type="box" placeholder="リファレンスを検索..." button="検索" class="header-search" static_message="静的版では検索機能を利用できません。" --&gt;</code></pre>
+
+<h2>動的配信時と静的出力時の動作</h2>
+<ul>
+  <li><strong>動的配信（<code>mghserver</code> / <code>mghstudio</code>）</strong> — <code>action="./search"</code> の検索フォームを出力します。スペース（半角・全角）区切りの<strong>複数語 AND 検索</strong>に対応し、管理テーブルに登録されたページのタイトル・グループ経路・本文（<code>mgh-st:BODY</code>〜<code>mgh-ed:BODY</code>）を対象に一致スニペットをハイライト表示します。</li>
+  <li><strong>静的 HTML 生成（<code>mghtool merge</code>）</strong> — レイアウト崩れを防ぐため見た目を維持したダミーフォーム（<code>data-mgh-static-search="1"</code>）と <code>&lt;script src="./mghsearch.js" defer&gt;</code> を出力し、送信時にページ遷移せず <code>static_message</code> を通知します。<code>mghsearch.css</code>・<code>mghsearch.js</code> は出力先へ自動コピーされます。</li>
+</ul>
+
+<h2>コア組み込み CSS とデザインのカスタマイズ</h2>
+<ul>
+  <li><strong>自動挿入ルール</strong> — <code>mgh:SEARCH</code> が展開されると、テンプレート内の最初の <code>&lt;link rel="stylesheet"&gt;</code> 直前にコア組み込みの <code>./mghsearch.css</code>（虫眼鏡 SVG Data URI アイコン内蔵）が自動挿入されます。</li>
+  <li><strong>差分上書き（推奨）</strong> — サイト側の <code>style.css</code> で <code>.mgh-search-box</code>・<code>.mgh-search-box-form</code>・<code>.mgh-search-box-form::before</code>・<code>.mgh-search-box-input</code>・<code>.mgh-search-box-button</code> を上書きして見た目を調整できます。</li>
+  <li><strong>完全差し替え</strong> — テンプレートで <code>search.css</code> を含むスタイルシートを明示リンクすると、コア既定 <code>./mghsearch.css</code> の自動挿入はスキップされます。</li>
+</ul>
+
+<div class="callout tip">
+  <p class="callout-title">今すぐ試せます</p>
+  <p><code>mghserver</code> または <code>mghstudio</code> プレビューで閲覧している場合、このページ右上の検索ボックスから「<code>mghstudio</code>」や「<code>mgh:SEARCH</code>」と入力して動作を確認できます。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

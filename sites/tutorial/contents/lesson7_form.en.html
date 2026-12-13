@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 7-1: Stateful Forms (All FORM Controls)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  With <code>&lt;!-- mgh:FORM type="..." ... --&gt;</code>, submitted form values are saved in HTML5 <strong><code>sessionStorage</code></strong> (approx. 5 MB capacity) and automatically restored across reloads and page transitions. Adding a shared <code>state="..."</code> identifier lets multiple pages read and update the same values (works in both dynamic server mode and static HTML output).
+</p>
+
+<h2>Attribute Reference by <code>type</code> (Common: <code>name</code> required, <code>state</code> optional)</h2>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>Key Specific Attributes</th>
+      <th>Rendered HTML</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>text</code> / <code>number</code> / <code>email</code> / <code>date</code> / <code>color</code>, etc.</td>
+      <td><code>value</code>, <code>placeholder</code>, <code>min</code>, <code>max</code>, <code>maxlength</code>, <code>required</code></td>
+      <td><code>&lt;input type="..."&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>checkbox</code> / <code>radio</code></td>
+      <td><code>value</code>, <code>checked</code>, <code>label</code></td>
+      <td><code>&lt;input type="checkbox|radio"&gt;</code> (wrapped with <code>&lt;label&gt;</code> when <code>label</code> is specified)</td>
+    </tr>
+    <tr>
+      <td><code>select</code> / <code>list</code></td>
+      <td><code>options</code> (<code>"v1:Label 1,v2:Label 2"</code> or JSON), <code>value</code>, <code>multiple</code>, <code>size</code></td>
+      <td><code>&lt;select&gt;</code> / <code>&lt;select multiple&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>textarea</code></td>
+      <td><code>value</code>, <code>rows</code>, <code>cols</code>, <code>placeholder</code></td>
+      <td><code>&lt;textarea&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>default</code>, <code>separator</code> (default <code>", "</code>), <code>multiline</code> (<code>true</code> preserves line breaks)</td>
+      <td>Renders the saved value literally via <code>textContent</code> (XSS-safe)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  Live Demo of All Controls (<code>state="tutorial_profile"</code>)
+</h2>
+<p>Enter values and click "Save to Session" to update the stored values below immediately and keep them across page reloads. Then visit <a href="<!-- mgh:CONTENT type='url' target='lesson_form_share' -->">Lesson 7-2</a> to see those values carried over to another page.</p>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Form (HTML5 sessionStorage)</div>
+  <form class="mgh-form-demo" autocomplete="off">
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="field-label">Name (<code>type="text"</code>)</label>
+        <!-- mgh:FORM type="text" state="tutorial_profile" name="username" autocomplete="off" placeholder="e.g., Jane Doe (<script> is also safe)" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">Email Address (<code>type="email"</code>)</label>
+        <!-- mgh:FORM type="email" state="tutorial_profile" name="email" autocomplete="off" placeholder="user@example.com" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">Years of Experience (<code>type="number"</code>)</label>
+        <!-- mgh:FORM type="number" state="tutorial_profile" name="years" value="1" min="0" max="50" autocomplete="off" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">Start Date (<code>type="date"</code>)</label>
+        <!-- mgh:FORM type="date" state="tutorial_profile" name="start_date" autocomplete="off" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">Theme Color (<code>type="color"</code>)</label>
+        <!-- mgh:FORM type="color" state="tutorial_profile" name="fav_color" value="#2563eb" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">Role (<code>type="select"</code>)</label>
+        <!-- mgh:FORM type="select" state="tutorial_profile" name="role" options="dev:Developer,designer:Designer,writer:Writer" value="dev" -->
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">Publishing Mode (<code>type="radio"</code>)</label>
+      <div class="inline-options">
+        <!-- mgh:FORM type="radio" state="tutorial_profile" name="mode" value="static" label="Static HTML Export" checked="true" -->
+        <!-- mgh:FORM type="radio" state="tutorial_profile" name="mode" value="dynamic" label="Dynamic mghserver" -->
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">Options (<code>type="checkbox"</code>)</label>
+      <div class="inline-options">
+        <!-- mgh:FORM type="checkbox" state="tutorial_profile" name="newsletter" value="yes" label="Receive announcements" -->
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">Topics of Interest (<code>type="list"</code>, multi-select)</label>
+      <!-- mgh:FORM type="list" state="tutorial_profile" name="topics" options="markers:Range Markers,menu:MENU Tags,search:Site Search,form:Stateful Forms" size="4" -->
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">Memo (<code>type="textarea"</code>)</label>
+      <!-- mgh:FORM type="textarea" state="tutorial_profile" name="memo" rows="3" cols="40" placeholder="Write any notes here" -->
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-submit" type="submit">Save to Session</button>
+      <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_form_share' -->">View Shared Values in Lesson 7-2 &rarr;</a>
+    </div>
+  </form>
+</div>
+
+<h2>Current Saved Values (Sanitized Output via <code>type="value"</code>)</h2>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>username</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="username" default="(Not entered)" --></dd></div>
+    <div class="value-preview-item"><dt>email</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="email" default="(Not entered)" --></dd></div>
+    <div class="value-preview-item"><dt>years</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="years" default="(Not entered)" --></dd></div>
+    <div class="value-preview-item"><dt>role / mode</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="role" default="-" --> / <!-- mgh:FORM type="value" state="tutorial_profile" name="mode" default="-" --></dd></div>
+    <div class="value-preview-item"><dt>newsletter</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="newsletter" default="(Unchecked)" --></dd></div>
+    <div class="value-preview-item"><dt>topics</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="topics" default="(None selected)" separator=" / " --></dd></div>
+    <div class="value-preview-item"><dt>memo</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="memo" default="(Not entered)" multiline="true" --></dd></div>
+  </dl>
+</div>
+
+<div class="callout tip">
+  <p class="callout-title">sessionStorage Persistence &amp; Security Notes</p>
+  <ul>
+    <li>Values are stored in the browser's HTML5 <strong><code>sessionStorage</code></strong> (per-site key, approx. 5 MB), easily holding long <code>textarea</code> text and clearing automatically when the tab closes.</li>
+    <li>Because it uses neither cookies nor server-side temp files, it works identically in dynamic <code>mghserver</code> mode and static HTML generated by <code>mghtool merge</code>.</li>
+    <li><code>type="value"</code> writes via <code>textContent</code>, preventing XSS injection (and <code>type="password"</code> is never persisted).</li>
+  </ul>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

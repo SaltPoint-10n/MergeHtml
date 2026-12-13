@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="880" height="260" role="img" aria-label="Merge HTML 5-Area Separation and Release Architecture">
+  <defs>
+    <filter id="d-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="260" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <!-- Public area ~/www/ -->
+  <g filter="url(#d-shadow)">
+    <rect x="20" y="24" width="205" height="212" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="36" y="50" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">1. Public Entry (~/www/)</text>
+    <rect x="34" y="66" width="177" height="72" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+    <text x="46" y="88" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a">www/&lt;site&gt;/</text>
+    <text x="46" y="108" font-family="Consolas, monospace" font-size="11" fill="#475569">.htaccess</text>
+    <text x="46" y="124" font-family="Consolas, monospace" font-size="10.5" fill="#475569">index.php (1-line entry)</text>
+    <text x="36" y="164" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#334155">Only minimal entry files</text>
+    <text x="36" y="180" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#334155">are exposed to the web.</text>
+    <text x="36" y="202" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#334155">All logic lives privately.</text>
+  </g>
+
+  <line x1="227" y1="102" x2="262" y2="102" stroke="#2563eb" stroke-width="2" marker-end="url(#d-arrow)"/>
+
+  <!-- Private area ~/mergehtml/ -->
+  <g filter="url(#d-shadow)">
+    <rect x="268" y="24" width="592" height="212" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="286" y="50" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Private Operations Area (~/mergehtml/ = MGH_HOME)</text>
+
+    <!-- 2. Ops Config -->
+    <rect x="286" y="66" width="268" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="298" y="86" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="700" fill="#2563eb">2. Ops Config (entry.php / conf/)</text>
+    <text x="298" y="105" font-family="Consolas, monospace" font-size="11" fill="#334155">mghsystem.json / mghserver.json</text>
+    <text x="298" y="123" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#64748b">1-line switch for active release &amp; sites</text>
+
+    <!-- 3. Immutable App -->
+    <rect x="572" y="66" width="270" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="584" y="86" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="700" fill="#0ea5e9">3. Immutable App (app/&lt;ver&gt;/)</text>
+    <text x="584" y="105" font-family="Consolas, monospace" font-size="11" fill="#334155">mghcore/ mghserver/ vendor/</text>
+    <text x="584" y="123" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#64748b">Versioned deploys with instant rollback</text>
+
+    <!-- 4. Immutable Site Package -->
+    <rect x="286" y="150" width="268" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="298" y="170" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">4. Site Releases (sites/&lt;site&gt;/&lt;rev&gt;/)</text>
+    <text x="298" y="189" font-family="Consolas, monospace" font-size="11" fill="#334155">conf/ contents/ template/</text>
+    <text x="298" y="207" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#64748b">Upload new revision and switch siteDir</text>
+
+    <!-- 5. Persistent Data -->
+    <rect x="572" y="150" width="270" height="72" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="584" y="170" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="700" fill="#047857">5. Persistent Data (data/&lt;site&gt;/)</text>
+    <text x="584" y="189" font-family="Consolas, monospace" font-size="11" fill="#334155">counter.dat / access_*.log / locks/</text>
+    <text x="584" y="207" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#065f46">Preserved automatically across updates</text>
+  </g>
+</svg>

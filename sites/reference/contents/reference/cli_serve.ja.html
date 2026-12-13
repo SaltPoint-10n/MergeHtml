@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>serve コマンド</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>serve</code> コマンドは、ローカルでの動作確認用に <code>mghserver</code>（PHP ビルトイン Web サーバー）を起動し、配信対象サイトのアクセス URL 一覧を表示します。単一サイトだけでなく、複数サイトを格納した親フォルダの自動検出・同時配信にも対応しています。
+</p>
+
+<h2>書式とオプション</h2>
+<pre><code>.\bin\mghtool.bat serve [--site=&lt;dir&gt;] [--host=&lt;host&gt;] [--port=&lt;port&gt;] [--dry-run]</code></pre>
+
+<table>
+  <colgroup>
+    <col style="width: 132px;">
+    <col style="width: 92px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">オプション</th>
+      <th style="white-space: nowrap;">必須 / 任意</th>
+      <th>既定値・許容条件</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--site=&lt;dir&gt;</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>省略時は <code>conf/mghserver.json</code> の <code>server.siteDir</code> を使用</td>
+      <td>単一サイトディレクトリ（直下に <code>conf/mghsite.json</code>）または複数サイトを収めた親フォルダを指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--host=&lt;host&gt;</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>省略時は <code>conf/mghserver.json</code> の <code>server.origin</code> のホスト（既定 <code>127.0.0.1</code>）</td>
+      <td>バインドするホストアドレス。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--port=&lt;port&gt;</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>省略時は <code>conf/mghserver.json</code> の <code>server.origin</code> のポート（既定 <code>5000</code>）</td>
+      <td>待受ポート番号。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--dry-run</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>フラグ指定で有効</td>
+      <td>サーバーを起動せず、解決された配信対象サイトとアクセス URL 一覧のみを表示して終了します。ルーティング確認に便利です。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>単一サイト／複数サイトの自動判別</h2>
+<ul>
+  <li>指定した <code>--site</code> ディレクトリ直下に <code>conf/mghsite.json</code> がある場合: <strong>単一サイト</strong>として配信します。</li>
+  <li>直下に <code>conf/mghsite.json</code> がなく、子ディレクトリ <code>&lt;child&gt;/conf/mghsite.json</code> がある場合: <strong>配下の全サイト</strong>を自動検出し、それぞれの <code>site.endpoint</code>（例: <code>/reference</code>, <code>/surasura</code>）で同時配信します。</li>
+</ul>
+
+<h2>実行例</h2>
+<pre><code># sites/ 配下の全サイトをまとめてローカル確認（ポート 5080）
+.\bin\mghtool.bat serve --site=.\sites --port=5080
+
+# 単一サイトのみローカル確認
+.\bin\mghtool.bat serve --site=.\sites\reference
+
+# 起動せずに配信 URL 一覧だけを確認
+.\bin\mghtool.bat serve --site=.\sites --dry-run</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

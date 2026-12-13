@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>merge Command</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  The <code>merge</code> command combines template HTML, content HTML, configuration files, and the management table to generate static HTML files (<code>&lt;contentid&gt;.html</code>) that can be published without a PHP runtime.
+</p>
+
+<h2>Syntax and Options</h2>
+<pre><code>.\bin\mghtool.bat merge [options] [contentid / groupid] [--site=&lt;dir&gt;] [--output=&lt;dir&gt;]</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option / Argument</th>
+      <th>Required / Optional</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;contentid&gt;</code></td>
+      <td>Conditionally required (when neither <code>-a</code> nor <code>-g</code> is specified)</td>
+      <td>Outputs only the specified page as static HTML (<code>&lt;contentid&gt;.html</code>).</td>
+    </tr>
+    <tr>
+      <td><code>-a</code></td>
+      <td>Optional</td>
+      <td>Batch-outputs all pages registered in the management table.</td>
+    </tr>
+    <tr>
+      <td><code>-g &lt;groupid&gt;</code></td>
+      <td>Optional</td>
+      <td>Batch-outputs only the pages belonging to the specified <code>groupid</code>.</td>
+    </tr>
+    <tr>
+      <td><code>-c</code></td>
+      <td>Optional</td>
+      <td>Clears existing files in the output directory before generation starts.</td>
+    </tr>
+    <tr>
+      <td><code>-p</code></td>
+      <td>Optional</td>
+      <td>Collects images, CSS, JS, and other assets referenced by the output HTML so the output folder can be published as a standalone bundle.</td>
+    </tr>
+    <tr>
+      <td><code>-f</code></td>
+      <td>Optional</td>
+      <td>Skips confirmation prompts (required for unattended batch or CI execution).</td>
+    </tr>
+    <tr>
+      <td><code>--output=&lt;dir&gt;</code> / <code>-o &lt;dir&gt;</code></td>
+      <td>Optional (default <code>./html</code>)</td>
+      <td>Destination directory for generated static HTML files.</td>
+    </tr>
+    <tr>
+      <td><code>--site=&lt;dir&gt;</code></td>
+      <td>Optional</td>
+      <td>Target site directory.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code># Output a single page
+.\bin\mghtool.bat merge top --site=.\sites\reference --output=.\dist\html
+
+# Output only a specific group
+.\bin\mghtool.bat merge -g ref_config --site=.\sites\reference --output=.\dist\html
+
+# Output all pages + collect assets + clear output + skip prompts (full build for publishing)
+.\bin\mghtool.bat merge -apcf --site=.\sites\reference --output=.\dist\static --lang=en</code></pre>
+
+<h2>Automatic Behavior and Specifications for Static Output</h2>
+<ul>
+  <li><strong>Automatic link URL conversion</strong> — All <code>&lt;!-- mgh:CONTENT type='url' target='...' --&gt;</code> tags and menu links are output in <code>./&lt;contentid&gt;.html</code> format.</li>
+  <li><strong>Automatic copying of built-in core assets</strong> — When <code>mgh:MENU</code> is used, <code>mghmenu.js</code> and <code>mghmenu.css</code> are automatically copied to the output directory; when <code>mgh:SEARCH</code> is used, <code>mghsearch.css</code> and <code>mghsearch.js</code> are automatically copied (and preserved even when <code>-p</code> is enabled).</li>
+  <li><strong>Handling of dynamic-only features</strong> — <code>mgh:SEARCH</code> renders as a placeholder search box (displaying <code>static_message</code> on submit), <code>mgh:ACCESS</code> counters output formatted <code>0</code>, and <code>mgh:FORM</code> renders as static controls.</li>
+  <li><strong>Output character encoding</strong> — Generated HTML files are always UTF-8 (<code>--encode</code> only affects console display encoding).</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

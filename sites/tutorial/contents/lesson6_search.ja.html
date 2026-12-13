@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 6: サイト内検索とスタイル編集（SEARCH）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  サイト内全文検索フォームを展開する <code>mgh:SEARCH</code> タグの使い方と、検索ボックスのスタイル編集方法（<code>mghsearch.css</code> の上書き・差し替え）を体験します。
+</p>
+
+<h2>属性仕様</h2>
+<table>
+  <thead>
+    <tr>
+      <th>タグ</th>
+      <th>必須属性</th>
+      <th>任意属性（既定値）</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:SEARCH</code></td>
+      <td>なし</td>
+      <td><code>type</code>（<code>"box"</code>）, <code>placeholder</code>（<code>"サイト内検索..."</code>）, <code>button</code>（<code>"検索"</code>）, <code>class</code>（<code>""</code>）</td>
+      <td><code>./search</code> へ送信する全文検索フォームを展開（静的出力時は空文字）</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/search.svg" alt="">
+  1. 組み込みサイト内検索フォーム（mgh:SEARCH）
+</h2>
+<pre><code>&lt;!-- mgh:SEARCH type="box" placeholder="キーワードで検索（例: FORM）" button="検索する" class="tutorial-search" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <div style="max-width:440px;">
+    <!-- mgh:SEARCH type="box" placeholder="キーワードで検索（例: FORM）" button="検索する" class="tutorial-search" -->
+  </div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  2. 検索ボックスのスタイル編集（<code>mghsearch.css</code> のカスタマイズ）
+</h2>
+<p>
+  <code>mgh:SEARCH type="box"</code> を含むページでは、コア既定のスタイルシート <code>./mghsearch.css</code> がテンプレート内の<strong>最初の <code>&lt;link rel="stylesheet"&gt;</code> の直前</strong>に自動挿入されます。
+  メニューと同様に、次の 2 通りの方法で見た目を編集できます。
+</p>
+
+<h3>方法 1: サイト側の <code>style.css</code> で差分上書きする（推奨）</h3>
+<p>
+  サイト側の <code>style.css</code> で枠線・背景色・ボタン色などを上書きできます。特定の検索ボックスだけ見た目を変えたい場合は、タグの <code>class="..."</code> 属性で付与したクラス名と組み合わせます。
+</p>
+<pre><code>/* 例: class="tutorial-search" を付けた検索ボックスだけ配色を変更する */
+.tutorial-search .mgh-search-box-form {
+  background-color: #ffffff;
+  border-color: #93c5fd;
+  border-radius: 999px;
+}
+
+.tutorial-search .mgh-search-box-form:focus-within {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.tutorial-search .mgh-search-box-button {
+  background-color: #10b981;
+  border-radius: 999px;
+}
+
+.tutorial-search .mgh-search-box-button:hover {
+  background-color: #059669;
+}</code></pre>
+
+<h3>方法 2: 独自の <code>search.css</code> を読み込んで完全差し替えする</h3>
+<p>
+  テンプレートの <code>&lt;head&gt;</code> 内にファイル名が <code>search.css</code> で終わる CSS（例: <code>./template/mytheme/search.css</code>）への <code>&lt;link&gt;</code> を記述すると、コア既定の <code>mghsearch.css</code> の自動挿入がスキップされます。
+</p>
+
+<h3>検索ボックスの主要 CSS クラス一覧</h3>
+<table>
+  <thead>
+    <tr>
+      <th>クラス / セレクタ</th>
+      <th>対象パーツ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.mgh-search-box</code></td>
+      <td>検索ボックス全体の外枠（<code>class="..."</code> 属性の値はここに追加されます）</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-form</code><br><code>.mgh-search-box-form:focus-within</code></td>
+      <td>入力欄とボタンを囲むフォーム枠（フォーカス時の枠線・影）</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-form::before</code></td>
+      <td>左端の虫眼鏡アイコン（SVG Data URI。<code>background-image</code> 上書きや <code>display: none</code> で変更・非表示可）</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-input</code><br><code>.mgh-search-box-input::placeholder</code></td>
+      <td>キーワード入力欄とプレースホルダ文字色</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-button</code><br><code>.mgh-search-box-button:hover</code></td>
+      <td>検索実行ボタンとホバー時の背景色</td>
+    </tr>
+  </tbody>
+</table>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

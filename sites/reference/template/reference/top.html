@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merge HTML 2.0.0 Reference</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<!-- mgh-st:COMMENT -->
+  Import the common header (logo, search, counter, menu bar) per contentid.
+<!-- mgh-ed:COMMENT -->
+  <!-- mgh:IMPORT type="body" src="./template/reference/header.en.html" contentid="en" -->
+  <!-- mgh:IMPORT type="body" src="./template/reference/header.ja.html" contentid="ja" -->
+
+  <!-- Hero section -->
+  <section class="hero-section">
+    <div class="container">
+      <!-- mgh:CONTENT type="body" key="content1" -->
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Features & section guide -->
+      <!-- mgh:CONTENT type="body" key="content2" -->
+
+      <!-- Announcements & access ranking -->
+      <section class="widget-grid" aria-label="Announcements and popular pages">
+        <div class="panel">
+          <h2 class="panel-title">
+            <img src="./images/icons/bell.svg" alt="">
+            <span><!-- mgh:CONTENT type="title" key="content3" --></span>
+          </h2>
+          <!-- mgh:CONTENT type="body" key="content3" -->
+        </div>
+        <div class="panel">
+          <h2 class="panel-title">
+            <img src="./images/icons/trophy.svg" alt="">
+            <span><!-- mgh:CONTENT type="title" key="content4" --></span>
+          </h2>
+          <!-- mgh:CONTENT type="body" key="content4" -->
+        </div>
+      </section>
+
+      <!-- Rotating banner -->
+      <section class="banner-strip" aria-label="Featured">
+        <!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.en.html" count="1" contentid="en" -->
+        <!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.ja.html" count="1" contentid="ja" -->
+      </section>
+    </div>
+  </main>
+
+<!-- mgh-st:COMMENT -->
+  Import the common footer per contentid.
+<!-- mgh-ed:COMMENT -->
+  <!-- mgh:IMPORT type="body" src="./template/reference/footer.en.html" contentid="en" -->
+  <!-- mgh:IMPORT type="body" src="./template/reference/footer.ja.html" contentid="ja" -->
+</body>
+</html>

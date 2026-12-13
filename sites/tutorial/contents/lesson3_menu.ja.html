@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 3-1: ナビゲーション（MENU 全 5 種）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:MENU type="..." --&gt;</code> は、<code>mghtable.json</code> のグループ階層とページ配列から 5 種類のナビゲーションを自動生成します。
+</p>
+
+<h2><code>type</code> 別属性仕様</h2>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>追加属性（既定値）</th>
+      <th>出力内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>bar</code></td>
+      <td>なし</td>
+      <td>ヘッダーメニューバー（<code>menu.js</code> へ <code>setMenuData(...)</code> を出力。このページ上部で稼働中）</td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td>なし</td>
+      <td>現在グループに所属するページ一覧（<code>option.hideInMenu: true</code> を除外）</td>
+    </tr>
+    <tr>
+      <td><code>route</code></td>
+      <td>なし</td>
+      <td>ルート（<code>root</code>）から現在グループまでのパンくずリスト</td>
+    </tr>
+    <tr>
+      <td><code>group</code></td>
+      <td><code>level</code>（<code>1</code>）, <code>expand</code>（<code>""</code> / <code>"open"</code>）</td>
+      <td>階層型グループメニュー。<code>expand="open"</code> で全階層を展開</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td>なし</td>
+      <td>同一グループ内の前ページ／現在ページ／次ページリンク</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/compass.svg" alt="">
+  1. パンくず（route）とグループ内ページ一覧（content）
+</h2>
+<pre><code>&lt;!-- mgh:MENU type="route" --&gt;
+&lt;!-- mgh:MENU type="content" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <p><strong>パンくず（route）:</strong></p>
+  <div><!-- mgh:MENU type="route" --></div>
+  <p style="margin-top:12px;"><strong>現在グループ内ページ（content）:</strong></p>
+  <div><!-- mgh:MENU type="content" --></div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/layout.svg" alt="">
+  2. 階層グループメニュー（group）と前後ページ（page）
+</h2>
+<pre><code>&lt;!-- mgh:MENU type="group" level="1" expand="open" --&gt;
+&lt;!-- mgh:MENU type="page" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <div style="max-width:340px;margin-bottom:14px;">
+    <!-- mgh:MENU type="group" level="1" expand="open" -->
+  </div>
+  <!-- mgh:MENU type="page" -->
+</div>
+
+<div class="callout tip">
+  <p class="callout-title">メニューのスタイル編集と階層表現を学ぶ</p>
+  <p>
+    同じ <code>menu</code> グループの次ページ <a href="<!-- mgh:CONTENT type='url' target='lesson_menu_sub' -->">Lesson 3-2: メニューの階層・スタイル編集</a> では、
+    <code>GROUP</code> タグによる階層値の取得と、<code>mghmenu.css</code> のカスタマイズ方法を確認できます。
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Merge HTML Studio">
+  <defs>
+    <linearGradient id="mghs-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="55%" stop-color="#1d9bf0"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="mghs-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="mghs-fold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="mghs-code" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="mghs-spark-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="mghs-spark-r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <clipPath id="mghs-card-clip">
+      <path d="M 41 21 H 81 L 101 41 V 90 Q 101 98 93 98 H 41 Q 33 98 33 90 V 29 Q 33 21 41 21 Z"/>
+    </clipPath>
+    <filter id="mghs-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- 角丸スクエアバッジ -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#mghs-bg)"/>
+
+  <!-- 背面ドキュメントカード -->
+  <rect x="22" y="31" width="68" height="76" rx="9" fill="url(#mghs-back)" filter="url(#mghs-shadow)"/>
+
+  <!-- 前面 Studio ウィンドウカード -->
+  <g filter="url(#mghs-shadow)">
+    <path d="M 41 21 H 81 L 101 41 V 90 Q 101 98 93 98 H 41 Q 33 98 33 90 V 29 Q 33 21 41 21 Z" fill="#ffffff"/>
+    <!-- GUI ウィンドウヘッダーバー -->
+    <rect x="33" y="21" width="68" height="15" fill="#e2e8f0" clip-path="url(#mghs-card-clip)"/>
+    <!-- 3色ドット -->
+    <circle cx="43" cy="28.5" r="2.8" fill="#ef4444"/>
+    <circle cx="52" cy="28.5" r="2.8" fill="#f59e0b"/>
+    <circle cx="61" cy="28.5" r="2.8" fill="#10b981"/>
+  </g>
+
+  <!-- エメラルド折り目フラップ -->
+  <path d="M 81 21 L 101 41 H 88 Q 81 41 81 34 Z" fill="url(#mghs-fold)"/>
+
+  <!-- HTML 山括弧 < > -->
+  <path d="M 60 54 L 48 66 L 60 78" fill="none" stroke="url(#mghs-code)" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M 74 54 L 86 66 L 74 78" fill="none" stroke="url(#mghs-code)" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
+
+  <!-- 右下 Studio スパークル（大：白縁付き） -->
+  <g filter="url(#mghs-shadow)">
+    <path d="M 94 74 C 95.8 86 98.5 89 111 91 C 98.5 93 95.8 96 94 108 C 92.2 96 89.5 93 77 91 C 89.5 89 92.2 86 94 74 Z"
+          fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 94 74 C 92.2 86 89.5 89 77 91 C 89.5 93 92.2 96 94 108 Z" fill="url(#mghs-spark-l)"/>
+    <path d="M 94 74 C 95.8 86 98.5 89 111 91 C 98.5 93 95.8 96 94 108 Z" fill="url(#mghs-spark-r)"/>
+  </g>
+  <!-- 小スパークル -->
+  <path d="M 107 101 C 107.8 105.2 108.8 106.2 113 107 C 108.8 107.8 107.8 108.8 107 113 C 106.2 108.8 105.2 107.8 101 107 C 105.2 106.2 106.2 105.2 107 101 Z" fill="#fbbf24"/>
+</svg>

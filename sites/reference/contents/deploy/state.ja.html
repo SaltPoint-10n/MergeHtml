@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>状態ファイル・ランキング・排他制御の運用</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML はデータベースを使わず、アクセスカウンタ・日別アクセスログ・アクセスランキング・バナー表示位置・診断ログをすべてテキストベースの状態ファイルとして <code>runtime/</code>（本番 5 領域構成では <code>~/mergehtml/data/&lt;site&gt;/</code>）に保存します。
+</p>
+
+<h2>状態ファイルの一覧と形式</h2>
+<table>
+  <colgroup>
+    <col style="width: 160px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">設定キー</th>
+      <th>用途・ファイル形式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">accessCounter</code></td>
+      <td>5 行を <code>#</code> 付きで保存（順に <code>YYYY/MM/DD</code>・累計・昨日分・当日分・直近 IP 最大 50 件）。Cookie（<code>mgh_counter_key</code>、24 時間有効）と IP 制限で同日重複加算を防止します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">accessLogFile</code></td>
+      <td><code>%s</code> を <code>YYYYMMDD</code> に展開した日別ファイルへ <code>;# YYYY/MM/DD HH:MM:SS,IP,経路,contentid</code> を追記します。<code>accessLogCount</code> 日分を保持し古いログは自動削除されます。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">accessReportFile</code></td>
+      <td>昨日から <code>accessReportSumDays</code> 日前までのログを累積集計し、降順で保存します。<code>accessReportNotSumContent</code> に指定した ID（既定 <code>top</code>）は集計対象外です。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">bannerCounterFile</code></td>
+      <td><code>#バナー一覧の解決済みパス,次のインデックス</code> を 1 行 1 件で保持し、<code>ROTATION_BANNER</code> の順番を制御します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">logFile</code></td>
+      <td>診断ログを追記します。ファイルサイズが <code>logFileMaxSize</code>（バイト）を超えると <code>.old</code> を付けて自動ローテーションします。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>排他制御（ロック機構）</h2>
+<p>
+  複数アクセスによるファイル破損を防ぐため、状態ファイルの更新時は <code>lockFilePath</code>（例: <code>runtime/locks/</code>）配下に用途別のロックファイル（<code>accesscounter.lock</code>・<code>accesslog.lock</code>・<code>accessreport.lock</code>・<code>bannercounter.lock</code>・<code>writelog.lock</code>）を作成し、<code>flock()</code> による排他制御を行います。
+</p>
+<ul>
+  <li>ロック取得済みなら <code>lockWaitTime</code> 秒待機し、<code>lockRetryCount</code> 回および <code>lockTimeOut</code> 秒の範囲で再試行します。</li>
+  <li>カウンタ・レポート・バナー位置の書き換えは、同一ディレクトリ内の一時ファイルに書き出してから差し替えるため、読み込み途中で壊れたデータが見えることはありません。</li>
+</ul>
+
+<h2>状態ファイルの自動更新制御（<code>site.writeState</code>）</h2>
+<p>
+  <code>mghserver</code> による Web 公開時の正規ページ <code>GET</code> アクセスでは、<code>mghsite.json</code> の <code>site.writeState</code> が <code>true</code>（既定値）の場合にカウンタ・バナー位置・日別アクセスログ・日替わりランキング集計が自動更新されます（<code>HEAD</code> リクエストや <code>/search</code> では更新されません）。
+</p>
+<ul>
+  <li>サイト単位で状態更新を一括停止したい場合は <code>site.writeState</code> を <code>false</code> に設定してください（<code>false</code> にした場合はアクセスカウンタの加算やアクセス集計は行われず、保存済みデータの読み取り表示のみになります）。</li>
+  <li>日別アクセスログは肥大化防止のため、1 日あたりのファイルサイズが <code>log.maxSize</code>（既定 1,024,000 バイト）に達するとその日の追記を打ち切ります。</li>
+</ul>
+
+<div class="callout">
+  <p class="callout-title">タイムゾーンの統一</p>
+  <p>日付切替（本日・昨日カウンタおよび日別アクセスログ）を正確に動作させるため、Web サーバー側 PHP と CLI 側 PHP の <code>date.timezone</code> を同じ値（日本時間なら <code>Asia/Tokyo</code>）に揃えて運用してください。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

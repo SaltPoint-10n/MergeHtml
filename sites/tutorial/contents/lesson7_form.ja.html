@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 7-1: 状態保持フォーム（FORM 全コントロール）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:FORM type="..." ... --&gt;</code> を使うと、フォーム送信時に入力値が HTML5 の <strong><code>sessionStorage</code></strong>（容量目安 約 5 MB）へ保存され、画面リロードやページ遷移後も自動復元されます。さらに <code>state="..."</code> に任意の ID を付けることで、別ページでも同じ値を共有できます（動的配信・静的 HTML 出力の両方で動作）。
+</p>
+
+<h2><code>type</code> 別属性仕様（共通：<code>name</code> 必須、<code>state</code> 任意）</h2>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>主な専用属性</th>
+      <th>展開される HTML</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>text</code> / <code>number</code> / <code>email</code> / <code>date</code> / <code>color</code> 等</td>
+      <td><code>value</code>, <code>placeholder</code>, <code>min</code>, <code>max</code>, <code>maxlength</code>, <code>required</code></td>
+      <td><code>&lt;input type="..."&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>checkbox</code> / <code>radio</code></td>
+      <td><code>value</code>, <code>checked</code>, <code>label</code></td>
+      <td><code>&lt;input type="checkbox|radio"&gt;</code>（<code>label</code> 指定時は <code>&lt;label&gt;</code> 付き）</td>
+    </tr>
+    <tr>
+      <td><code>select</code> / <code>list</code></td>
+      <td><code>options</code>（<code>"v1:表示1,v2:表示2"</code> または JSON）, <code>value</code>, <code>multiple</code>, <code>size</code></td>
+      <td><code>&lt;select&gt;</code> / <code>&lt;select multiple&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>textarea</code></td>
+      <td><code>value</code>, <code>rows</code>, <code>cols</code>, <code>placeholder</code></td>
+      <td><code>&lt;textarea&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>default</code>, <code>separator</code>（既定 <code>", "</code>）, <code>multiline</code>（<code>true</code> で改行表示）</td>
+      <td>保持値を <code>textContent</code> で安全にリテラル出力（XSS 安全）</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  全コントロール実動デモ（<code>state="tutorial_profile"</code>）
+</h2>
+<p>値を入力して「セッションに保存」を押すと、画面下の保持値が即時更新され、再読込後も入力値が保持されます。そのまま <a href="<!-- mgh:CONTENT type='url' target='lesson_form_share' -->">Lesson 7-2</a> へ移動して、別ページへの引き継ぎも試してみてください。</p>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブフォーム（HTML5 sessionStorage 保存）</div>
+  <form class="mgh-form-demo" autocomplete="off">
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="field-label">お名前（<code>type="text"</code>）</label>
+        <!-- mgh:FORM type="text" state="tutorial_profile" name="username" autocomplete="off" placeholder="例: 山田 太郎（<script> 等も安全）" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">メールアドレス（<code>type="email"</code>）</label>
+        <!-- mgh:FORM type="email" state="tutorial_profile" name="email" autocomplete="off" placeholder="user@example.com" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">経験年数（<code>type="number"</code>）</label>
+        <!-- mgh:FORM type="number" state="tutorial_profile" name="years" value="1" min="0" max="50" autocomplete="off" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">開始日（<code>type="date"</code>）</label>
+        <!-- mgh:FORM type="date" state="tutorial_profile" name="start_date" autocomplete="off" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">テーマカラー（<code>type="color"</code>）</label>
+        <!-- mgh:FORM type="color" state="tutorial_profile" name="fav_color" value="#2563eb" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">プラン（<code>type="select"</code>）</label>
+        <!-- mgh:FORM type="select" state="tutorial_profile" name="role" options="dev:開発者,designer:デザイナー,writer:ライター" value="dev" -->
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">利用スタイル（<code>type="radio"</code>）</label>
+      <div class="inline-options">
+        <!-- mgh:FORM type="radio" state="tutorial_profile" name="mode" value="static" label="静的 HTML 公開" checked="true" -->
+        <!-- mgh:FORM type="radio" state="tutorial_profile" name="mode" value="dynamic" label="mghserver 動的公開" -->
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">オプション（<code>type="checkbox"</code>）</label>
+      <div class="inline-options">
+        <!-- mgh:FORM type="checkbox" state="tutorial_profile" name="newsletter" value="yes" label="お知らせを受け取る" -->
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">興味のある機能（<code>type="list"</code>・複数選択可）</label>
+      <!-- mgh:FORM type="list" state="tutorial_profile" name="topics" options="markers:範囲マーカー,menu:MENUタグ,search:サイト内検索,form:状態保持フォーム" size="4" -->
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">メモ（<code>type="textarea"</code>）</label>
+      <!-- mgh:FORM type="textarea" state="tutorial_profile" name="memo" rows="3" cols="40" placeholder="自由にメモを入力してください" -->
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-submit" type="submit">セッションに保存</button>
+      <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_form_share' -->">Lesson 7-2 で共有結果を見る &rarr;</a>
+    </div>
+  </form>
+</div>
+
+<h2>現在の保持値（<code>type="value"</code> でサニタイズ出力）</h2>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>username</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="username" default="（未入力）" --></dd></div>
+    <div class="value-preview-item"><dt>email</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="email" default="（未入力）" --></dd></div>
+    <div class="value-preview-item"><dt>years</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="years" default="（未入力）" --></dd></div>
+    <div class="value-preview-item"><dt>role / mode</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="role" default="-" --> / <!-- mgh:FORM type="value" state="tutorial_profile" name="mode" default="-" --></dd></div>
+    <div class="value-preview-item"><dt>newsletter</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="newsletter" default="（未チェック）" --></dd></div>
+    <div class="value-preview-item"><dt>topics</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="topics" default="（未選択）" separator=" / " --></dd></div>
+    <div class="value-preview-item"><dt>memo</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="memo" default="（未入力）" multiline="true" --></dd></div>
+  </dl>
+</div>
+
+<div class="callout tip">
+  <p class="callout-title">sessionStorage 保存とセキュリティ仕様</p>
+  <ul>
+    <li>入力値はブラウザーの HTML5 <strong><code>sessionStorage</code></strong>（サイト単位のキー、容量目安 約 5 MB）へ保存されるため、長文の <code>textarea</code> でも余裕を持って保持でき、タブを閉じると自動で消去されます。</li>
+    <li>Cookie やサーバー側の一時ファイルを使わないため、<code>mghserver</code> による動的公開だけでなく <code>mghtool merge</code> の静的 HTML 出力でもそのまま動作します。</li>
+    <li><code>type="value"</code> は <code>textContent</code> として反映するため XSS に対して安全です（<code>type="password"</code> は保存対象外）。</li>
+  </ul>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

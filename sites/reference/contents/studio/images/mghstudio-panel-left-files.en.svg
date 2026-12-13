@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 464" width="880" height="464" role="img" aria-label="Left Pane (Files Tab) and Right Pane (Source Editor / File Viewer) Preview">
+  <defs>
+    <style>
+      .ui { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Courier New", monospace; }
+    </style>
+  </defs>
+
+  <!-- App outer background -->
+  <rect x="0" y="0" width="880" height="464" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- ========== App Title Bar (Top Header) ========== -->
+  <path d="M 10 0 H 870 Q 880 0 880 10 V 42 H 0 V 10 Q 0 0 10 0 Z" fill="#0f172a"/>
+  <!-- Merge HTML Studio Logo (mini) -->
+  <g transform="translate(12, 9) scale(0.19)">
+    <rect x="6" y="6" width="116" height="116" rx="28" fill="#2563eb"/>
+    <rect x="22" y="31" width="68" height="76" rx="9" fill="#bae6fd"/>
+    <path d="M 41 21 H 81 L 101 41 V 90 Q 101 98 93 98 H 41 Q 33 98 33 90 V 29 Q 33 21 41 21 Z" fill="#ffffff"/>
+    <rect x="33" y="21" width="48" height="15" fill="#e2e8f0"/>
+    <circle cx="43" cy="28.5" r="3" fill="#ef4444"/>
+    <circle cx="52" cy="28.5" r="3" fill="#f59e0b"/>
+    <circle cx="61" cy="28.5" r="3" fill="#10b981"/>
+    <path d="M 81 21 L 101 41 H 88 Q 81 41 81 34 Z" fill="#10b981"/>
+    <path d="M 60 54 L 48 66 L 60 78 M 74 54 L 86 66 L 74 78" fill="none" stroke="#1d4ed8" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 94 74 C 95.8 86 98.5 89 111 91 C 98.5 93 95.8 96 94 108 C 92.2 96 89.5 93 77 91 C 89.5 89 92.2 86 94 74 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <text x="40" y="25.5" class="ui" font-size="11.5" font-weight="700" fill="#f8fafc">Merge HTML Studio</text>
+
+  <!-- Site switch, create, delete -->
+  <rect x="164" y="10" width="112" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+  <text x="172" y="24.5" class="ui" font-size="9.5" fill="#f8fafc">reference</text>
+  <text x="268" y="24.5" text-anchor="end" class="ui" font-size="9" fill="#94a3b8">▾</text>
+  <rect x="281" y="11" width="46" height="20" rx="4" fill="#2563eb"/>
+  <text x="304" y="24" text-anchor="middle" class="ui" font-size="9" font-weight="600" fill="#ffffff">+ Site</text>
+  <rect x="331" y="11" width="32" height="20" rx="4" fill="#0f172a" stroke="#7f1d1d"/>
+  <text x="347" y="24" text-anchor="middle" class="ui" font-size="9" fill="#fca5a5">Del</text>
+
+  <!-- Header nav -->
+  <rect x="378" y="10" width="96" height="22" rx="4" fill="#2563eb"/>
+  <text x="426" y="24.5" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#ffffff">Site Editor</text>
+  <rect x="479" y="10" width="62" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="510" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#e2e8f0">Settings</text>
+  <rect x="546" y="10" width="58" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="575" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#e2e8f0">Release</text>
+  <rect x="609" y="10" width="64" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="631" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#e2e8f0">Diag</text>
+  <rect x="649" y="14" width="18" height="14" rx="7" fill="#16a34a"/>
+  <text x="658" y="24" text-anchor="middle" class="ui" font-size="8.5" font-weight="700" fill="#ffffff">0</text>
+
+  <!-- Header right -->
+  <circle cx="692" cy="21" r="3.5" fill="#22c55e"/>
+  <text x="700" y="24.5" class="ui" font-size="9.5" fill="#cbd5e1">Watching</text>
+  <rect x="752" y="10" width="52" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="778" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#f8fafc">Reload</text>
+  <rect x="810" y="10" width="58" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="839" y="24.5" text-anchor="middle" class="ui" font-size="9" fill="#cbd5e1">English ▾</text>
+
+  <!-- ========== Left Pane: Files Tab ========== -->
+  <g transform="translate(0, 38)">
+    <rect x="12" y="14" width="360" height="400" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+
+    <!-- Sidebar tab bar -->
+    <path d="M 18 14 H 366 Q 372 14 372 20 V 46 H 12 V 20 Q 12 14 18 14 Z" fill="#f8fafc"/>
+    <line x1="12" y1="46" x2="372" y2="46" stroke="#e2e8f0"/>
+    <rect x="20" y="21" width="20" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="30" y="33.5" text-anchor="middle" class="ui" font-size="10" fill="#475569">◧</text>
+    <!-- Inactive tab: Pages -->
+    <text x="88" y="36" text-anchor="middle" class="ui" font-size="10.5" fill="#64748b">Pages</text>
+    <!-- Active tab: Files -->
+    <rect x="132" y="19" width="92" height="26" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="178" y="36" text-anchor="middle" class="ui" font-size="10.5" font-weight="700" fill="#1d4ed8">Files</text>
+    <text x="362" y="35" text-anchor="end" class="ui" font-size="9" fill="#64748b">Ctrl+B to toggle</text>
+
+    <!-- Top: Site Files header -->
+    <rect x="12" y="46" width="360" height="30" fill="#f8fafc"/>
+    <line x1="12" y1="76" x2="372" y2="76" stroke="#e2e8f0"/>
+    <text x="22" y="65" class="ui" font-size="11" font-weight="700" fill="#0f172a">Site Files</text>
+    <rect x="226" y="52" width="86" height="18" rx="4" fill="#2563eb"/>
+    <text x="269" y="64.5" text-anchor="middle" class="ui" font-size="9" font-weight="600" fill="#ffffff">+ New File</text>
+    <rect x="317" y="52" width="47" height="18" rx="4" fill="#fee2e2" stroke="#fca5a5"/>
+    <text x="340.5" y="64.5" text-anchor="middle" class="ui" font-size="9" fill="#b91c1c">Delete</text>
+
+    <!-- Search + unreferenced filter -->
+    <rect x="20" y="82" width="318" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="28" y="95.5" class="ui" font-size="9" fill="#94a3b8">Filter by file name / path...</text>
+    <rect x="343" y="82" width="21" height="20" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="353.5" y="95.5" text-anchor="middle" class="ui" font-size="9.5" fill="#475569">⊟</text>
+
+    <rect x="20" y="107" width="108" height="19" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="62" y="119.5" text-anchor="middle" class="ui" font-size="9" fill="#334155">Unreferenced</text>
+    <rect x="103" y="110" width="19" height="13" rx="6.5" fill="#e2e8f0"/>
+    <text x="112.5" y="119.5" text-anchor="middle" class="ui" font-size="8.5" fill="#475569">2</text>
+
+    <rect x="256" y="107" width="108" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="310" y="119.5" text-anchor="middle" class="ui" font-size="9" fill="#334155">Select All Unused</text>
+
+    <!-- File tree -->
+    <text x="24" y="145" class="ui" font-size="10.5" fill="#0f172a">▼ 📁 contents/studio/</text>
+    <rect x="16" y="152" width="352" height="23" fill="#eff6ff"/>
+    <rect x="16" y="152" width="3.5" height="23" fill="#2563eb"/>
+    <text x="42" y="167" class="mono" font-size="10" font-weight="700" fill="#1e40af">📄 editing.html</text>
+    <text x="42" y="188" class="mono" font-size="10" fill="#334155">📄 overview.html</text>
+    <text x="42" y="207" class="mono" font-size="10" fill="#334155">🖼 images/mghstudio-layout.svg</text>
+    <text x="42" y="226" class="mono" font-size="10" fill="#64748b">🖼 images/old-draft.png</text>
+    <rect x="206" y="215" width="44" height="15" rx="7.5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="228" y="225.5" text-anchor="middle" class="ui" font-size="8" font-weight="600" fill="#b91c1c">Unused</text>
+
+    <!-- Vertical resize bar -->
+    <rect x="12" y="236" width="360" height="8" fill="#e2e8f0"/>
+    <text x="192" y="242.5" text-anchor="middle" class="ui" font-size="7.5" fill="#64748b">... Drag vertically to resize ...</text>
+
+    <!-- Bottom: References list -->
+    <rect x="12" y="244" width="360" height="28" fill="#f8fafc"/>
+    <line x1="12" y1="272" x2="372" y2="272" stroke="#e2e8f0"/>
+    <text x="22" y="262" class="ui" font-size="11" font-weight="700" fill="#0f172a">References</text>
+    <rect x="92" y="251" width="20" height="15" rx="7.5" fill="#dbeafe"/>
+    <text x="102" y="262" text-anchor="middle" class="ui" font-size="9" font-weight="700" fill="#1d4ed8">1</text>
+
+    <rect x="20" y="282" width="344" height="46" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="30" y="300" class="ui" font-size="10" font-weight="700" fill="#0f172a">Tree Editing, Preview &amp; Settings</text>
+    <text x="30" y="317" class="mono" font-size="9" fill="#2563eb">mghtable.json → studio_editing (content1)</text>
+
+    <rect x="20" y="338" width="344" height="62" rx="6" fill="#f0fdf4" stroke="#bbf7d0"/>
+    <text x="30" y="356" class="ui" font-size="9.5" font-weight="700" fill="#166534">File Management Tips</text>
+    <text x="30" y="373" class="ui" font-size="9" fill="#334155">- Click a reference to jump straight to that page's preview</text>
+    <text x="30" y="389" class="ui" font-size="9" fill="#334155">- Detect unused assets not referenced by any page in bulk</text>
+
+    <!-- Horizontal resize bar -->
+    <rect x="377" y="14" width="6" height="400" rx="3" fill="#cbd5e1"/>
+
+    <!-- ========== Right Pane: Source Editor / File Viewer ========== -->
+    <rect x="388" y="14" width="480" height="400" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+
+    <!-- Panel header -->
+    <path d="M 394 14 H 862 Q 868 14 868 20 V 46 H 388 V 20 Q 388 14 394 14 Z" fill="#fffbeb"/>
+    <line x1="388" y1="46" x2="868" y2="46" stroke="#fde68a"/>
+    <rect x="396" y="21" width="54" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="423" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#334155">← Back</text>
+    <rect x="455" y="23" width="46" height="15" rx="7.5" fill="#dcfce7"/>
+    <text x="478" y="34" text-anchor="middle" class="ui" font-size="8.5" font-weight="700" fill="#166534">content1</text>
+    <text x="507" y="34" class="mono" font-size="10" font-weight="700" fill="#0f172a">editing.html</text>
+
+    <!-- Mode toggle + Save -->
+    <rect x="638" y="21" width="142" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="664" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#475569">Preview</text>
+    <text x="710" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#475569">Source</text>
+    <rect x="738" y="21" width="42" height="19" rx="4" fill="#2563eb"/>
+    <text x="759" y="34" text-anchor="middle" class="ui" font-size="8.5" font-weight="600" fill="#ffffff">Split</text>
+
+    <rect x="786" y="21" width="74" height="19" rx="4" fill="#2563eb"/>
+    <text x="823" y="34" text-anchor="middle" class="ui" font-size="8.5" font-weight="600" fill="#ffffff">Save (Ctrl+S)</text>
+
+    <!-- Relative path bar -->
+    <rect x="388" y="46" width="480" height="24" fill="#f8fafc"/>
+    <line x1="388" y1="70" x2="868" y2="70" stroke="#e2e8f0"/>
+    <text x="400" y="61.5" class="ui" font-size="9" font-weight="600" fill="#64748b">Path:</text>
+    <text x="428" y="61.5" class="mono" font-size="9" fill="#0f172a">contents/studio/editing.html</text>
+    <text x="858" y="61.5" text-anchor="end" class="ui" font-size="8.5" fill="#475569">☑ Show mgh tags</text>
+
+    <!-- Left half: Single preview -->
+    <rect x="398" y="78" width="212" height="262" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="398" y="78" width="212" height="22" rx="5" fill="#f1f5f9"/>
+    <line x1="398" y1="100" x2="610" y2="100" stroke="#e2e8f0"/>
+    <text x="408" y="92.5" class="ui" font-size="9" font-weight="700" fill="#334155">Single Preview</text>
+
+    <rect x="406" y="108" width="196" height="222" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="414" y="118" width="90" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="459" y="129" text-anchor="middle" class="mono" font-size="8" font-weight="700" fill="#92400e">mgh-st:BODY</text>
+    <text x="414" y="154" class="ui" font-size="10" font-weight="700" fill="#0f172a">Left Pane Controls</text>
+    <rect x="414" y="164" width="176" height="6" rx="2" fill="#cbd5e1"/>
+    <rect x="414" y="176" width="156" height="6" rx="2" fill="#e2e8f0"/>
+    <rect x="414" y="188" width="168" height="6" rx="2" fill="#e2e8f0"/>
+    <rect x="414" y="206" width="178" height="66" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="503" y="236" text-anchor="middle" class="ui" font-size="8.5" fill="#64748b">Embedded image &amp; diagram</text>
+    <text x="503" y="251" text-anchor="middle" class="ui" font-size="8.5" fill="#64748b">relative paths auto-resolved</text>
+    <rect x="414" y="294" width="90" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="459" y="305" text-anchor="middle" class="mono" font-size="8" font-weight="700" fill="#92400e">mgh-ed:BODY</text>
+
+    <!-- Split resize bar -->
+    <rect x="614" y="78" width="5" height="262" rx="2.5" fill="#cbd5e1"/>
+
+    <!-- Right half: UTF-8 Code Editor -->
+    <rect x="623" y="78" width="235" height="262" rx="5" fill="#0f172a"/>
+    <rect x="623" y="78" width="235" height="22" rx="5" fill="#1e293b"/>
+    <text x="633" y="92.5" class="ui" font-size="9" font-weight="700" fill="#93c5fd">UTF-8 Code Editor</text>
+
+    <!-- Line number gutter -->
+    <rect x="623" y="100" width="24" height="240" fill="#1e293b"/>
+    <text x="641" y="118" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">1</text>
+    <text x="641" y="135" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">2</text>
+    <text x="641" y="152" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">3</text>
+    <text x="641" y="169" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">4</text>
+    <text x="641" y="186" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">5</text>
+    <text x="641" y="203" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">6</text>
+    <text x="641" y="220" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">7</text>
+    <text x="641" y="237" text-anchor="end" class="mono" font-size="8.5" fill="#64748b">8</text>
+
+    <!-- Code body -->
+    <text x="653" y="118" class="mono" font-size="8.5" fill="#94a3b8">&lt;!DOCTYPE html&gt;</text>
+    <text x="653" y="135" class="mono" font-size="8.5" fill="#7dd3fc">&lt;html lang="en"&gt;</text>
+    <text x="653" y="152" class="mono" font-size="8.5" fill="#7dd3fc">&lt;body&gt;</text>
+    <text x="653" y="169" class="mono" font-size="8.5" fill="#fcd34d">&lt;!-- mgh-st:BODY --&gt;</text>
+    <text x="653" y="186" class="mono" font-size="8.5" fill="#86efac">&lt;h2&gt;Left Pane Controls&lt;/h2&gt;</text>
+    <text x="653" y="203" class="mono" font-size="8.5" fill="#e2e8f0">&lt;p&gt;Pages &amp; Files tabs...&lt;/p&gt;</text>
+    <text x="653" y="220" class="mono" font-size="8.5" fill="#fcd34d">&lt;!-- mgh-ed:BODY --&gt;</text>
+    <text x="653" y="237" class="mono" font-size="8.5" fill="#7dd3fc">&lt;/body&gt;</text>
+
+    <!-- Bottom info bar -->
+    <rect x="398" y="348" width="460" height="56" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="410" y="365" class="ui" font-size="9.5" font-weight="700" fill="#1e40af">Auto-Switching Right Pane by File Type</text>
+    <text x="410" y="381" class="ui" font-size="8.5" fill="#334155">- Select HTML / CSS / JSON → Opens Single Preview &amp; Source Editor</text>
+    <text x="410" y="395" class="ui" font-size="8.5" fill="#334155">- Select SVG / PNG / JPG → Opens Image Preview (resolution &amp; file size)</text>
+  </g>
+</svg>

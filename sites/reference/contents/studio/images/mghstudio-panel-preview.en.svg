@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-label="Right Pane: Page Preview Panel">
+  <defs>
+    <style>
+      .ui { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Courier New", monospace; }
+    </style>
+    <filter id="sh-prev" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="390" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g filter="url(#sh-prev)">
+    <rect x="18" y="16" width="844" height="358" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+
+    <!-- Panel header -->
+    <path d="M 26 16 H 854 Q 862 16 862 24 V 52 H 18 V 24 Q 18 16 26 16 Z" fill="#f8fafc"/>
+    <line x1="18" y1="52" x2="862" y2="52" stroke="#e2e8f0"/>
+    <text x="32" y="38" class="ui" font-size="12.5" font-weight="700" fill="#0f172a">Page Preview</text>
+    <text x="128" y="38" class="mono" font-size="10.5" fill="#64748b">studio_editing</text>
+
+    <!-- Viewport toggle + buttons -->
+    <rect x="466" y="24" width="204" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="466" y="24" width="48" height="21" rx="4" fill="#2563eb"/>
+    <text x="490" y="38" text-anchor="middle" class="ui" font-size="10" font-weight="600" fill="#ffffff">Full</text>
+    <text x="538" y="38" text-anchor="middle" class="ui" font-size="10" fill="#475569">PC</text>
+    <text x="588" y="38" text-anchor="middle" class="ui" font-size="10" fill="#475569">Tablet</text>
+    <text x="642" y="38" text-anchor="middle" class="ui" font-size="10" fill="#475569">Mobile</text>
+
+    <rect x="678" y="24" width="102" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="729" y="38" text-anchor="middle" class="ui" font-size="10" fill="#334155">Merged HTML</text>
+
+    <rect x="786" y="24" width="64" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="818" y="38" text-anchor="middle" class="ui" font-size="9.5" fill="#334155">New Tab ↗</text>
+
+    <!-- Target page info bar -->
+    <rect x="18" y="52" width="844" height="28" fill="#f1f5f9"/>
+    <line x1="18" y1="80" x2="862" y2="80" stroke="#e2e8f0"/>
+    <text x="32" y="70" class="ui" font-size="10" font-weight="600" fill="#64748b">Target:</text>
+    <text x="72" y="70" class="mono" font-size="10" fill="#0f172a">site=sites/reference group=studio content=studio_editing</text>
+    <rect x="794" y="57" width="56" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="822" y="69.5" text-anchor="middle" class="ui" font-size="9.5" fill="#334155">Copy</text>
+
+    <!-- Title bar -->
+    <rect x="18" y="80" width="844" height="26" fill="#ffffff"/>
+    <line x1="18" y1="106" x2="862" y2="106" stroke="#e2e8f0"/>
+    <rect x="32" y="86" width="14" height="14" rx="3" fill="#2563eb"/>
+    <text x="54" y="97" class="ui" font-size="10" font-weight="600" fill="#64748b">Title:</text>
+    <text x="88" y="97" class="ui" font-size="10.5" fill="#0f172a">Tree Editing, Preview &amp; Settings - Merge HTML Reference</text>
+
+    <!-- iframe merged preview area -->
+    <rect x="30" y="116" width="820" height="246" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <!-- Site header & search box -->
+    <rect x="42" y="126" width="796" height="36" rx="4" fill="#1e293b"/>
+    <text x="56" y="149" class="ui" font-size="12" font-weight="700" fill="#f8fafc">Merge HTML Reference</text>
+    <rect x="656" y="133" width="124" height="22" rx="4" fill="#ffffff"/>
+    <text x="666" y="148" class="ui" font-size="9.5" fill="#94a3b8">Search site...</text>
+    <rect x="784" y="133" width="44" height="22" rx="4" fill="#2563eb"/>
+    <text x="806" y="148" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#ffffff">Search</text>
+
+    <!-- Menu bar -->
+    <rect x="42" y="166" width="796" height="24" rx="3" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="56" y="182" class="ui" font-size="10" fill="#334155">Top  |  Getting Started ▾  |  <tspan font-weight="700" fill="#2563eb">GUI Tool ▾</tspan>  |  Reference ▾  |  Deploy ▾</text>
+
+    <!-- Side menu + body -->
+    <rect x="42" y="196" width="180" height="154" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="54" y="216" class="ui" font-size="10" font-weight="700" fill="#0f172a">GUI Tool</text>
+    <text x="54" y="236" class="ui" font-size="9.5" fill="#475569">- mghstudio Overview</text>
+    <rect x="48" y="243" width="168" height="20" rx="3" fill="#eff6ff"/>
+    <text x="54" y="257" class="ui" font-size="9.5" font-weight="700" fill="#1d4ed8">- Tree Editing &amp; Preview</text>
+    <text x="54" y="278" class="ui" font-size="9.5" fill="#475569">- Packaging &amp; Deploy</text>
+    <rect x="52" y="294" width="160" height="46" rx="4" fill="#fef3c7" stroke="#fcd34d"/>
+    <text x="132" y="314" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#92400e">ROTATION_BANNER</text>
+    <text x="132" y="330" text-anchor="middle" class="ui" font-size="8.5" fill="#b45309">Test banner rotation in preview</text>
+
+    <rect x="230" y="196" width="608" height="154" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="246" y="220" class="ui" font-size="13" font-weight="700" fill="#0f172a">Tree Editing, Preview &amp; Settings</text>
+    <rect x="246" y="230" width="520" height="8" rx="2" fill="#cbd5e1"/>
+    <rect x="246" y="246" width="470" height="8" rx="2" fill="#e2e8f0"/>
+    <rect x="246" y="262" width="500" height="8" rx="2" fill="#e2e8f0"/>
+
+    <!-- Local verification highlight -->
+    <rect x="246" y="284" width="576" height="54" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="260" y="304" class="ui" font-size="10.5" font-weight="700" fill="#166534">Live mghcore Merged Preview &amp; Runtime State Updates</text>
+    <text x="260" y="324" class="ui" font-size="9.2" fill="#334155">- Menu links &amp; <tspan class="mono" fill="#1d4ed8">/search</tspan> work as-is   - Verify <tspan class="mono" fill="#166534">ACCESS_COUNT_*</tspan> / <tspan class="mono" fill="#166534">ACCESS_REPORT</tspan> updates live</text>
+  </g>
+</svg>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Merge HTML 2.0.0 Tag Tutorial</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-badge">Interactive Hands-on Tutorial &bull; All mgh Tags</span>
+        <h1 class="hero-title">Learn by Source &amp; Live Output<br>Merge HTML 2.0.0 Complete Tag Tutorial</h1>
+        <p class="hero-lead">
+          Learn every comment tag in Merge HTML (<strong>3 range marker pairs</strong> + <strong>9 output tags</strong>) hands-on through three clear steps: attribute specs, source code examples, and live rendered results.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="<!-- mgh:CONTENT type='url' target='lesson_markers' -->">Start from Lesson 1</a>
+          <a class="btn btn-ghost" href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">Try Stateful Forms</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <p class="hero-card-title">Tag Syntax Quick Map</p>
+        <pre><code>&lt;!-- Range Markers (3 pairs) --&gt;
+&lt;!-- mgh-st:COMMENT / BODY / BANNER --&gt;
+&lt;!-- mgh-ed:COMMENT / BODY / BANNER --&gt;
+
+&lt;!-- Output / Replacement Tags (9 tags) --&gt;
+&lt;!-- mgh:CONTENT  type="body" key="content1" --&gt;
+&lt;!-- mgh:IMPORT   type="body" src="com/part.html" --&gt;
+&lt;!-- mgh:GROUP    type="value" key="caption" --&gt;
+&lt;!-- mgh:MENU     type="group" level="1" --&gt;
+&lt;!-- mgh:ACCESS   type="count" range="total" --&gt;
+&lt;!-- mgh:BANNER   type="rotation" src="..." --&gt;
+&lt;!-- mgh:SEARCH   type="box" --&gt;
+&lt;!-- mgh:FORM     type="text" name="user" --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" ... --&gt;</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="main-content">
+  <div class="container">
+    <section class="section-block">
+      <div class="tag-chip-list">
+        <span class="tag-chip marker">mgh-st:COMMENT / BODY / BANNER</span>
+        <span class="tag-chip output">mgh:CONTENT</span>
+        <span class="tag-chip output">mgh:IMPORT</span>
+        <span class="tag-chip output">mgh:GROUP</span>
+        <span class="tag-chip output">mgh:MENU</span>
+        <span class="tag-chip output">mgh:ACCESS</span>
+        <span class="tag-chip output">mgh:BANNER</span>
+        <span class="tag-chip output">mgh:SEARCH</span>
+        <span class="tag-chip output">mgh:FORM</span>
+        <span class="tag-chip output">mgh:SELECTOR</span>
+      </div>
+
+      <div class="section-heading">
+        <h2 class="section-title">
+          <span class="section-heading-icon">
+            <img src="../template/tutorial/images/icons/book.svg" alt="">
+            Lessons (8 Chapters &bull; 10 Pages)
+          </span>
+        </h2>
+      </div>
+      <p class="section-lead">
+        Each lesson compares the actual tag markup running on this site with its live expanded output. We recommend following along with the source open in the split view of <code>mghstudio</code>.
+      </p>
+
+      <div class="card-grid">
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/code.svg" alt=""></span>
+            <span class="card-tag">Lesson 1</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_markers' -->">Range Markers (mgh-st: / mgh-ed:)</a></h3>
+          <p>Learn how to use the 3 non-rendered boundary marker pairs (<code>COMMENT</code>, <code>BODY</code>, and <code>BANNER</code>).</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/layers.svg" alt=""></span>
+            <span class="card-tag">Lesson 2</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_content' -->">Content, Import, Values &amp; URLs (CONTENT / IMPORT / GROUP)</a></h3>
+          <p>Try multi-slot content inclusion, direct external imports, table value output, and automatic internal link generation.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/compass.svg" alt=""></span>
+            <span class="card-tag">Lesson 3</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_menu' -->">Navigation (All 5 MENU Types)</a></h3>
+          <p>Explore <code>bar</code>, <code>content</code>, <code>route</code>, <code>group</code>, and <code>page</code> menus along with styling (<a href="<!-- mgh:CONTENT type='url' target='lesson_menu_sub' -->">Lesson 3-2</a>).</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/trophy.svg" alt=""></span>
+            <span class="card-tag">Lesson 4</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_access' -->">Access Counter &amp; Report (ACCESS)</a></h3>
+          <p>Compare total/yesterday/today access counters (<code>type="count"</code>) and access ranking tables (<code>type="report"</code>).</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/bell.svg" alt=""></span>
+            <span class="card-tag">Lesson 5</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_banner' -->">Rotating Banners (BANNER)</a></h3>
+          <p>Experience the 3 display formats for rotating banners (default / <code>list</code> / <code>table</code>) and automatic rotation on every request.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/search.svg" alt=""></span>
+            <span class="card-tag">Lesson 6</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_search' -->">Site Search &amp; Styling (SEARCH)</a></h3>
+          <p>Learn how to embed the built-in site search box and customize or replace <code>mghsearch.css</code>.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/sliders.svg" alt=""></span>
+            <span class="card-tag">Lesson 7</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">Stateful Forms &amp; Cross-Page Sharing (FORM)</a></h3>
+          <p>Test saving and restoring all form controls (Lesson 7-1), plus cross-page <code>state</code> sharing and XSS-safe <code>type="value"</code> output in <a href="<!-- mgh:CONTENT type='url' target='lesson_form_share' -->">Lesson 7-2</a>.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/layers.svg" alt=""></span>
+            <span class="card-tag">Lesson 8</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_selector' -->">Content &amp; Page Switching (SELECTOR)</a></h3>
+          <p>Switch between multiple content patterns (<code>en</code> / <code>ja</code>) within a page or jump across <code>pageid</code> targets using dropdowns or buttons.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="callout tip">
+        <p class="callout-title">Common Syntax Rules (All You Need to Remember)</p>
+        <ul>
+          <li><strong>Two prefixes</strong>: Range boundaries use <code>&lt;!-- mgh-st:... --&gt;</code> to <code>&lt;!-- mgh-ed:... --&gt;</code>; output/replacement tags use <code>&lt;!-- mgh:... --&gt;</code>.</li>
+          <li><strong>Case-insensitive</strong>: <code>mgh:MENU type="group"</code> and <code>MGH:menu TYPE="GROUP"</code> produce the exact same result.</li>
+          <li><strong>Both <code>"</code> and <code>'</code> quotes supported</strong>: Inside double-quoted HTML attributes (e.g., <code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code>), use single quotes <code>'</code> to avoid editor syntax errors.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

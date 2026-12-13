@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>release コマンド</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>release</code> コマンドは、<a href="<!-- mgh:CONTENT type='url' target='ref_config_release' -->">リリースコンフィグセット（<code>mghstudio/conf/releases/&lt;name&gt;.json</code>）</a> をもとに、本番 Web サーバー（さくらのレンタルサーバ・Apache 等）へそのままアップロードできる<strong>1 フォルダ完結の公開パッケージ</strong>を自動生成します。
+</p>
+
+<h2>書式とオプション</h2>
+<pre><code>.\bin\mghtool.bat release --config=&lt;path&gt; [--output=&lt;dir&gt;] [-f] [--lang=&lt;code&gt;]</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>オプション</th>
+      <th>必須 / 任意</th>
+      <th>既定値・許容条件</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--config=&lt;path&gt;</code> / <code>-c &lt;path&gt;</code></td>
+      <td><strong>必須</strong></td>
+      <td><code>configVer: "2.0.0"</code> のリリースコンフィグセット JSON</td>
+      <td>公開先オリジン・対象サイト一覧・<code>dataDir</code>・ログ／ロック設定を定義したリリース設定ファイル。</td>
+    </tr>
+    <tr>
+      <td><code>--output=&lt;dir&gt;</code> / <code>-o &lt;dir&gt;</code></td>
+      <td>任意</td>
+      <td>省略時はリリース設定内の <code>release.outputDir</code> を使用</td>
+      <td>公開パッケージの出力先ディレクトリを上書きします。</td>
+    </tr>
+    <tr>
+      <td><code>-f</code></td>
+      <td>任意</td>
+      <td>フラグ指定で有効</td>
+      <td>出力先ディレクトリが既に存在する場合でも確認なしで上書き生成します。</td>
+    </tr>
+    <tr>
+      <td><code>--lang=&lt;code&gt;</code> / <code>-l &lt;code&gt;</code></td>
+      <td>任意</td>
+      <td>既定 <code>en</code>（日本語は <code>ja</code>）</td>
+      <td>ビルドログおよび生成ドキュメントの言語を指定します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>生成される 1 フォルダ公開パッケージ構成</h2>
+<pre><code>&lt;outputDir&gt;/
+├─ public/                  # Web 公開ドキュメントルート（.htaccess / index.php 等）
+├─ conf/
+│  └─ mghserver.json        # リリース設定から自動生成された本番用サーバー設定
+├─ mghcore/                 # コア描画エンジン一式
+├─ mghserver/               # 動的 Web サーバー本体
+├─ sites/
+│  └─ &lt;対象サイト&gt;/         # 同梱対象サイトのパッケージ一式（runtime/ は除外）
+├─ data/                    # 永続データ領域（カウンタ・ログ・ロック）
+└─ logs/                    # 診断ログ領域</code></pre>
+
+<h2>実行例</h2>
+<pre><code># リリースコンフィグセットから公開パッケージを生成（既存出力先を上書き）
+.\bin\mghtool.bat release -f --config=.\mghstudio\conf\releases\sakura-prod.json --lang=ja
+
+# 出力先を一時的に別フォルダへ変更してビルド
+.\bin\mghtool.bat release -f --config=.\mghstudio\conf\releases\sakura-prod.json --output=.\dist\staging</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title"><code>mghstudio</code> GUI からの実行</p>
+  <p>
+    <code>mghstudio</code> の「リリース」ビューでは、リリースコンフィグセットの編集・保存から <code>mghtool release</code> のワンクリック実行、出力フォルダの自動オープンまでを GUI 上で完結できます。
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

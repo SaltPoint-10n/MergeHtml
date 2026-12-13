@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Merge HTML とは？</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <strong>Merge HTML</strong> は、HTML テンプレートと本文 HTML を組み合わせて Web サイトを構築できる軽量な PHP アプリケーション（PHP 8.3 対応）です。データベースや複雑な CMS を使わず、普段使い慣れたエディタで作成した HTML ファイルと UTF-8 JSON の管理テーブルだけで、見通しの良いサイト運用を実現します。
+</p>
+
+<h2>仕組み（マージ方式）</h2>
+<p>
+  Merge HTML の各ページは、<strong>テンプレート HTML</strong>・<strong>本文コンテンツ HTML</strong>・<strong>設定＆管理テーブル（JSON）</strong> の 3 要素から成り立ちます。テンプレート内に <code>&lt;!-- mgh:... --&gt;</code> 形式のコメントタグを記述しておくと、本文の差し込み、メニュー・パンくず・前後ページ案内・検索ボックス・カウンタ・ランキングの生成、さらに画像や CSS の相対パス変換までを自動で行います。
+</p>
+
+<div class="diagram-box">
+  <img src="../top/images/merge-diagram.ja.svg" alt="HTML テンプレート・本文 HTML・設定 JSON を Merge HTML が合成する仕組み図">
+  <p class="diagram-caption">同じサイトパッケージから動的配信（mghserver）・静的生成（mghtool）・ローカル GUI 編集（mghstudio）を切り替えられます。</p>
+</div>
+
+<h2>主な特徴</h2>
+<ul>
+  <li><strong>データベース不要で高い可視性</strong> — すべてのページ構造と設定が UTF-8 JSON と HTML ファイルで管理されるため、Git での差分管理や一括検索・バックアップが容易です。</li>
+  <li><strong>動的 Web 配信と静的 HTML 生成の両対応</strong> — 公開環境に応じて <code>mghserver</code> による動的表示と、<code>mghtool merge</code> による静的 HTML 書き出しを同じ素材から選べます。</li>
+  <li><strong>独立ローカル GUI ツール（mghstudio）を同梱</strong> — ブラウザーや VS Code の Simple Browser 上で階層ツリー編集・ソース編集・設定管理・リアルタイムプレビュー・ZIP パッケージ化を行えます。</li>
+  <li><strong>組み込みサイト内検索とアクセス集計</strong> — <code>&lt;!-- mgh:SEARCH type="box" --&gt;</code> による全文検索（<code>/search</code>）や、アクセスカウンタ・アクセスランキング・ローテーションバナーを標準搭載しています。</li>
+  <li><strong>目的別設定とマルチサイト構成</strong> — サーバー・GUI・サイト固有の基本 3 種類＋リリースコンフィグセットの UTF-8 JSON に分離されており、本番サーバーでは 1 フォルダ公開パッケージや <code>dataDir</code> 永続データ分離による安全な運用が可能です。</li>
+</ul>
+
+<h2>1.0.0（Perl版）からの主な変更点</h2>
+<table>
+  <colgroup>
+    <col style="width: 156px;">
+    <col style="width: 28%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">項目</th>
+      <th>旧 Perl 版（v1.x 初期）</th>
+      <th>現行 PHP 版（v1.3.0 / 設定 v2.0.0）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;">実行環境</td>
+      <td>Perl 5.8 CGI</td>
+      <td>PHP 8.3 + Composer（HTML5 パーサー対応）</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">設定ファイル</td>
+      <td>単一のテキスト設定</td>
+      <td>基本 3 種類＋リリース設定の UTF-8 JSON（<code>configVer: "2.0.0"</code>・camelCase）</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">ローカル編集・確認</td>
+      <td>手動編集＋CLI 確認</td>
+      <td><code>mghstudio</code> GUI＋ファイル監視自動リフレッシュ</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">サイト内検索</td>
+      <td>外部検索サービス依存</td>
+      <td>組み込み全文検索（<code>/search</code>・<code>mgh:SEARCH</code>）</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">新タグ追加</td>
+      <td>基本タグのみ</td>
+      <td><code>mgh:SEARCH</code>・<code>mgh:FORM</code>（状態保持フォーム）・<code>mgh:SELECTOR</code>（ページ／コンテンツ切替）を追加</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">本番デプロイ</td>
+      <td>手動アップロード</td>
+      <td><code>mghtool dist-server</code> による 5 領域分離配布生成</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">次のステップ</p>
+  <p>環境構築と最初の 1 ページの作成手順は <a href="<!-- mgh:CONTENT type='url' target='guide_quickstart' -->">インストール &amp; 1 ページ作る</a> をご覧ください。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

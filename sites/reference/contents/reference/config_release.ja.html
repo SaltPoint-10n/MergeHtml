@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>リリースコンフィグセット（releases/*.json）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghstudio/conf/releases/&lt;name&gt;.json</code> は、本番・ステージングなどの公開先ごとに複数作成できるリリース用設定ファイルです。<code>mghstudio</code> の「リリース」ビューから管理し、<code>mghtool release --config=&lt;path&gt;</code> へ渡すことで 1 フォルダ完結の公開パッケージを生成します。
+</p>
+
+<h2>項目詳細</h2>
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>"2.0.0"</code> 固定</td>
+      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.0.0"</code>）と厳密一致が必須です。</td>
+    </tr>
+    <tr>
+      <td><code>release.name</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>半角英数字・<code>.</code>・<code>_</code>・<code>-</code> のみ（<code>.</code> / <code>..</code> 不可）</td>
+      <td>リリースコンフィグセットの識別名。保存ファイル名（<code>&lt;name&gt;.json</code>）と一致させます。</td>
+    </tr>
+    <tr>
+      <td><code>release.description</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>""</code></td>
+      <td>公開先や用途をメモするための説明文。<code>mghstudio</code> の一覧画面に表示されます。</td>
+    </tr>
+    <tr>
+      <td><code>release.outputDir</code></td>
+      <td>文字列 / 任意</td>
+      <td>省略時 <code>"../../../dist/&lt;name&gt;"</code>（<code>releases/</code> 基準の相対パス）</td>
+      <td>公開パッケージの既定出力先ディレクトリ。<code>mghtool release --output</code> 指定時はコマンド引数側が優先されます。</td>
+    </tr>
+    <tr>
+      <td><code>release.httpsRedirect</code></td>
+      <td>真偽値 / 任意</td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>生成する公開用 <code>.htaccess</code> に HTTP &rarr; HTTPS リダイレクト設定を含めるかどうか。</td>
+    </tr>
+    <tr>
+      <td><code>server.origin</code></td>
+      <td>文字列 / 条件付き必須</td>
+      <td><code>http://</code> または <code>https://</code>＋ホスト名（末尾 <code>/</code> なし）</td>
+      <td>公開先サーバーの既定オリジン。<code>sites[].origin</code> を個別指定しない場合は必須です。</td>
+    </tr>
+    <tr>
+      <td><code>server.dataDir</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>"../data"</code>（生成後の <code>conf/mghserver.json</code> 基準）</td>
+      <td>公開パッケージ内における永続データルート。カウンタ・ログ・ロックなどの保存先になります。</td>
+    </tr>
+    <tr>
+      <td><code>server.upperLevelAccess</code></td>
+      <td>真偽値 / 任意</td>
+      <td><code>true</code> / <code>false</code>（既定 <code>false</code>）</td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>server.upperLevelAccess</code> に出力する値。</td>
+    </tr>
+    <tr>
+      <td><code>sites</code></td>
+      <td>配列 / <strong>必須</strong></td>
+      <td>1 件以上必須</td>
+      <td>公開パッケージへ同梱する対象サイト定義の配列。各要素の項目は下表のとおりです。</td>
+    </tr>
+    <tr>
+      <td><code>log.file</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>"../logs/mghserver.log"</code>（空文字で無効）</td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>log.file</code> に出力する値。</td>
+    </tr>
+    <tr>
+      <td><code>log.maxSize</code></td>
+      <td>整数 / 任意</td>
+      <td><code>1024</code> 以上（既定 <code>1024000</code>）</td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>log.maxSize</code>（バイト）。</td>
+    </tr>
+    <tr>
+      <td><code>lock.dir</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>"${dataDir}/locks"</code></td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>lock.dir</code>。</td>
+    </tr>
+    <tr>
+      <td><code>lock.retryCount</code></td>
+      <td>整数 / 任意</td>
+      <td><code>0</code> 以上（既定 <code>50</code>）</td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>lock.retryCount</code>。</td>
+    </tr>
+    <tr>
+      <td><code>lock.waitTime</code></td>
+      <td>数値 / 任意</td>
+      <td><code>0</code> 以上（秒、既定 <code>0.2</code>）</td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>lock.waitTime</code>。</td>
+    </tr>
+    <tr>
+      <td><code>lock.timeOut</code></td>
+      <td>数値 / 任意</td>
+      <td><code>1</code> 以上（秒、既定 <code>10</code>）</td>
+      <td>生成される公開用 <code>conf/mghserver.json</code> の <code>lock.timeOut</code>。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><code>sites[]</code> 各要素の項目詳細</h2>
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>sites[].siteDir</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>releases/</code> 基準の相対パスまたは絶対パス（直下に <code>conf/mghsite.json</code> が存在すること）</td>
+      <td>公開対象サイトのディレクトリ（例: <code>"../../../sites/surasura"</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].enabled</code></td>
+      <td>真偽値 / 任意</td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>公開用 <code>mghserver.json</code> での有効状態。<code>false</code> にするとメンテナンス停止（HTTP 503）状態で出力します。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].endpoint</code></td>
+      <td>文字列 / 任意</td>
+      <td>空文字 <code>""</code>（ドメインルート）または <code>/</code> 始まりのパス</td>
+      <td>省略時は対象サイトの <code>conf/mghsite.json</code> の <code>site.endpoint</code> をそのまま参照します。明示指定した場合（例: <code>""</code>）は公開用 <code>mghserver.json</code> 側で上書き設定を出力します。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].origin</code></td>
+      <td>文字列 / 条件付き必須</td>
+      <td><code>http://</code> または <code>https://</code>＋ホスト名</td>
+      <td>サイト別に異なるドメインを割り当てる場合に指定します。省略時は <code>server.origin</code> を使用します（<code>server.origin</code> も空の場合は必須）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例（<code>mghstudio/conf/releases/sakura-prod.json</code>）</h2>
+<pre><code>{
+  "configVer": "2.0.0",
+  "release": {
+    "name": "sakura-prod",
+    "description": "さくらのレンタルサーバ本番公開用",
+    "outputDir": "../../../dist/sakura-prod",
+    "httpsRedirect": true
+  },
+  "server": {
+    "origin": "https://example.sakura.ne.jp",
+    "dataDir": "../data",
+    "upperLevelAccess": false
+  },
+  "sites": [
+    {
+      "siteDir": "../../../sites/surasura",
+      "enabled": true,
+      "endpoint": ""
+    },
+    {
+      "siteDir": "../../../sites/reference",
+      "enabled": true
+    }
+  ],
+  "log": {
+    "file": "../logs/mghserver.log",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${dataDir}/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">CLI からのビルド実行例</p>
+  <pre><code>php mghtool/index.php release --config=mghstudio/conf/releases/sakura-prod.json</code></pre>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merge HTML 2.0.0 Reference</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- mgh:IMPORT type="body" src="./template/reference/header.en.html" contentid="en" -->
+  <!-- mgh:IMPORT type="body" src="./template/reference/header.ja.html" contentid="ja" -->
+
+  <!-- パンくずリスト -->
+  <div class="breadcrumb-bar">
+    <div class="container">
+      <!-- mgh:MENU type="route" -->
+    </div>
+  </div>
+
+  <!-- 2 カラムドキュメント領域（グループメニュー展開型） -->
+  <div class="container doc-layout">
+    <aside class="doc-sidebar" aria-label="Side navigation">
+      <div class="sidebar-box">
+        <h2 class="sidebar-title"><!-- mgh:GROUP type="value" key="caption" level="1" --></h2>
+        <!-- mgh:MENU type="group" level="2" expand="open" -->
+      </div>
+      <div class="sidebar-box">
+        <h2 class="sidebar-title">Quick Links</h2>
+        <!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.en.html" contentid="en" -->
+        <!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.ja.html" contentid="ja" -->
+      </div>
+    </aside>
+
+    <main class="doc-article">
+      <header class="doc-header">
+        <h1 class="doc-title"><!-- mgh:CONTENT type="value" key="caption" --></h1>
+        <span class="doc-meta">Last updated: <!-- mgh:CONTENT type="value" key="lastupd" --></span>
+      </header>
+      <div class="doc-body">
+        <!-- mgh:CONTENT type="body" key="content1" -->
+      </div>
+      <nav class="doc-pager" aria-label="Previous and next pages">
+        <!-- mgh:MENU type="page" -->
+      </nav>
+    </main>
+  </div>
+
+  <!-- mgh:IMPORT type="body" src="./template/reference/footer.en.html" contentid="en" -->
+  <!-- mgh:IMPORT type="body" src="./template/reference/footer.ja.html" contentid="ja" -->
+</body>
+</html>

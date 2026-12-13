@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 2: Content, Import, Values &amp; URLs (CONTENT / IMPORT / GROUP)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  The <code>CONTENT</code>, <code>IMPORT</code>, and <code>GROUP</code> tags handle inserting HTML fragments, outputting metadata from the management table (<code>mghtable.json</code>), and generating internal link URLs.
+</p>
+
+<h2>Attribute Reference</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tag</th>
+      <th>Required Attributes</th>
+      <th>Optional Attributes</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:CONTENT</code></td>
+      <td><code>type="title|body|value" key="..."</code> or <code>type="url" target="..."</code></td>
+      <td>None</td>
+      <td>Extract title/body from the current page's fragment slots, output table values, or generate a link URL for a target page ID.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:IMPORT</code></td>
+      <td><code>type="title|body" src="..."</code></td>
+      <td><code>pageid</code>, <code>contentid</code></td>
+      <td>Directly import the title or body from an HTML file specified relative to <code>docRoot</code>.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:GROUP</code></td>
+      <td><code>type="value" key="..."</code></td>
+      <td><code>level</code> (defaults to current group)</td>
+      <td>Output an HTML-escaped value from a group along the current parent-child hierarchy path.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/layers.svg" alt="">
+  1. Multi-Slot Body &amp; Title Inclusion (CONTENT title / body)
+</h2>
+<p>
+  This page's <code>mghtable.json</code> entry registers two slots: <code>content1</code> and <code>content2</code> (<code>contents/com/note_slot.en.html</code>).
+</p>
+<pre><code>&lt;p&gt;Second slot title: &lt;!-- mgh:CONTENT type="title" key="content2" --&gt;&lt;/p&gt;
+&lt;!-- mgh:CONTENT type="body" key="content2" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <p>Second slot title: <strong><!-- mgh:CONTENT type="title" key="content2" --></strong></p>
+  <!-- mgh:CONTENT type="body" key="content2" -->
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/code.svg" alt="">
+  2. Direct External File Import (IMPORT title / body)
+</h2>
+<pre><code>&lt;p&gt;Snippet title: &lt;!-- mgh:IMPORT type="title" src="contents/com/snippet.en.html" --&gt;&lt;/p&gt;
+&lt;!-- mgh:IMPORT type="body" src="contents/com/snippet.en.html" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <p>Snippet title: <strong><!-- mgh:IMPORT type="title" src="contents/com/snippet.en.html" --></strong></p>
+  <!-- mgh:IMPORT type="body" src="contents/com/snippet.en.html" -->
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/book.svg" alt="">
+  3. Table Values (CONTENT value / GROUP value) &amp; Internal Links (CONTENT url)
+</h2>
+<p>
+  <code>mgh:CONTENT</code> and <code>mgh:GROUP</code> read values from the <code>pages[]</code> and <code>groups[]</code> entries (and their per-pattern <code>contents.&lt;contentid&gt;</code> attribute maps) in <code>conf/mghtable.json</code>.
+  Below is an excerpt of the <strong>actual <code>conf/mghtable.json</code> metadata referenced by this page (<code>lesson_content</code>)</strong>.
+</p>
+
+<h3>Source Metadata Sample (<code>conf/mghtable.json</code> excerpt)</h3>
+<pre><code>{
+  "version": "2.0.0",
+  "groups": [
+    {
+      "level": 0,                                // &larr; (4) Matches level="0" (root group)
+      "parent": "",
+      "groupid": "root",
+      "url": "&lt;!-- mgh:CONTENT type='url' target='top' --&gt;",
+      "target": "_top",
+      "contents": {
+        "en": {                                  // &larr; Matches the current page's contentid ("en")
+          "caption": "Tutorial"                  // &larr; (4) GROUP type="value" key="caption" level="0"
+        }
+      }
+    },
+    {
+      "level": 1,
+      "parent": "root",
+      "groupid": "content",                      // &larr; Matches the current page's groupid (current group)
+      "option": {
+        "menuDropdown": false,
+        "menuBarPages": false,
+        "groupMenuPages": true
+      },
+      "url": "&lt;!-- mgh:CONTENT type='url' target='lesson_content' --&gt;",
+      "target": "_top",
+      "contents": {
+        "en": {                                  // &larr; Per-pattern overrides on top of group attributes
+          "caption": "2. Content",
+          "subtitle": "CONTENT / IMPORT / GROUP Tags", // &larr; (3) GROUP type="value" key="subtitle" (custom key)
+          "width": 115
+        }
+      }
+    }
+  ],
+  "pages": [
+    {
+      "groupid": "content",
+      "pageid": "lesson_content",                // &larr; Currently displayed page record
+      "template": "${template}/page.html",
+      "contents": {
+        "en": {                                  // &larr; Current content pattern (contentid="en")
+          "caption": "Lesson 2: Content, Import, Values &amp; URLs (CONTENT / IMPORT / GROUP)", // &larr; (1) CONTENT type="value" key="caption"
+          "default": true,
+          "content1": "contents/lesson2_content.en.html",
+          "content2": "contents/com/note_slot.en.html", // &larr; (6) Section 1 CONTENT type="title|body" key="content2"
+          "badge": "Lesson 2",
+          "author": "Merge HTML Team",           // &larr; (2) CONTENT type="value" key="author" (custom key)
+          "width": 300,
+          "lastupd": "2026/12/11"
+        }
+      }
+    },
+    {
+      "groupid": "menu",
+      "pageid": "lesson_menu",                   // &larr; (5) Target pageid for CONTENT type='url' target='lesson_menu'
+      "template": "${template}/page.html",
+      "contents": {
+        "en": {
+          "caption": "Lesson 3-1: Navigation (All 5 MENU Types)",
+          "default": true
+        }
+      }
+    }
+  ]
+}</code></pre>
+<p style="font-size:0.86rem;color:var(--mgh-text-subtle);margin-top:-6px;">
+  * Inline <code>// &larr; (1)</code> annotations are for explanation only. Real JSON files must not contain comments.<br>
+  * <code>groups[].contents</code> is optional. When an entry matches the current page's <code>contentid</code>, its <code>caption</code>, <code>width</code>, <code>option</code>, and custom keys override the group's base properties (no <code>default</code> flag needed; unmatched keys fall back to the top-level <code>caption</code> or the first entry in <code>contents</code>).
+</p>
+
+<h3>Tag-to-Metadata Mapping</h3>
+<table>
+  <colgroup>
+    <col style="width: 52px;">
+    <col style="width: 38%;">
+    <col style="width: 32%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">#</th>
+      <th>Tag in Template / Content</th>
+      <th>Referenced Metadata (<code>conf/mghtable.json</code>)</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>(1)</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;</code></td>
+      <td>Current page (<code>pageid="lesson_content"</code>) &rarr; <code>contents.en.caption</code></td>
+      <td>Outputs standard key value with HTML escaping</td>
+    </tr>
+    <tr>
+      <td><strong>(2)</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="author" --&gt;</code></td>
+      <td>Current page (<code>pageid="lesson_content"</code>) &rarr; <code>contents.en.author</code></td>
+      <td>Any custom key can be referenced directly</td>
+    </tr>
+    <tr>
+      <td><strong>(3)</strong></td>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;</code></td>
+      <td>Current group (<code>groupid="content"</code>) &rarr; <code>contents.en.subtitle</code></td>
+      <td>Omitting <code>level</code> targets the current page's group (with <code>contents.&lt;contentid&gt;</code> overrides)</td>
+    </tr>
+    <tr>
+      <td><strong>(4)</strong></td>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;</code></td>
+      <td>Ancestor group at <code>level=0</code> (<code>groupid="root"</code>) &rarr; <code>contents.en.caption</code></td>
+      <td>Specify <code>level</code> to read parent or root group values</td>
+    </tr>
+    <tr>
+      <td><strong>(5)</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type='url' target='lesson_menu' --&gt;</code></td>
+      <td>Page entry with <code>pageid="lesson_menu"</code> in <code>pages</code></td>
+      <td>Automatically generates the right URL for dynamic server or static export (<code>target="pageid/contentid"</code> also supported)</td>
+    </tr>
+    <tr>
+      <td><strong>(6)</strong></td>
+      <td><code>&lt;!-- mgh:CONTENT type="title|body" key="content2" --&gt;</code></td>
+      <td>Current page (<code>pageid="lesson_content"</code>) &rarr; <code>contents.en.content2</code></td>
+      <td>File path for the second content slot used in Section 1</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Markup Example &amp; Live Output</h3>
+<p>Inside double-quoted HTML attributes (such as <code>href="..."</code>), use single quotes <code>'</code> to prevent editor syntax warnings.</p>
+<pre><code>&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;               &lt;!-- (1) pages[lesson_content].contents.en.caption --&gt;
+&lt;!-- mgh:CONTENT type="value" key="author" --&gt;                &lt;!-- (2) pages[lesson_content].contents.en.author --&gt;
+&lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;                &lt;!-- (3) groups[content].contents.en.subtitle --&gt;
+&lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;       &lt;!-- (4) groups[root(level=0)].contents.en.caption --&gt;
+&lt;a href="&lt;!-- mgh:CONTENT type='url' target='lesson_menu' --&gt;"&gt;   &lt;!-- (5) URL of pages[lesson_menu] --&gt;
+  Next Lesson
+&lt;/a&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>(1) CONTENT type="value" key="caption"<br><small>pages[lesson_content].contents.en.caption</small></dt><dd><!-- mgh:CONTENT type="value" key="caption" --></dd></div>
+    <div class="value-preview-item"><dt>(2) CONTENT type="value" key="author"<br><small>pages[lesson_content].contents.en.author</small></dt><dd><!-- mgh:CONTENT type="value" key="author" --></dd></div>
+    <div class="value-preview-item"><dt>(3) GROUP type="value" key="subtitle"<br><small>groups[content].contents.en.subtitle</small></dt><dd><!-- mgh:GROUP type="value" key="subtitle" --></dd></div>
+    <div class="value-preview-item"><dt>(4) GROUP type="value" key="caption" level="0"<br><small>groups[root].contents.en.caption</small></dt><dd><!-- mgh:GROUP type="value" key="caption" level="0" --></dd></div>
+  </dl>
+  <p style="margin-top:12px;">(5) Generated link (<code>pageid="lesson_menu"</code>): <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_menu' -->">Proceed to Lesson 3-1: Navigation &rarr;</a></p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

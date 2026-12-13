@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Content (mgh:CONTENT)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:CONTENT ... --&gt;</code> expands the body HTML, title, or management table attribute values associated with the currently displayed page, or generates a link URL to any specified <code>contentid</code>. As the core tag of template HTML, it lets you freely place multiple content slots (such as <code>content1</code>, <code>content2</code>, <code>sidebar</code>, etc.) on a single page.
+</p>
+
+<h2>Attributes and Modes</h2>
+<p>
+  Specify the mode with the required <code>type</code> attribute (<code>title</code>, <code>body</code>, <code>value</code>, or <code>url</code>), and specify the subject with <code>key</code> (or <code>target</code> when <code>type="url"</code>).
+</p>
+<table>
+  <colgroup>
+    <col style="width: 155px;">
+    <col style="width: 240px;">
+    <col style="width: 56px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Mode</th>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Expansion &amp; Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;">Title Import</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="title" key="&lt;key&gt;"</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Extracts and expands <code>&lt;title&gt;...&lt;/title&gt;</code> from the HTML file referenced by the specified key (e.g., <code>content1</code>) in the current <code>contents</code> record.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Body Import</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="body" key="&lt;key&gt;"</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Extracts the body (<code>&lt;!-- mgh-st:BODY --&gt;</code> to <code>&lt;!-- mgh-ed:BODY --&gt;</code>, or <code>&lt;body&gt;</code> to <code>&lt;/body&gt;</code>) from the HTML file referenced by the specified key, and automatically rewrites relative paths for images, links, etc.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Table Value Output</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="value" key="&lt;key&gt;"</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Outputs the value of a built-in key (such as <code>caption</code> or <code>lastupd</code>) or any custom key from the current <code>contents</code> record with HTML escaping (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>). Outputs an empty string if undefined.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Page URL Expansion</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="url" target="&lt;pageid&gt;[/&lt;contentid&gt;]"</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Expands into the URL for the specified <code>pageid</code> (or <code>pageid/contentid</code>). In dynamic serving (<code>mghserver</code>), it resolves to <code>./&lt;pageid&gt;</code> or <code>./&lt;pageid&gt;/&lt;contentid&gt;</code>; in static generation (<code>mghtool merge</code>), it resolves to <code>./&lt;pageid&gt;.html</code> or <code>./&lt;pageid&gt;/&lt;contentid&gt;.html</code> (automatically using <code>../</code> as the base from depth-1 pages). When <code>contentid</code> is omitted, the current page's explicit <code>contentid</code> is carried over to the destination, falling back to the default pattern if undefined. Can also be used inside <code>groups[].url</code> in <code>mghtable.json</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Inject page heading, last-updated date, and main body --&gt;
+&lt;h1&gt;&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;&lt;/h1&gt;
+&lt;p&gt;Last updated: &lt;!-- mgh:CONTENT type="value" key="lastupd" --&gt;&lt;/p&gt;
+&lt;article&gt;
+  &lt;!-- mgh:CONTENT type="body" key="content1" --&gt;
+&lt;/article&gt;
+
+&lt;!-- Multiple slots (content2) and link to another page --&gt;
+&lt;aside&gt;&lt;!-- mgh:CONTENT type="body" key="content2" --&gt;&lt;/aside&gt;
+&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;Back to Home&lt;/a&gt;</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">Quotation Mark Rule Inside HTML Attributes</p>
+  <p>
+    When using <code>mgh:CONTENT type="url"</code> inside a double-quoted HTML attribute such as <code>href="..."</code>, use single quotes <code>'...'</code> inside the mgh tag to avoid syntax errors in editors.
+  </p>
+</div>
+
+<h2>Source HTML Conventions and Error Behavior</h2>
+<ul>
+  <li><strong>First-line (DOCTYPE) validation</strong> — If a file does not match <code>site.docTypeRule</code> in <code>mghsite.json</code> (default: <code>^&lt;!DOCTYPE html&gt;$</code>), or attempts to reference outside <code>docRoot</code> when <code>upperLevelAccess: false</code>, <code>content is not found.</code> is inserted at the tag's position.</li>
+  <li><strong>Missing file</strong> — If the specified HTML file does not exist, the entire page is replaced with <code>content is not found.</code>.</li>
+  <li><strong>Body boundary markers</strong> — Place <code>&lt;!-- mgh-st:BODY --&gt;</code> / <code>&lt;!-- mgh-ed:BODY --&gt;</code> (or bare <code>&lt;body&gt;</code> / <code>&lt;/body&gt;</code> without attributes) on their own standalone lines.</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

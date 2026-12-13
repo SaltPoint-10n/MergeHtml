@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 6: Site Search &amp; Styling (SEARCH)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Learn how to embed the built-in full-text search form with <code>mgh:SEARCH</code> and customize its appearance by overriding or replacing <code>mghsearch.css</code>.
+</p>
+
+<h2>Attribute Reference</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tag</th>
+      <th>Required Attributes</th>
+      <th>Optional Attributes (Default)</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:SEARCH</code></td>
+      <td>None</td>
+      <td><code>type</code> (<code>"box"</code>), <code>placeholder</code> (<code>"サイト内検索..."</code>), <code>button</code> (<code>"検索"</code>), <code>class</code> (<code>""</code>)</td>
+      <td>Outputs a full-text search form submitting to <code>./search</code> (empty string in static output).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/search.svg" alt="">
+  1. Built-in Site Search Form (mgh:SEARCH)
+</h2>
+<pre><code>&lt;!-- mgh:SEARCH type="box" placeholder="Search by keyword (e.g., FORM)" button="Search" class="tutorial-search" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <div style="max-width:440px;">
+    <!-- mgh:SEARCH type="box" placeholder="Search by keyword (e.g., FORM)" button="Search" class="tutorial-search" -->
+  </div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  2. Customizing the Search Box (<code>mghsearch.css</code>)
+</h2>
+<p>
+  On any page containing <code>mgh:SEARCH type="box"</code>, the built-in stylesheet <code>./mghsearch.css</code> is automatically injected <strong>just before the first <code>&lt;link rel="stylesheet"&gt;</code></strong> in the template.
+  Just like menus, you can customize its appearance in two ways:
+</p>
+
+<h3>Method 1: Override Selectors in Your Site's <code>style.css</code> (Recommended)</h3>
+<p>
+  Override borders, background colors, or button styles in your site's <code>style.css</code>. To style only a specific search box, combine selectors with the class passed via <code>class="..."</code>.
+</p>
+<pre><code>/* Example: customize only the search box with class="tutorial-search" */
+.tutorial-search .mgh-search-box-form {
+  background-color: #ffffff;
+  border-color: #93c5fd;
+  border-radius: 999px;
+}
+
+.tutorial-search .mgh-search-box-form:focus-within {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.tutorial-search .mgh-search-box-button {
+  background-color: #10b981;
+  border-radius: 999px;
+}
+
+.tutorial-search .mgh-search-box-button:hover {
+  background-color: #059669;
+}</code></pre>
+
+<h3>Method 2: Replace Completely with a Custom <code>search.css</code></h3>
+<p>
+  Adding a <code>&lt;link&gt;</code> in <code>&lt;head&gt;</code> whose filename ends with <code>search.css</code> (e.g., <code>./template/mytheme/search.css</code>) skips auto-injection of the default <code>mghsearch.css</code>.
+</p>
+
+<h3>Key CSS Classes for the Search Box</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Class / Selector</th>
+      <th>Target Element</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.mgh-search-box</code></td>
+      <td>Outer wrapper of the search box (any value from <code>class="..."</code> is added here)</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-form</code><br><code>.mgh-search-box-form:focus-within</code></td>
+      <td>Form container wrapping the input field and submit button (and its focus border/shadow)</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-form::before</code></td>
+      <td>Leading magnifying glass icon (SVG Data URI; override <code>background-image</code> or set <code>display: none</code> to customize/hide)</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-input</code><br><code>.mgh-search-box-input::placeholder</code></td>
+      <td>Keyword input field and placeholder text color</td>
+    </tr>
+    <tr>
+      <td><code>.mgh-search-box-button</code><br><code>.mgh-search-box-button:hover</code></td>
+      <td>Search submit button and its hover background color</td>
+    </tr>
+  </tbody>
+</table>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

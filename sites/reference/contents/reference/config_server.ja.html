@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>mghserver 設定（mghserver.json）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>conf/mghserver.json</code>（公開環境では <code>&lt;MGH_HOME&gt;/conf/mghserver.json</code>）は、動的 Web サーバー（<code>mghserver</code>）の起動を単体で完結させる設定ファイルです。公開先オリジン、配備サイトの参照先、永続データルート、診断ログ、排他ロックを定義します。
+</p>
+
+<div class="callout note">
+  <p class="callout-title">探索優先順位とローカル／公開の共通スキーマ</p>
+  <p>
+    <code>mghserver.json</code> は <code>MGH_SERVER_CONFIG</code> &rarr; <code>&lt;MGH_HOME&gt;/conf/mghserver.json</code> &rarr; パッケージ直下の <code>conf/mghserver.json</code> の順に探索されます。ローカル確認用と本番公開用で共通のスキーマを使用します。
+  </p>
+</div>
+
+<h2>基本形式の項目詳細（単一サイト／同一ホスト複数サイト公開）</h2>
+<p>
+  <code>server.siteDir</code> を指定する基本形式では、対象ディレクトリ直下に <code>conf/mghsite.json</code> があれば<strong>単一サイト</strong>、直下になく子ディレクトリ（<code>&lt;child&gt;/conf/mghsite.json</code>）がある場合は<strong>配下の全サイト</strong>を自動検出して同時配信します。
+</p>
+
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>"2.0.0"</code> 固定</td>
+      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.0.0"</code>）と厳密一致しない場合（未記載含む）は読み込みエラーになります。</td>
+    </tr>
+    <tr>
+      <td><code>server.origin</code></td>
+      <td>文字列 / <strong>必須</strong>（拡張形式では任意）</td>
+      <td><code>http://</code> または <code>https://</code>＋ホスト名（＋任意ポート）、末尾 <code>/</code> なし</td>
+      <td>公開先オリジン（例: <code>"http://127.0.0.1:5000"</code>、<code>"https://example.sakura.ne.jp"</code>）。環境変数 <code>MGH_SERVER_ORIGIN</code> や <code>mghtool serve</code> の起動オプションで一時上書きできます。</td>
+    </tr>
+    <tr>
+      <td><code>server.siteDir</code></td>
+      <td>文字列 / <strong>必須</strong>（<code>sites</code> 未指定時）</td>
+      <td><code>mghserver.json</code> 基準の相対パスまたは絶対パス</td>
+      <td>単一サイトフォルダまたは複数サイトを収めた親フォルダ（例: <code>"../sites"</code>）。環境変数 <code>MGH_SITE_DIR</code> や <code>mghtool serve --site</code> で一時上書きできます。</td>
+    </tr>
+    <tr>
+      <td><code>server.dataDir</code></td>
+      <td>文字列 / 任意</td>
+      <td>省略時は未指定（各サイト内の <code>runtime/</code> を使用）</td>
+      <td>カウンタ・ログ・ロックなどの永続データをサイト本体と分離する保存先ルート（例: <code>"../data"</code>）。複数サイト親フォルダ指定時は自動的に <code>&lt;dataDir&gt;/&lt;サイト名&gt;</code> が割り当てられます。環境変数 <code>MGH_DATA_DIR</code> でも上書き可能です。</td>
+    </tr>
+    <tr>
+      <td><code>server.upperLevelAccess</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（通常は <code>false</code>）</td>
+      <td><code>docRoot</code> の上位階層ファイルへの参照許可フラグ。セキュリティ上、原則 <code>false</code> のまま運用します。</td>
+    </tr>
+    <tr>
+      <td><code>log.file</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>""</code>（空文字で無効）</td>
+      <td><code>mghserver</code> の診断ログ出力先（<code>mghserver.json</code> 基準の相対パス、例: <code>"../logs/mghserver.log"</code>）。空文字の場合はログを出力しません。</td>
+    </tr>
+    <tr>
+      <td><code>log.maxSize</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>1024</code> 以上（既定例 <code>1024000</code>）</td>
+      <td>ログローテーションのしきい値（バイト単位）。上限を超過すると自動的にローテーションされます。</td>
+    </tr>
+    <tr>
+      <td><code>lock.dir</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>${docRoot}</code> / <code>${dataDir}</code> 展開可</td>
+      <td>排他ロックファイルの保存ディレクトリ（ローカル例: <code>"${docRoot}/runtime/locks"</code>、公開例: <code>"${dataDir}/locks"</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>lock.retryCount</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>0</code> 以上（既定例 <code>50</code>）</td>
+      <td>ロック取得に失敗した場合の再試行回数。</td>
+    </tr>
+    <tr>
+      <td><code>lock.waitTime</code></td>
+      <td>数値 / <strong>必須</strong></td>
+      <td><code>0</code> 以上（秒、既定例 <code>0.2</code>）</td>
+      <td>ロック再試行ごとの待機時間（秒）。</td>
+    </tr>
+    <tr>
+      <td><code>lock.timeOut</code></td>
+      <td>数値 / <strong>必須</strong></td>
+      <td><code>1</code> 以上（秒、既定例 <code>10</code>）</td>
+      <td>ロック取得の最大タイムアウト時間（秒）。古いロックファイルの失効判定にも使用されます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>拡張形式の項目詳細（<code>sites</code> 配列）</h2>
+<p>
+  <code>sites</code> 配列を記述すると、複数ドメインの同時公開、サイト単位の <code>endpoint</code> 上書き、メンテナンス停止（HTTP 503 応答）をきめ細かく制御できます。各サイトの詳細設定は常に <code>siteDir/conf/mghsite.json</code> を直接参照します。
+</p>
+
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>sites[].enabled</code></td>
+      <td>真偽値 / 任意</td>
+      <td><code>true</code> / <code>false</code>（省略時 <code>true</code>）</td>
+      <td><code>false</code> を指定すると対象サイトへのアクセスに対して HTTP <code>503 Service Unavailable</code> を返します（メンテナンス停止）。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].origin</code></td>
+      <td>文字列 / 条件付き必須</td>
+      <td><code>http://</code> または <code>https://</code>＋ホスト名</td>
+      <td>サイト固有の公開先オリジン。省略時は <code>server.origin</code> を継承します（<code>server.origin</code> も空の場合は必須）。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].siteDir</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>直下に <code>conf/mghsite.json</code> を含むディレクトリ</td>
+      <td>対象サイトのディレクトリパス（<code>mghserver.json</code> 基準の相対パスまたは絶対パス）。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].dataDir</code></td>
+      <td>文字列 / 任意</td>
+      <td>省略時は <code>server.dataDir</code> 配下またはサイト内 <code>runtime/</code></td>
+      <td>対象サイト専用の永続データディレクトリ。</td>
+    </tr>
+    <tr>
+      <td><code>sites[].endpoint</code></td>
+      <td>文字列 / 任意</td>
+      <td>空文字 <code>""</code>（ドメインルート）または <code>/</code> 始まりのパス</td>
+      <td>対象サイトの <code>mghsite.json</code> に定義された <code>site.endpoint</code> を公開環境側で上書きする場合のみ指定します。省略時は <code>mghsite.json</code> の値をそのまま使用します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+
+<h3>1. ローカル確認用（<code>conf/mghserver.json</code>）</h3>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "origin": "http://127.0.0.1:5000",
+    "siteDir": "../sites",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${docRoot}/runtime/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+
+<h3>2. 公開用・基本形式（<code>MGH_HOME/conf/mghserver.json</code>）</h3>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "origin": "https://example.sakura.ne.jp",
+    "siteDir": "../sites",
+    "dataDir": "../data",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "../logs/mghserver.log",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${dataDir}/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+
+<h3>3. 公開用・拡張形式（複数ドメイン・<code>endpoint</code> 上書き）</h3>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "upperLevelAccess": false
+  },
+  "sites": [
+    {
+      "enabled": true,
+      "origin": "https://example.sakura.ne.jp",
+      "siteDir": "../sites/surasura",
+      "dataDir": "../data/surasura"
+    },
+    {
+      "enabled": true,
+      "origin": "https://docs.example.com",
+      "siteDir": "../sites/reference",
+      "dataDir": "../data/reference",
+      "endpoint": ""
+    }
+  ],
+  "log": {
+    "file": "../logs/mghserver.log",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${dataDir}/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

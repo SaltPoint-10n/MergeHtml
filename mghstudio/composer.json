@@ -1,0 +1,13 @@
+{
+    "name": "mergehtml/mghstudio",
+    "description": "Merge HTML ローカル GUI 確認・編集パッケージ（既存公開サーバーから分離）",
+    "type": "project",
+    "require": {
+        "php": ">=8.3",
+        "ext-json": "*",
+        "ext-zlib": "*"
+    },
+    "bin": [
+        "index.php"
+    ]
+}

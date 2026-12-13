@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mgh Tags Overview</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML comment tags consist of two categories: <strong>range markers</strong> (<code>&lt;!-- mgh-st:... --&gt;</code> to <code>&lt;!-- mgh-ed:... --&gt;</code>) that define regions to extract or exclude within HTML, and <strong>replacement / output tags</strong> (<code>&lt;!-- mgh:... --&gt;</code>) that expand into rendered UI elements, content, or links.
+</p>
+
+<h2>Common Syntax Rules</h2>
+<ul>
+  <li><strong>Case-insensitive</strong> — Prefixes (<code>mgh-st:</code> / <code>mgh-ed:</code> / <code>mgh:</code>), tag names, attribute names, and keyword values (<code>bar</code>, <code>open</code>, <code>total</code>, etc.) are recognized regardless of case (file paths, table values, and display labels preserve case).</li>
+  <li><strong>Quotation marks (both <code>"</code> and <code>'</code> supported)</strong> — Attribute values can be enclosed in either double quotes or single quotes. Inside HTML attributes, such as <code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code>, using single quotes <code>'</code> prevents syntax warnings in editors.</li>
+  <li><strong>Named attributes only</strong> — Legacy positional argument syntax (<code>&lt;=</code>) and legacy standalone tag names (<code>MENU_BAR</code>, <code>SEARCH_BOX</code>, etc.) have been removed.</li>
+</ul>
+
+<h2>Tag Expansion Order</h2>
+<ol>
+  <li>Load template HTML (stripping <code>mgh-st:COMMENT</code> to <code>mgh-ed:COMMENT</code>) and rewrite relative asset paths inside the template</li>
+  <li>Iteratively expand <code>mgh:CONTENT</code> (<code>title</code> / <code>body</code> / <code>value</code>), <code>mgh:IMPORT</code>, and <code>mgh:GROUP</code> (supports nesting, up to 100 passes)</li>
+  <li>Expand <code>mgh:MENU</code>, <code>mgh:ACCESS</code>, <code>mgh:BANNER</code>, <code>mgh:SEARCH</code>, and <code>mgh:FORM</code></li>
+  <li>Expand URLs for <code>mgh:CONTENT type="url" target="..."</code></li>
+  <li>Apply regex replacements via <code>replaceWord</code> in <code>mghsite.json</code> (replacement values are HTML-escaped)</li>
+</ol>
+
+<h2>Range Markers (<code>mgh-st:</code> / <code>mgh-ed:</code> — 3 Pairs)</h2>
+<table>
+  <colgroup>
+    <col style="width: 240px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Tag Syntax</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:COMMENT --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:COMMENT --&gt;</code></td>
+      <td>Completely strips lines from the start marker through the end marker on load. Useful for author notes inside templates.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BODY --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BODY --&gt;</code></td>
+      <td>Specifies line-by-line the body range to extract and inject from a source HTML file (also indexed by the built-in site search).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BANNER --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BANNER --&gt;</code></td>
+      <td>Specifies the range within a banner list file from which <code>&lt;BR&gt;</code>-delimited banner items are extracted.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Replacement / Output Tags (<code>mgh:</code> — 9 Tags)</h2>
+<table>
+  <colgroup>
+    <col style="width: 150px;">
+    <col>
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Tag</th>
+      <th>Primary Syntax</th>
+      <th>Summary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_content' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:CONTENT</code></a></td>
+      <td><code>type="body|title|value" key="..."</code> / <code>type="url" target="..."</code></td>
+      <td>Expands the current page's body, title, management table values, or a link URL to a specified <code>contentid</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_import' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:IMPORT</code></a></td>
+      <td><code>type="body|title" src="./template/.../header.html"</code></td>
+      <td>Imports the body or title of a shared HTML file specified by a path relative to <code>docRoot</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_group' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:GROUP</code></a></td>
+      <td><code>type="value" key="caption" level="1"</code></td>
+      <td>Outputs an HTML-escaped attribute value from the current group or an ancestor group at the specified level.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_menu' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:MENU</code></a></td>
+      <td><code>type="bar|content|route|group|page"</code></td>
+      <td>Automatically generates menu bars, page lists, breadcrumbs, hierarchical group menus, and previous/next page links.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_access' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:ACCESS</code></a></td>
+      <td><code>type="count|report"</code></td>
+      <td>Displays total, yesterday, and today access counters as well as cumulative access rankings.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_banner' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:BANNER</code></a></td>
+      <td><code>type="rotation" src="..." count="1"</code></td>
+      <td>Rotates through banner items defined between <code>mgh-st:BANNER</code> and <code>mgh-ed:BANNER</code> in order.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_search' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:SEARCH</code></a></td>
+      <td><code>type="box" placeholder="..." button="Search"</code></td>
+      <td>Expands the built-in site search form (outputs a dummy search form with a notice message in static builds).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_form' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:FORM</code></a></td>
+      <td><code>type="text|checkbox|select|value|..."</code></td>
+      <td>Expands form elements with state persistence and cross-page sharing, plus safe output of stored values.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_selector' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:SELECTOR</code></a></td>
+      <td><code>selectkey="contentid|pageid" type="dropdown|button"</code></td>
+      <td>Expands a dropdown or button UI to switch the current page's <code>pageid</code> or <code>contentid</code> (language / pattern).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">See It in Action</p>
+  <p>Check out the <a href="<!-- mgh:CONTENT type='url' target='demo_showcase' -->">Feature Demo (Live Showcase of All mgh Tags)</a> to see live expansion results for every tag.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

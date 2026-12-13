@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mghstudio Configuration (mghstudio.json)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghstudio/conf/mghstudio.json</code> is the dedicated core configuration file for the local GUI editor and release manager (<code>mghstudio</code>). It has no dependency on <code>conf/mghserver.json</code> and independently manages the built-in server, file watching, workspace sites directory, dedicated logs, and exclusive locks.
+</p>
+
+<h2>Property Details</h2>
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Fixed <code>"2.0.0"</code></td>
+      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>server.host</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Fixed <code>"127.0.0.1"</code></td>
+      <td>Listening host for the built-in server. Fixed to the loopback address (<code>127.0.0.1</code>) to ensure security as a local-only tool.</td>
+    </tr>
+    <tr>
+      <td><code>server.port</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>1024</code>–<code>65535</code> (default <code>5173</code>)</td>
+      <td>Listening port used when the CLI <code>--port</code> option is omitted. Changes take effect on the next startup.</td>
+    </tr>
+    <tr>
+      <td><code>server.autoPort</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Specifies whether to automatically pick an available port if <code>server.port</code> is already in use. When <code>false</code>, a port conflict causes a startup error.</td>
+    </tr>
+    <tr>
+      <td><code>server.openBrowser</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>false</code>)</td>
+      <td>Specifies whether to automatically open the default browser when launching <code>mghstudio serve</code>.</td>
+    </tr>
+    <tr>
+      <td><code>watch.intervalMs</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>50</code>–<code>10000</code> (ms, default <code>250</code>)</td>
+      <td>File watching polling interval in milliseconds for automatic preview refresh. Changes take effect on the next startup.</td>
+    </tr>
+    <tr>
+      <td><code>watch.debounceMs</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>0</code>–<code>5000</code> (ms, default <code>200</code>)</td>
+      <td>Debounce wait time in milliseconds to coalesce consecutive file saves into a single refresh notification. Changes take effect on the next startup.</td>
+    </tr>
+    <tr>
+      <td><code>workspace.sitesDir</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Default <code>"../../sites"</code> (relative to <code>mghstudio.json</code>)</td>
+      <td>Directory containing site packages. Used by <code>mghstudio</code> for listing sites, switching sites, and creating new sites.</td>
+    </tr>
+    <tr>
+      <td><code>workspace.upperLevelAccess</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>false</code>)</td>
+      <td>Specifies whether to allow access to paths above <code>docRoot</code> during preview rendering. Normally keep this <code>false</code>.</td>
+    </tr>
+    <tr>
+      <td><code>log.file</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>""</code> (empty string disables logging)</td>
+      <td>Diagnostic log output path dedicated to <code>mghstudio</code> (relative to <code>mghstudio.json</code>). Leave empty to disable logging.</td>
+    </tr>
+    <tr>
+      <td><code>log.maxSize</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>1024</code> or greater (bytes, default <code>1024000</code>)</td>
+      <td>Log rotation threshold in bytes for the diagnostic log.</td>
+    </tr>
+    <tr>
+      <td><code>lock.dir</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Default <code>"${docRoot}/runtime/locks"</code> (supports <code>${docRoot}</code> expansion)</td>
+      <td>Exclusive lock directory used during <code>mghstudio</code> preview and save operations.</td>
+    </tr>
+    <tr>
+      <td><code>lock.retryCount</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>0</code> or greater (default <code>50</code>)</td>
+      <td>Number of retry attempts when lock acquisition fails.</td>
+    </tr>
+    <tr>
+      <td><code>lock.waitTime</code></td>
+      <td>Number / <strong>Required</strong></td>
+      <td><code>0</code> or greater (seconds, default <code>0.2</code>)</td>
+      <td>Wait interval in seconds between lock retry attempts.</td>
+    </tr>
+    <tr>
+      <td><code>lock.timeOut</code></td>
+      <td>Number / <strong>Required</strong></td>
+      <td><code>1</code> or greater (seconds, default <code>10</code>)</td>
+      <td>Maximum timeout in seconds for acquiring a lock.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">Behavior When Omitted &amp; Editing from the GUI</p>
+  <p>
+    If <code>mghstudio/conf/mghstudio.json</code> is not present, <code>mghstudio</code> starts with the default values listed above. You can also edit and save these settings with validation from the "Settings" tab in the <code>mghstudio</code> UI.
+  </p>
+</div>
+
+<h2>Example (<code>mghstudio/conf/mghstudio.json</code>)</h2>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5173,
+    "autoPort": true,
+    "openBrowser": false
+  },
+  "watch": {
+    "intervalMs": 250,
+    "debounceMs": 200
+  },
+  "workspace": {
+    "sitesDir": "../../sites",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${docRoot}/runtime/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

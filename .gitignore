@@ -1,0 +1,42 @@
+# Composer dependencies
+/vendor/
+
+# Build & distribution artifacts
+/build/runtime-cache/
+/build/staging/
+/dist/
+
+# Generated static HTML & runtime state
+/html/
+/sites/*/runtime/
+/sites/*/html/
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+/.vscode/
+
+# Local developer AI tool configurations (generated per developer from AI_DEV_SETUP_GUIDE.md)
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/.agents/
+/.claude/
+/.gemini/
+/.github/copilot-instructions.md
+/.github/skills/
+/.github/agents/
+/.github/instructions/
+/.cursor/
+/.cursorrules
+/.windsurf/
+/.windsurfrules
+/.codex/
+/.cline/
+/.clinerules
+
+# Local environment release configs, server logs & data
+/mghstudio/conf/releases/*.json
+/data/
+/logs/
+*.log

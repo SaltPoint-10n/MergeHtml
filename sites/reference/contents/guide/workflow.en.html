@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Workflow from Authoring to Publishing</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  With Merge HTML, you build and verify your site package locally on your PC before publishing it to a web server. You do not need to set up a separate local web server—the bundled <code>mghstudio</code> and <code>mghtool</code> handle everything from authoring through verification.
+</p>
+
+<div class="diagram-box">
+  <img src="./images/workflow.en.svg" alt="Workflow diagram: Step 1 Edit -> Step 2 Preview -> Step 3 Validate -> Step 4 Build -> Step 5 Publish">
+  <p class="diagram-caption">Standard 5-step workflow for building a Merge HTML site</p>
+</div>
+
+<h2>The 5 Core Steps</h2>
+<ol class="step-list">
+  <li>
+    <strong>STEP 1: Edit templates, content, and the management table</strong>
+    Create and edit template HTML, content HTML, and <code>conf/mghtable.json</code> under <code>site/&lt;site-name&gt;/</code>. You can use VS Code, your preferred text editor, or the built-in editor in <code>mghstudio</code>.
+  </li>
+  <li>
+    <strong>STEP 2: Preview in real time with mghstudio</strong>
+    Run <code>php mghstudio/index.php serve site/&lt;site-name&gt;</code> to inspect the rendered site in the local GUI. Saving files in an external editor is detected automatically and refreshes the preview.
+  </li>
+  <li>
+    <strong>STEP 3: Validate integrity with mghtool check</strong>
+    Run <code>php mghtool/index.php check -gcr</code> to verify that group parent-child relationships (<code>-g</code>, <code>-r</code>) and all referenced page files (<code>-c</code>) are valid.
+  </li>
+  <li>
+    <strong>STEP 4: Build output or a distribution package for your target hosting</strong>
+    For static hosting without PHP, run <code>php mghtool/index.php merge -a</code> to export all pages as static HTML. For dynamic serving on a PHP server, run <code>php mghtool/index.php dist-server</code> to generate a production 5-area separated distribution package.
+  </li>
+  <li>
+    <strong>STEP 5: Deploy to your web server and publish</strong>
+    Upload the generated static HTML or <code>dist/mghserver/</code> to your web server. With the 5-area separated layout, you can deploy a new site package generation and switch a single <code>siteDir</code> line in <code>conf/mghserver.json</code> for zero-downtime updates and instant rollbacks.
+  </li>
+</ol>
+
+<h2>Choosing a Publishing Mode</h2>
+<table>
+  <colgroup>
+    <col style="width: 30%;">
+    <col style="width: 35%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Publishing Mode</th>
+      <th>Best Suited For</th>
+      <th>Available Features</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Dynamic Serving (<code>mghserver</code>)</strong></td>
+      <td>Sites using search, counters, rankings, or rotating banners; multi-site generation-managed operations</td>
+      <td>All <code>mgh</code> tags, <code>/search</code> full-text search, access logs &amp; rankings, zero-downtime switching</td>
+    </tr>
+    <tr>
+      <td><strong>Static Publishing (<code>mghtool merge</code>)</strong></td>
+      <td>Sites hosted on GitHub Pages or simple static hosting services</td>
+      <td>Template merging, menus, breadcrumbs, prev/next links, relative path rewriting (* excludes search and real-time counters)</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <p class="callout-title">Portable Site Packages (pack / unpack)</p>
+  <p>Run <code>php mghstudio/index.php pack site/reference</code> to bundle an entire site into a single ZIP archive, and extract it on another machine with <code>unpack</code>. This is handy for backups and sharing distributable samples.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

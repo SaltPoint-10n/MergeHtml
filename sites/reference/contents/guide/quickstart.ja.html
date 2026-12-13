@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>インストール &amp; 1 ページ作る</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML 2.0.0 は、<strong>PHP 8.3 ランタイムと依存ライブラリを同梱したポータブル ZIP パッケージ</strong>として配布しています。PHP や Composer を別途インストールする必要はなく、ZIP を展開するだけですぐに <code>mghstudio</code>・<code>mghtool</code>・<code>mghserver</code> を利用できます。
+</p>
+
+<h2>1. ポータブル ZIP パッケージを展開する</h2>
+<p>お使いの OS に合わせた ZIP をダウンロードし、任意のフォルダへ展開します（不要になったらフォルダごと削除するだけでクリーンに撤去できます）。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>対象 OS</th>
+      <th>パッケージ名</th>
+      <th>起動ランチャー</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Windows 10 / 11 (x64)</td>
+      <td><code>MergeHtml-2.0.0-win-x64.zip</code></td>
+      <td><code>MergeHtmlStudio.bat</code> / <code>bin\mghtool.bat</code></td>
+    </tr>
+    <tr>
+      <td>macOS (Apple Silicon)</td>
+      <td><code>MergeHtml-2.0.0-macos-arm64.zip</code></td>
+      <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
+    </tr>
+    <tr>
+      <td>macOS (Intel)</td>
+      <td><code>MergeHtml-2.0.0-macos-x64.zip</code></td>
+      <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>展開後の主なディレクトリ構成は次のとおりです。</p>
+
+<pre><code>MergeHtml/
+├─ MergeHtmlStudio.bat / .command       # ダブルクリックで GUI 起動（既定ブラウザー表示）
+├─ MergeHtmlStudio-Stop.bat / .command  # 起動中 GUI の停止
+├─ bin/
+│  ├─ mghtool(.bat)                     # CLI ラッパー（check / merge / serve / release）
+│  └─ mghstudio(.bat)                   # GUI CLI ラッパー
+├─ runtime/php/                         # 同梱 PHP 8.3 ランタイム（php.ini 設定済み）
+├─ conf/mghserver.json                  # ローカル確認用サーバー設定（configVer: "2.0.0"）
+├─ sites/
+│  ├─ reference/                        # リファレンスサイト（このサイト）
+│  └─ tutorial/                         # 全 mgh タグ実動チュートリアルサイト
+└─ ai/AI_SETUP_GUIDE.md                 # AI エージェント向けセットアップ手順書</code></pre>
+
+<div class="callout">
+  <p class="callout-title">初回起動時の注意点</p>
+  <ul>
+    <li><strong>Windows</strong>：PHP 8.3 の実行に Visual C++ 再頒布可能パッケージ（x64）が必要です（未導入の PC で起動エラーが出る場合は Microsoft 公式から導入してください）。</li>
+    <li><strong>macOS</strong>：初回実行時に Gatekeeper の確認が出る場合は、同梱の <code>README-macOS.txt</code> に記載の手順（右クリック「開く」または <code>xattr -dr com.apple.quarantine ./MergeHtml</code>）を実行してください。</li>
+  </ul>
+</div>
+
+<h2>2. 動作確認と GUI 起動</h2>
+<p>
+  <strong>GUI で始める場合</strong>は、展開したフォルダ直下の <code>MergeHtmlStudio.bat</code>（macOS は <code>MergeHtmlStudio.command</code>）をダブルクリックするだけです。自動的にローカル GUI（<code>http://127.0.0.1:5173/</code>）が起動してブラウザーが開きます。
+</p>
+<p><strong>CLI でバージョンを確認する場合</strong>は、同梱のラッパーを実行します。</p>
+
+<h3>Windows PowerShell / コマンドプロンプト</h3>
+<pre><code>.\bin\mghtool.bat version</code></pre>
+
+<h3>macOS ターミナル</h3>
+<pre><code>./bin/mghtool version</code></pre>
+
+<h2>3. 最小構成のサイトを作成する</h2>
+<p>
+  GUI 上部の <strong>「+ サイト」</strong> ボタン、または CLI の <code>mghstudio init</code> を使うと、サイトパッケージ規約（<code>configVer: "2.0.0"</code>）に沿った最小構成を一括作成できます。
+</p>
+
+<h3>Windows</h3>
+<pre><code>.\bin\mghstudio.bat init .\sites\mysample</code></pre>
+
+<h3>macOS</h3>
+<pre><code>./bin/mghstudio init ./sites/mysample</code></pre>
+
+<p>作成されるディレクトリ構成は次のとおりです。</p>
+
+<pre><code>sites/mysample/
+├─ conf/
+│  ├─ mghsite.json        # サイト固有設定（configVer: "2.0.0", docRoot: ".."）
+│  └─ mghtable.json       # グループとページの定義
+├─ contents/
+│  ├─ welcome.html        # 本文 HTML
+│  └─ banner.html         # サンプルバナー HTML
+└─ template/
+   └─ default/
+      ├─ page.html        # ページテンプレート HTML
+      └─ style.css        # 既定スタイルシート</code></pre>
+
+<div class="callout">
+  <p class="callout-title">本文 HTML の書き方のポイント</p>
+  <p><code>&lt;body&gt;</code> と <code>&lt;/body&gt;</code> はそれぞれ独立した行に記述します。本文の一部だけを取り込みたい場合は <code>&lt;!-- mgh-st:BODY --&gt;</code> と <code>&lt;!-- mgh-ed:BODY --&gt;</code> で範囲を囲みます。</p>
+</div>
+
+<h2>4. チェック・静的生成・ローカル確認</h2>
+<p>作成したサイトは <code>--site</code> オプションで指定し、整合性チェック（<code>check -gcr</code>）・静的 HTML 生成（<code>merge</code>）・ローカルサーバー確認（<code>serve</code>）を実行できます。</p>
+
+<h3>Windows</h3>
+<pre><code>.\bin\mghtool.bat check -gcr --site=.\sites\mysample
+.\bin\mghtool.bat merge -f top --site=.\sites\mysample
+.\bin\mghtool.bat serve --site=.\sites\mysample</code></pre>
+
+<h3>macOS</h3>
+<pre><code>./bin/mghtool check -gcr --site=./sites/mysample
+./bin/mghtool merge -f top --site=./sites/mysample
+./bin/mghtool serve --site=./sites/mysample</code></pre>
+
+<p>
+  <code>merge -f top</code> が成功するとカレントディレクトリ直下の <code>./html/top.html</code> に静的 HTML が出力されます。
+</p>
+
+<div class="callout tip">
+  <p class="callout-title">同梱サンプル &amp; チュートリアルを活用する</p>
+  <p>
+    ポータブル ZIP には、この <code>sites/reference</code> に加えて全 <code>mgh</code> タグを実際に操作して学べる <code>sites/tutorial</code> も同梱しています。
+    <code>mghstudio</code> 上部のサイト切替セレクタから切り替えて、テンプレートや設定の実装例をそのまま参照できます。
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>インポート（mgh:IMPORT）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:IMPORT ... --&gt;</code> は、管理テーブルを経由せず <code>docRoot</code> 基準の相対パスで指定した HTML ファイルのタイトルまたは本文を直接取り込むタグです。全ページ共通のヘッダー・フッター・サイドバー部品・お知らせ枠などの再利用に適しています。
+</p>
+
+<h2>属性とモード一覧</h2>
+<p>
+  必須属性 <code>type</code> でモード（<code>title</code> または <code>body</code>）を指定し、取り込むファイルパスを <code>src</code> で指定します。
+</p>
+<table>
+  <colgroup>
+    <col style="width: 155px;">
+    <col style="width: 240px;">
+    <col style="width: 56px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">モード</th>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>展開内容・動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;">タイトル取込</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="title" src="&lt;path&gt;"</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>docRoot</code> 基準の相対パスで指定した HTML ファイルから <code>&lt;title&gt;...&lt;/title&gt;</code> を抽出して展開します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">本文取込</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="body" src="&lt;path&gt;"</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>docRoot</code> 基準の相対パスで指定した HTML ファイルから本文（<code>mgh-st:BODY</code>〜<code>mgh-ed:BODY</code> または <code>&lt;body&gt;</code>〜<code>&lt;/body&gt;</code>）を抽出し、相対パスを自動変換して展開します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">ページ条件</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">pageid="&lt;id&gt;"</code></td>
+      <td style="text-align: center;">—</td>
+      <td>現在ページの <code>pageid</code> と一致する場合のみ展開し、不一致の場合は空文字を出力します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">コンテンツ条件</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">contentid="&lt;id&gt;"</code></td>
+      <td style="text-align: center;">—</td>
+      <td>現在ページの <code>contentid</code>（例: <code>en</code> / <code>ja</code>）と一致する場合のみ展開し、不一致の場合は空文字を出力します。<code>pageid</code> と併用可能です（AND 条件）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- 言語（contentid）別の条件付きインポート --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./template/reference/header.en.html" contentid="en" --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./template/reference/header.ja.html" contentid="ja" --&gt;
+
+&lt;!-- 共通サイドバーリンク部品の条件付きインポート --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.en.html" contentid="en" --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.ja.html" contentid="ja" --&gt;</code></pre>
+
+<h2>動作仕様と注意事項</h2>
+<ul>
+  <li><strong>入れ子展開に対応</strong> — インポートした共通パーツ HTML の内部にさらに <code>mgh:MENU</code>・<code>mgh:SEARCH</code>・<code>mgh:CONTENT type="url"</code>・別の <code>mgh:IMPORT</code> を記述しても再帰的に展開されます（最大 100 パス）。</li>
+  <li><strong>相対パスの自動解決</strong> — インポート先ファイル内の <code>src</code>・<code>href</code>・CSS <code>url(...)</code> は、インポート対象ファイルの配置ディレクトリを基準として出力先に合わせて自動変換されます。</li>
+  <li><strong>検証ルールとエラー時挙動</strong> — <code>mgh:CONTENT</code> と同様に <code>site.docTypeRule</code> および <code>upperLevelAccess</code> の検証が適用されます。ファイル未存在時はページ全体が <code>content is not found.</code> となり、ルール違反時はタグ位置に <code>content is not found.</code> が挿入されます。</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

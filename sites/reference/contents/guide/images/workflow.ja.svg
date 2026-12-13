@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 180" width="880" height="180" role="img" aria-label="Merge HTML の制作から公開までのワークフロー">
+  <defs>
+    <marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <filter id="wf-shadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="180" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <!-- Step 1 -->
+  <g filter="url(#wf-shadow)">
+    <rect x="18" y="28" width="146" height="124" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="18" y="28" width="146" height="28" rx="10" fill="#2563eb"/>
+    <rect x="18" y="44" width="146" height="12" fill="#2563eb"/>
+    <text x="91" y="47" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" font-weight="700" fill="#ffffff">STEP 1: 編集</text>
+    <text x="91" y="84" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">HTML &amp; JSON</text>
+    <text x="91" y="106" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">テンプレート・本文・</text>
+    <text x="91" y="122" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">mghtable.json を作成</text>
+  </g>
+  <line x1="166" y1="90" x2="188" y2="90" stroke="#2563eb" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 2 -->
+  <g filter="url(#wf-shadow)">
+    <rect x="192" y="28" width="146" height="124" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="192" y="28" width="146" height="28" rx="10" fill="#0ea5e9"/>
+    <rect x="192" y="44" width="146" height="12" fill="#0ea5e9"/>
+    <text x="265" y="47" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" font-weight="700" fill="#ffffff">STEP 2: プレビュー</text>
+    <text x="265" y="84" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">mghstudio</text>
+    <text x="265" y="106" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">リアルタイム確認・</text>
+    <text x="265" y="122" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">自動リフレッシュ</text>
+  </g>
+  <line x1="340" y1="90" x2="362" y2="90" stroke="#2563eb" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 3 -->
+  <g filter="url(#wf-shadow)">
+    <rect x="366" y="28" width="146" height="124" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="366" y="28" width="146" height="28" rx="10" fill="#2563eb"/>
+    <rect x="366" y="44" width="146" height="12" fill="#2563eb"/>
+    <text x="439" y="47" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" font-weight="700" fill="#ffffff">STEP 3: 検証</text>
+    <text x="439" y="84" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">mghtool check</text>
+    <text x="439" y="106" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">グループ・参照ファイル</text>
+    <text x="439" y="122" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">階層の整合性を確認</text>
+  </g>
+  <line x1="514" y1="90" x2="536" y2="90" stroke="#2563eb" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 4 -->
+  <g filter="url(#wf-shadow)">
+    <rect x="540" y="28" width="146" height="124" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="540" y="28" width="146" height="28" rx="10" fill="#0ea5e9"/>
+    <rect x="540" y="44" width="146" height="12" fill="#0ea5e9"/>
+    <text x="613" y="47" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" font-weight="700" fill="#ffffff">STEP 4: 生成</text>
+    <text x="613" y="84" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">merge / dist</text>
+    <text x="613" y="106" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">静的 HTML 出力 または</text>
+    <text x="613" y="122" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">本番配布一式を作成</text>
+  </g>
+  <line x1="688" y1="90" x2="710" y2="90" stroke="#2563eb" stroke-width="2" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 5 -->
+  <g filter="url(#wf-shadow)">
+    <rect x="714" y="28" width="148" height="124" rx="10" fill="#ffffff" stroke="#a7f3d0"/>
+    <rect x="714" y="28" width="148" height="28" rx="10" fill="#10b981"/>
+    <rect x="714" y="44" width="148" height="12" fill="#10b981"/>
+    <text x="788" y="47" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" font-weight="700" fill="#ffffff">STEP 5: 公開</text>
+    <text x="788" y="84" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Web サーバー</text>
+    <text x="788" y="106" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">mghserver 動的配信</text>
+    <text x="788" y="122" text-anchor="middle" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#475569">または静的ホスティング</text>
+  </g>
+</svg>

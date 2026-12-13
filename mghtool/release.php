@@ -1,0 +1,449 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MergeHtml\Tool;
+
+use FilesystemIterator;
+use InvalidArgumentException;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use RuntimeException;
+use function MergeHtml\Core\{
+    absolutePath,
+    canonicalPath,
+    ensureDirectory,
+    flattenSiteConfig,
+    loadConfigJson,
+    normalizeEndpoint,
+    parseConfigBool,
+    pathWithin,
+    writeText
+};
+use const MergeHtml\Core\MGH_CONFIG_VER;
+
+/**
+ * リリースコンフィグセット（mghstudio/conf/releases/<name>.json）とサイト情報から、
+ * そのまま公開サーバーへアップロードして稼働できる 1 フォルダ完結の公開パッケージを生成する。
+ *
+ * @param list<string> $args
+ */
+function releasePackage(Console $console, array $args): int
+{
+    $projectRoot = canonicalPath(dirname(__DIR__));
+    $cwd = canonicalPath(getcwd() ?: $projectRoot);
+    $force = false;
+    $configArg = '';
+    $outputArg = '';
+
+    $count = count($args);
+    for ($i = 0; $i < $count; ++$i) {
+        $arg = $args[$i];
+        if ($arg === '-f' || $arg === '--force') {
+            $force = true;
+        } elseif (str_starts_with($arg, '--config=')) {
+            $configArg = trim(substr($arg, strlen('--config=')));
+        } elseif (($arg === '--config' || $arg === '-c') && isset($args[$i + 1])) {
+            $configArg = trim($args[++$i]);
+        } elseif (str_starts_with($arg, '--output=')) {
+            $outputArg = trim(substr($arg, strlen('--output=')));
+        } elseif (($arg === '--output' || $arg === '-o') && isset($args[$i + 1])) {
+            $outputArg = trim($args[++$i]);
+        } elseif (str_starts_with($arg, '-')) {
+            throw new InvalidArgumentException(t('release.unknownOption', ['arg' => $arg]));
+        } elseif ($outputArg === '') {
+            $outputArg = trim($arg);
+        } else {
+            throw new InvalidArgumentException(t('release.unexpectedArg', ['arg' => $arg]));
+        }
+    }
+
+    if ($configArg === '') {
+        throw new InvalidArgumentException(t('release.configRequired'));
+    }
+
+    $configPath = canonicalPath(absolutePath($cwd, $configArg));
+    if (!is_file($configPath)) {
+        throw new RuntimeException(t('release.configNotFound', ['path' => $configPath]));
+    }
+    $configDir = dirname($configPath);
+    $releaseConfig = loadConfigJson($configPath);
+
+    $releaseSec = isset($releaseConfig['release']) && is_array($releaseConfig['release']) ? $releaseConfig['release'] : [];
+    $serverSec = isset($releaseConfig['server']) && is_array($releaseConfig['server']) ? $releaseConfig['server'] : [];
+    $logSec = isset($releaseConfig['log']) && is_array($releaseConfig['log']) ? $releaseConfig['log'] : [];
+    $lockSec = isset($releaseConfig['lock']) && is_array($releaseConfig['lock']) ? $releaseConfig['lock'] : [];
+
+    $releaseName = trim((string) ($releaseSec['name'] ?? pathinfo($configPath, PATHINFO_FILENAME)));
+    assertSafeReleaseSegment($releaseName, 'release.name');
+
+    $httpsRedirect = array_key_exists('httpsRedirect', $releaseSec)
+        ? parseConfigBool('release.httpsRedirect', $releaseSec['httpsRedirect'])
+        : false;
+    $defaultOrigin = rtrim(trim((string) ($serverSec['origin'] ?? '')), '/');
+    if ($defaultOrigin !== '') {
+        assertValidOriginUrl($defaultOrigin, 'server.origin');
+    }
+    $upperLevelAccess = array_key_exists('upperLevelAccess', $serverSec)
+        ? parseConfigBool('server.upperLevelAccess', $serverSec['upperLevelAccess'])
+        : false;
+    $serverDataDir = trim((string) ($serverSec['dataDir'] ?? '../data'));
+    if ($serverDataDir === '') {
+        $serverDataDir = '../data';
+    }
+
+    $rawSites = $releaseConfig['sites'] ?? [];
+    if (!is_array($rawSites) || $rawSites === []) {
+        throw new InvalidArgumentException(t('release.sitesRequired'));
+    }
+
+    $resolvedSites = [];
+    $seenIds = [];
+    $needsExtendedFormat = false;
+
+    foreach ($rawSites as $idx => $entry) {
+        if (!is_array($entry) || empty($entry['siteDir']) || !is_string($entry['siteDir'])) {
+            throw new InvalidArgumentException(t('release.siteDirRequired', ['idx' => $idx]));
+        }
+        $srcSiteDir = canonicalPath(absolutePath($configDir, $entry['siteDir']));
+        $siteJsonPath = "$srcSiteDir/conf/mghsite.json";
+        if (!is_file($siteJsonPath)) {
+            throw new RuntimeException(t('release.siteConfigNotFound', ['path' => $siteJsonPath]));
+        }
+        $siteRaw = loadConfigJson($siteJsonPath);
+        $siteFlat = flattenSiteConfig($siteRaw, $siteJsonPath);
+
+        $siteId = isset($entry['id']) && is_string($entry['id']) && trim($entry['id']) !== ''
+            ? trim($entry['id'])
+            : basename($srcSiteDir);
+        assertSafeReleaseSegment($siteId, "sites[$idx].id");
+        if (isset($seenIds[$siteId])) {
+            throw new InvalidArgumentException(t('release.duplicateSiteId', ['id' => $siteId]));
+        }
+        $seenIds[$siteId] = true;
+
+        $enabled = array_key_exists('enabled', $entry) ? parseConfigBool("sites[$idx].enabled", $entry['enabled']) : true;
+        $entryOrigin = isset($entry['origin']) && is_string($entry['origin']) && trim($entry['origin']) !== ''
+            ? rtrim(trim($entry['origin']), '/')
+            : $defaultOrigin;
+        if ($entryOrigin === '') {
+            throw new InvalidArgumentException(t('release.originRequired', ['idx' => $idx]));
+        }
+        assertValidOriginUrl($entryOrigin, "sites[$idx].origin");
+
+        $hasEndpointOverride = array_key_exists('endpoint', $entry) && $entry['endpoint'] !== null;
+        $endpointOverride = $hasEndpointOverride ? normalizeEndpoint((string) $entry['endpoint']) : null;
+        if (!$enabled || $hasEndpointOverride || ($defaultOrigin !== '' && $entryOrigin !== $defaultOrigin)) {
+            $needsExtendedFormat = true;
+        }
+
+        $docRoot = canonicalPath(absolutePath(dirname($siteJsonPath), (string) ($siteFlat['docRoot'] ?? '..')));
+        $resolvedSites[] = [
+            'id' => $siteId,
+            'srcSiteDir' => $srcSiteDir,
+            'docRoot' => $docRoot,
+            'enabled' => $enabled,
+            'origin' => $entryOrigin,
+            'endpointOverride' => $endpointOverride,
+            'siteEndpoint' => $siteFlat['endpoint'],
+        ];
+    }
+
+    $vendorAutoload = "$projectRoot/vendor/autoload.php";
+    if (!is_file($vendorAutoload)) {
+        throw new RuntimeException(t('release.vendorMissing'));
+    }
+
+    if ($outputArg !== '') {
+        $output = canonicalPath(absolutePath($cwd, $outputArg));
+    } elseif (!empty($releaseSec['outputDir']) && is_string($releaseSec['outputDir'])) {
+        $output = canonicalPath(absolutePath($configDir, $releaseSec['outputDir']));
+    } else {
+        $output = canonicalPath("$projectRoot/dist/$releaseName");
+    }
+
+    if (pathWithin($projectRoot, $output) || preg_match('~^(?:[a-z]:|//[^/]+/[^/]+)?/$~i', $output)) {
+        throw new InvalidArgumentException(t('release.outputDedicated'));
+    }
+    foreach ($resolvedSites as $site) {
+        if (pathWithin($site['docRoot'], $output) || pathWithin($site['srcSiteDir'], $output)) {
+            throw new InvalidArgumentException(t('release.outputConflictSite', ['path' => $output]));
+        }
+    }
+
+    if (is_link($output)) {
+        throw new InvalidArgumentException(t('release.outputNotReleaseDir', ['path' => $output]));
+    }
+    if (is_dir($output)) {
+        if (!isSafeClearableReleaseDir($output)) {
+            throw new InvalidArgumentException(t('release.outputNotReleaseDir', ['path' => $output]));
+        }
+        if (!$force && !$console->confirm(t('release.confirmClear', ['path' => $output]))) {
+            $console->write(t('cli.processCanceled') . "\n");
+            return 0;
+        }
+        removeReleaseDirectoryRecursive($output);
+    }
+
+    $console->write(t('release.start', ['name' => $releaseName]) . "\n");
+    $fileCount = 0;
+
+    // 1. mghserver 本体（app/mghcore, app/mghserver, app/vendor）
+    $fileCount += copyReleaseDirectoryFiltered("$projectRoot/mghcore", "$output/app/mghcore");
+    $fileCount += copyReleaseDirectoryFiltered("$projectRoot/vendor", "$output/app/vendor");
+    ensureDirectory("$output/app/mghserver");
+    foreach (['app.php', 'boot.php', 'web_content.php'] as $serverFile) {
+        $src = "$projectRoot/mghserver/$serverFile";
+        if (!is_file($src)) {
+            throw new RuntimeException(t('release.serverFileMissing', ['path' => $src]));
+        }
+        if (!@copy($src, "$output/app/mghserver/$serverFile")) {
+            throw new RuntimeException(t('release.copyFailed', ['path' => $src]));
+        }
+        ++$fileCount;
+    }
+
+    // 2. 公開対象サイトのコンテンツ・素材一式（runtime/・html/・隠しファイルは除外）
+    ensureDirectory("$output/sites");
+    ensureDirectory("$output/data");
+    ensureDirectory("$output/logs");
+    foreach ($resolvedSites as $site) {
+        $siteDest = "$output/sites/{$site['id']}";
+        ensureDirectory($siteDest);
+        foreach (['conf', 'contents', 'template'] as $sub) {
+            if (is_dir("{$site['srcSiteDir']}/$sub")) {
+                $fileCount += copyReleaseDirectoryFiltered("{$site['srcSiteDir']}/$sub", "$siteDest/$sub");
+            }
+        }
+        foreach (['favicon.svg', 'favicon.ico', 'favicon.png'] as $fav) {
+            if (is_file("{$site['srcSiteDir']}/$fav")) {
+                if (@copy("{$site['srcSiteDir']}/$fav", "$siteDest/$fav")) {
+                    ++$fileCount;
+                }
+            }
+        }
+        ensureDirectory("$output/data/{$site['id']}");
+    }
+
+    // 3. 公開用 conf/mghserver.json を生成
+    $logConfig = [
+        'file' => (string) ($logSec['file'] ?? '../logs/mghserver.log'),
+        'maxSize' => (int) ($logSec['maxSize'] ?? 1024000),
+    ];
+    $lockConfig = [
+        'dir' => (string) ($lockSec['dir'] ?? '${dataDir}/locks'),
+        'retryCount' => (int) ($lockSec['retryCount'] ?? 50),
+        'waitTime' => (float) ($lockSec['waitTime'] ?? 0.2),
+        'timeOut' => (float) ($lockSec['timeOut'] ?? 10),
+    ];
+
+    if ($needsExtendedFormat) {
+        $serverSitesJson = [];
+        foreach ($resolvedSites as $site) {
+            $row = [
+                'id' => $site['id'],
+                'enabled' => $site['enabled'],
+                'origin' => $site['origin'],
+                'siteDir' => "../sites/{$site['id']}",
+                'dataDir' => rtrim($serverDataDir, '/') . "/{$site['id']}",
+            ];
+            if ($site['endpointOverride'] !== null) {
+                $row['endpoint'] = $site['endpointOverride'];
+            }
+            $serverSitesJson[] = $row;
+        }
+        $serverJson = [
+            'configVer' => MGH_CONFIG_VER,
+            'server' => [
+                'upperLevelAccess' => $upperLevelAccess,
+            ],
+            'sites' => $serverSitesJson,
+            'log' => $logConfig,
+            'lock' => $lockConfig,
+        ];
+    } else {
+        $singleSite = count($resolvedSites) === 1 ? $resolvedSites[0] : null;
+        $serverJson = [
+            'configVer' => MGH_CONFIG_VER,
+            'server' => [
+                'origin' => $defaultOrigin !== '' ? $defaultOrigin : $resolvedSites[0]['origin'],
+                'siteDir' => $singleSite !== null ? "../sites/{$singleSite['id']}" : '../sites',
+                'dataDir' => $singleSite !== null ? rtrim($serverDataDir, '/') . "/{$singleSite['id']}" : $serverDataDir,
+                'upperLevelAccess' => $upperLevelAccess,
+            ],
+            'log' => $logConfig,
+            'lock' => $lockConfig,
+        ];
+    }
+
+    writeText(
+        "$output/conf/mghserver.json",
+        json_encode($serverJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n"
+    );
+    ++$fileCount;
+
+    // 4. 公開入口（public/index.php, public/.htaccess）とアクセス保護 .htaccess
+    $denyHtaccess = <<<'HTACCESS'
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+HTACCESS;
+    foreach (['conf', 'app', 'sites', 'data', 'logs'] as $privateDir) {
+        writeText("$output/$privateDir/.htaccess", $denyHtaccess);
+        ++$fileCount;
+    }
+
+    $httpsBlock = $httpsRedirect ? <<<'HTACCESS'
+# HTTP → HTTPS リダイレクト
+RewriteCond %{HTTPS} !=on
+RewriteCond %{ENV:HTTPS} !^on$
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+HTACCESS : '';
+
+    $publicHtaccess = <<<HTACCESS
+Options -Indexes
+RewriteEngine On
+
+# 隠しファイルへのアクセス遮断
+RewriteRule (^|/)\\. - [F,L]
+
+{$httpsBlock}# すべてのリクエストを index.php へ集約
+RewriteRule ^ index.php [END]
+
+HTACCESS;
+    $publicIndexPhp = <<<'PHP'
+<?php
+
+declare(strict_types=1);
+
+$mghHome = dirname(__DIR__);
+require $mghHome . '/app/mghserver/boot.php';
+MergeHtml\Server\boot($mghHome);
+
+PHP;
+    writeText("$output/public/.htaccess", $publicHtaccess);
+    writeText("$output/public/index.php", $publicIndexPhp);
+    $fileCount += 2;
+
+    // パッケージ直下をそのまま公開ディレクトリに配置した場合の保護＋転送 .htaccess
+    $rootHtaccess = <<<HTACCESS
+Options -Indexes
+RewriteEngine On
+
+# 非公開ディレクトリ・隠しファイルへの直接アクセスを遮断
+RewriteRule ^(?:conf|app|sites|data|logs)(?:/|$) - [F,L]
+RewriteRule (^|/)\\. - [F,L]
+
+{$httpsBlock}# すべての公開リクエストを public/index.php へ集約
+RewriteCond %{REQUEST_URI} !^/public/index\.php$
+RewriteRule ^ public/index.php [END]
+
+HTACCESS;
+    writeText("$output/.htaccess", $rootHtaccess);
+    ++$fileCount;
+
+    $console->write("output : $output\n");
+    $console->write("sites  : " . count($resolvedSites) . "\n");
+    $console->write("files  : $fileCount\n");
+    $console->write(t('cli.processComplete') . "\n");
+    return 0;
+}
+
+function assertSafeReleaseSegment(string $value, string $label): void
+{
+    if ($value === '' || $value === '.' || $value === '..' || !preg_match('~^[A-Za-z0-9._-]+$~', $value)) {
+        throw new InvalidArgumentException(t('release.invalidIdentifier', ['label' => $label, 'value' => $value]));
+    }
+}
+
+function assertValidOriginUrl(string $origin, string $label): void
+{
+    $parts = parse_url($origin);
+    if (!$parts || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
+        throw new InvalidArgumentException(t('release.invalidOriginUrl', ['label' => $label, 'origin' => $origin]));
+    }
+}
+
+function copyReleaseDirectoryFiltered(string $source, string $destination): int
+{
+    $source = rtrim(str_replace('\\', '/', $source), '/');
+    ensureDirectory($destination);
+    $copied = 0;
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($iterator as $item) {
+        $full = str_replace('\\', '/', $item->getPathname());
+        $rel = ltrim(substr($full, strlen($source)), '/');
+        $segments = explode('/', $rel);
+        $skip = false;
+        foreach ($segments as $seg) {
+            if ($seg === '__pycache__' || $seg === 'runtime' || $seg === 'html'
+                || str_starts_with($seg, '.') || str_ends_with($seg, '.pyc')) {
+                $skip = true;
+                break;
+            }
+        }
+        if ($skip || $item->isLink()) {
+            continue;
+        }
+        $target = "$destination/$rel";
+        if ($item->isDir()) {
+            ensureDirectory($target);
+        } elseif ($item->isFile()) {
+            ensureDirectory(dirname($target));
+            if (!@copy($full, $target)) {
+                throw new RuntimeException(t('release.copyFailed', ['path' => $full]));
+            }
+            ++$copied;
+        }
+    }
+    return $copied;
+}
+
+function isSafeClearableReleaseDir(string $directory): bool
+{
+    if (is_link($directory) || !is_dir($directory)) {
+        return false;
+    }
+    $entries = @scandir($directory);
+    if ($entries === false) {
+        return false;
+    }
+    $nonDot = array_values(array_diff($entries, ['.', '..']));
+    if ($nonDot === []) {
+        return true;
+    }
+    return is_file("$directory/conf/mghserver.json")
+        && is_file("$directory/public/index.php")
+        && is_file("$directory/app/mghserver/app.php");
+}
+
+function removeReleaseDirectoryRecursive(string $directory): void
+{
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($iterator as $item) {
+        if ($item->isDir() && !$item->isLink()) {
+            if (!@rmdir($item->getPathname())) {
+                throw new RuntimeException(t('release.removeDirFailed', ['path' => $item->getPathname()]));
+            }
+        } else {
+            if (!@unlink($item->getPathname())) {
+                throw new RuntimeException(t('release.removeFileFailed', ['path' => $item->getPathname()]));
+            }
+        }
+    }
+    if (!@rmdir($directory)) {
+        throw new RuntimeException(t('release.removeDirFailed', ['path' => $directory]));
+    }
+}

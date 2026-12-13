@@ -1,0 +1,41 @@
+{
+    "configVer": "2.0.0",
+    "site": {
+        "endpoint": "/tutorial",
+        "topPage": "/index.html",
+        "docRoot": "..",
+        "webAssetRoot": "",
+        "tableFile": "mghtable.json",
+        "template": "./template/tutorial",
+        "defaultTitle": "Merge HTML 2.0.0 tutorial",
+        "docTypeRule": "^<!DOCTYPE html>$",
+        "writeState": true
+    },
+    "pathConvert": {
+        "img": true,
+        "background": true,
+        "href": true,
+        "url": true,
+        "absolute": false
+    },
+    "replaceWord": {
+        "__TUTORIAL_VERSION__": "Merge HTML 2.0.0"
+    },
+    "counter": {
+        "file": "../runtime/data/counter.dat",
+        "useCookie": true,
+        "ipRestriction": true,
+        "commaSeparate": true,
+        "fixedNumber": 9
+    },
+    "banner": {
+        "counterFile": "../runtime/data/banner_counter.dat"
+    },
+    "accessReport": {
+        "logFile": "../runtime/data/access_%s.log",
+        "logCount": 31,
+        "reportFile": "../runtime/data/access_report.dat",
+        "sumDays": 7,
+        "excludeContents": []
+    }
+}

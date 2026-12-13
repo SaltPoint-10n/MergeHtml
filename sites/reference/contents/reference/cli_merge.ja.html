@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>merge コマンド</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>merge</code> コマンドは、テンプレート HTML・本文 HTML・設定／管理テーブルを合成し、PHP ランタイム不要で公開できる静的 HTML ファイル群（<code>&lt;contentid&gt;.html</code>）を生成します。
+</p>
+
+<h2>書式とオプション</h2>
+<pre><code>.\bin\mghtool.bat merge [オプション] [contentid / groupid] [--site=&lt;dir&gt;] [--output=&lt;dir&gt;]</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>オプション / 引数</th>
+      <th>必須 / 任意</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;contentid&gt;</code></td>
+      <td>条件付き必須（<code>-a</code>・<code>-g</code> 未使用時）</td>
+      <td>指定した 1 ページのみ静的 HTML（<code>&lt;contentid&gt;.html</code>）として出力します。</td>
+    </tr>
+    <tr>
+      <td><code>-a</code></td>
+      <td>任意</td>
+      <td>管理テーブルに登録されたすべてのページを一括出力します。</td>
+    </tr>
+    <tr>
+      <td><code>-g &lt;groupid&gt;</code></td>
+      <td>任意</td>
+      <td>指定した <code>groupid</code> に属するページのみを一括出力します。</td>
+    </tr>
+    <tr>
+      <td><code>-c</code></td>
+      <td>任意</td>
+      <td>生成開始前に出力先ディレクトリ内の既存ファイルをクリアします。</td>
+    </tr>
+    <tr>
+      <td><code>-p</code></td>
+      <td>任意</td>
+      <td>出力 HTML から参照されている画像・CSS・JS 等の素材ファイルを収集し、出力先フォルダ単体でそのまま公開できる状態にまとめます。</td>
+    </tr>
+    <tr>
+      <td><code>-f</code></td>
+      <td>任意</td>
+      <td>確認プロンプトを省略して実行します（バッチ・CI での無人実行に必須）。</td>
+    </tr>
+    <tr>
+      <td><code>--output=&lt;dir&gt;</code> / <code>-o &lt;dir&gt;</code></td>
+      <td>任意（既定 <code>./html</code>）</td>
+      <td>静的 HTML の出力先ディレクトリ。</td>
+    </tr>
+    <tr>
+      <td><code>--site=&lt;dir&gt;</code></td>
+      <td>任意</td>
+      <td>対象サイトディレクトリ。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>実行例</h2>
+<pre><code># 1 ページだけ出力
+.\bin\mghtool.bat merge top --site=.\sites\reference --output=.\dist\html
+
+# 特定グループのみ出力
+.\bin\mghtool.bat merge -g ref_config --site=.\sites\reference --output=.\dist\html
+
+# 全ページ出力＋素材収集＋出力先クリア＋確認省略（公開用フルビルド）
+.\bin\mghtool.bat merge -apcf --site=.\sites\reference --output=.\dist\static --lang=ja</code></pre>
+
+<h2>静的出力時の自動処理と仕様</h2>
+<ul>
+  <li><strong>リンク URL の自動変換</strong> — <code>&lt;!-- mgh:CONTENT type='url' target='...' --&gt;</code> やメニューリンクはすべて <code>./&lt;contentid&gt;.html</code> 形式で出力されます。</li>
+  <li><strong>コア組み込みアセットの自動コピー</strong> — <code>mgh:MENU</code> を使用している場合は <code>mghmenu.js</code>・<code>mghmenu.css</code>、<code>mgh:SEARCH</code> を使用している場合は <code>mghsearch.css</code>・<code>mghsearch.js</code> が出力先へ自動コピーされます（<code>-p</code> 指定時も保護されます）。</li>
+  <li><strong>動的専用機能の扱い</strong> — <code>mgh:SEARCH</code> はダミー検索ボックス（送信時に <code>static_message</code> を通知）として出力され、<code>mgh:ACCESS</code> のカウンタは <code>0</code>（書式適用済み）、<code>mgh:FORM</code> は静的コントロールとして出力されます。</li>
+  <li><strong>出力文字コード</strong> — 生成される HTML ファイルは常に UTF-8 です（<code>--encode</code> はコンソール表示文字コードのみに影響します）。</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

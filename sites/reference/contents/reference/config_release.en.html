@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Release Config Sets (releases/*.json)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghstudio/conf/releases/&lt;name&gt;.json</code> files are release configuration files that can be created per deployment target (such as production or staging). Manage them from the "Release" view in <code>mghstudio</code>, and pass a file to <code>mghtool release --config=&lt;path&gt;</code> to build a self-contained single-folder deployment package.
+</p>
+
+<h2>Property Details</h2>
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Fixed <code>"2.0.0"</code></td>
+      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>release.name</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>ASCII alphanumerics, <code>.</code>, <code>_</code>, <code>-</code> only (<code>.</code> / <code>..</code> disallowed)</td>
+      <td>Identifier name of the release config set. Must match the saved filename (<code>&lt;name&gt;.json</code>).</td>
+    </tr>
+    <tr>
+      <td><code>release.description</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>""</code></td>
+      <td>Note describing the deployment target or purpose. Displayed in the <code>mghstudio</code> release list.</td>
+    </tr>
+    <tr>
+      <td><code>release.outputDir</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>"../../../dist/&lt;name&gt;"</code> (relative to <code>releases/</code>)</td>
+      <td>Default output directory for the generated release package. Overridden when <code>--output</code> is passed to <code>mghtool release</code>.</td>
+    </tr>
+    <tr>
+      <td><code>release.httpsRedirect</code></td>
+      <td>Boolean / Optional</td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Specifies whether to include HTTP &rarr; HTTPS redirect rules in the generated production <code>.htaccess</code>.</td>
+    </tr>
+    <tr>
+      <td><code>server.origin</code></td>
+      <td>String / Conditionally Required</td>
+      <td><code>http://</code> or <code>https://</code> + hostname (no trailing <code>/</code>)</td>
+      <td>Default public origin of the deployment server. Required if <code>sites[].origin</code> is not specified per site.</td>
+    </tr>
+    <tr>
+      <td><code>server.dataDir</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>"../data"</code> (relative to the generated <code>conf/mghserver.json</code>)</td>
+      <td>Persistent data root inside the release package for storing counters, logs, locks, etc.</td>
+    </tr>
+    <tr>
+      <td><code>server.upperLevelAccess</code></td>
+      <td>Boolean / Optional</td>
+      <td><code>true</code> / <code>false</code> (default <code>false</code>)</td>
+      <td>Value written to <code>server.upperLevelAccess</code> in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>sites</code></td>
+      <td>Array / <strong>Required</strong></td>
+      <td>At least 1 entry required</td>
+      <td>Array of target site definitions to bundle into the release package. See the table below for element properties.</td>
+    </tr>
+    <tr>
+      <td><code>log.file</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>"../logs/mghserver.log"</code> (empty string disables logging)</td>
+      <td>Value written to <code>log.file</code> in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>log.maxSize</code></td>
+      <td>Integer / Optional</td>
+      <td><code>1024</code> or greater (default <code>1024000</code>)</td>
+      <td>Value written to <code>log.maxSize</code> (in bytes) in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>lock.dir</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>"${dataDir}/locks"</code></td>
+      <td>Value written to <code>lock.dir</code> in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>lock.retryCount</code></td>
+      <td>Integer / Optional</td>
+      <td><code>0</code> or greater (default <code>50</code>)</td>
+      <td>Value written to <code>lock.retryCount</code> in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>lock.waitTime</code></td>
+      <td>Number / Optional</td>
+      <td><code>0</code> or greater (seconds, default <code>0.2</code>)</td>
+      <td>Value written to <code>lock.waitTime</code> in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>lock.timeOut</code></td>
+      <td>Number / Optional</td>
+      <td><code>1</code> or greater (seconds, default <code>10</code>)</td>
+      <td>Value written to <code>lock.timeOut</code> in the generated production <code>conf/mghserver.json</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><code>sites[]</code> Element Details</h2>
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>sites[].siteDir</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Path relative to <code>releases/</code> or absolute path (must contain <code>conf/mghsite.json</code> directly inside)</td>
+      <td>Directory of the target site to release (e.g., <code>"../../../sites/surasura"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>sites[].enabled</code></td>
+      <td>Boolean / Optional</td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enabled state in the generated production <code>mghserver.json</code>. Setting <code>false</code> outputs the site in maintenance mode (HTTP 503).</td>
+    </tr>
+    <tr>
+      <td><code>sites[].endpoint</code></td>
+      <td>String / Optional</td>
+      <td>Empty string <code>""</code> (domain root) or path starting with <code>/</code></td>
+      <td>When omitted, uses <code>site.endpoint</code> from the target site's <code>conf/mghsite.json</code> as-is. When explicitly specified (e.g., <code>""</code>), writes an override into the generated production <code>mghserver.json</code>.</td>
+    </tr>
+    <tr>
+      <td><code>sites[].origin</code></td>
+      <td>String / Conditionally Required</td>
+      <td><code>http://</code> or <code>https://</code> + hostname</td>
+      <td>Specify when assigning a different domain per site. Falls back to <code>server.origin</code> when omitted (required if <code>server.origin</code> is also empty).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Example (<code>mghstudio/conf/releases/sakura-prod.json</code>)</h2>
+<pre><code>{
+  "configVer": "2.0.0",
+  "release": {
+    "name": "sakura-prod",
+    "description": "Production deployment for Sakura Rental Server",
+    "outputDir": "../../../dist/sakura-prod",
+    "httpsRedirect": true
+  },
+  "server": {
+    "origin": "https://example.sakura.ne.jp",
+    "dataDir": "../data",
+    "upperLevelAccess": false
+  },
+  "sites": [
+    {
+      "siteDir": "../../../sites/surasura",
+      "enabled": true,
+      "endpoint": ""
+    },
+    {
+      "siteDir": "../../../sites/reference",
+      "enabled": true
+    }
+  ],
+  "log": {
+    "file": "../logs/mghserver.log",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${dataDir}/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">CLI Build Example</p>
+  <pre><code>php mghtool/index.php release --config=mghstudio/conf/releases/sakura-prod.json</code></pre>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Key Features &amp; Section Guide</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<section class="section-block" id="section-guide">
+  <h2 class="section-heading"><span class="section-heading-text">Key Features of Merge HTML</span></h2>
+  <div class="card-grid">
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/code.svg" alt=""></span>
+        <span class="card-tag">No DB &bull; High Visibility</span>
+      </div>
+      <h3>Pure HTML and JSON</h3>
+      <p>No database required. Manage your entire site transparently using HTML documents authored in your favorite editor and a UTF-8 JSON management table.</p>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/layers.svg" alt=""></span>
+        <span class="card-tag">Dynamic &amp; Static</span>
+      </div>
+      <h3>Two Ways to Publish from One Source</h3>
+      <p>Switch seamlessly between dynamic web serving via <code>mghserver</code> and static HTML export via <code>mghtool merge</code> using the exact same templates and content.</p>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon accent"><img src="../../template/reference/images/icons/layout.svg" alt=""></span>
+        <span class="card-tag accent">Bundled Local GUI</span>
+      </div>
+      <h3>Instant Preview with mghstudio</h3>
+      <p>The standalone <code>mghstudio</code> package lets you handle tree editing, source editing, configuration management, real-time preview, and ZIP packaging entirely locally.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section-block" id="section-architecture">
+  <h2 class="section-heading"><span class="section-heading-text">How Merge HTML Works</span></h2>
+  <div class="diagram-box">
+    <img src="./images/merge-diagram.en.svg" alt="Architecture diagram showing how Merge HTML combines HTML templates, content HTML, and JSON configuration into dynamic web serving, static HTML generation, and local GUI editing">
+    <p class="diagram-caption">Merge HTML combines three elements—templates, content HTML, and JSON configuration—and switches between dynamic serving, static generation, and local editing as needed.</p>
+  </div>
+</section>
+
+<section class="section-block" id="section-reference">
+  <h2 class="section-heading"><span class="section-heading-text">Reference Structure Guide</span></h2>
+  <div class="card-grid">
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/book.svg" alt=""></span>
+        <span class="card-tag">1. Getting Started</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">Architecture, Installation &amp; Your First Page</a></h3>
+      <p>Learn how Merge HTML's merging model works, how to set up a PHP 8.3 environment, and the end-to-end workflow from authoring to publishing.</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">What is Merge HTML? (Architecture &amp; Changes from v1)</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='guide_quickstart' -->">Install &amp; Build Your First Page</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='guide_workflow' -->">Workflow from Authoring to Publishing</a></li>
+      </ul>
+    </article>
+    <article class="card" id="section-studio">
+      <div class="card-head">
+        <span class="card-icon accent"><img src="../../template/reference/images/icons/layout.svg" alt=""></span>
+        <span class="card-tag accent">2. mghstudio</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='studio_overview' -->">Local GUI Preview &amp; Editing Tool</a></h3>
+      <p>Explore multi-site switching, group/page hierarchy editing, auto-refresh with external editors and VS Code, and <code>pack</code> / <code>unpack</code> packaging.</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='studio_overview' -->">mghstudio Overview &amp; Screen Layout</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='studio_editing' -->">Tree Editing, Preview &amp; Configuration</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='studio_packaging' -->">Packaging &amp; VS Code Integration</a></li>
+      </ul>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/terminal.svg" alt=""></span>
+        <span class="card-tag">3. Reference</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='ref_config' -->">Config, Site Files, mgh Tags &amp; CLI</a></h3>
+      <p>Comprehensive documentation for v2.0.0 JSON configs, site structure files (<code>mghsite.json</code> / <code>mghtable.json</code>), all <code>mgh</code> tag syntax, <code>mghtool</code> commands, and built-in site search (<code>/search</code>).</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='ref_config' -->">Configuration Files</a> / <a href="<!-- mgh:CONTENT type='url' target='ref_site' -->">Site Structure Files</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='ref_tags' -->">mgh Tags Overview</a> / <a href="<!-- mgh:CONTENT type='url' target='ref_cli' -->">CLI Tool</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='ref_search' -->">Built-in Site Search (mgh:SEARCH)</a></li>
+      </ul>
+    </article>
+    <article class="card" id="section-deploy">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/rocket.svg" alt=""></span>
+        <span class="card-tag">4. Deploy &amp; Ops</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='deploy_static' -->">Static Publishing &amp; 5-Area Separation</a></h3>
+      <p>Covers everything from static HTML hosting to 5-area separated, generation-managed deployments (<code>dist-server</code>) for Apache, Nginx, and shared hosting servers.</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='deploy_static' -->">Publishing Static HTML</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='deploy_server' -->">Dynamic Publishing with mghserver (5-Area Separation)</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='deploy_state' -->">State Files, Rankings &amp; File Locking</a></li>
+      </ul>
+    </article>
+    <article class="card" id="section-demo">
+      <div class="card-head">
+        <span class="card-icon accent"><img src="../../template/reference/images/icons/sparkles.svg" alt=""></span>
+        <span class="card-tag accent">5. Feature Demo</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='demo_showcase' -->">This Site Itself Is a Live Sample</a></h3>
+      <p>The header search box, access counter, menu bar, access ranking, and rotating banners are all powered by live <code>mgh</code> tags.</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='demo_showcase' -->">View the Live mgh Tag Showcase</a></li>
+        <li>Shared components via <code>IMPORT_BODY</code></li>
+        <li>Automatic string replacement via <code>replaceWord</code></li>
+      </ul>
+    </article>
+  </div>
+</section>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Merge HTML 2.0.0 リファレンス</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<div class="hero-inner">
+  <div>
+    <span class="hero-badge">v2.0.0 &bull; PHP 8.3 &bull; DB 不要 &bull; HTML5 対応</span>
+    <h1 class="hero-title">テンプレートと本文をシンプルに合成する<br>軽量サイト構築キット</h1>
+    <p class="hero-lead">
+      Merge HTML は、管理テーブル（JSON）・HTML テンプレート・本文 HTML を組み合わせてサイトを構築できる PHP アプリケーションです。同じ素材から動的 Web 配信（<code>mghserver</code>）、静的 HTML 生成（<code>mghtool</code>）、ローカル GUI 編集（<code>mghstudio</code>）のすべてに対応します。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">Merge HTML をはじめる</a>
+      <a class="btn btn-ghost" href="<!-- mgh:CONTENT type='url' target='guide_quickstart' -->">5 分クイックスタート</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <p class="hero-card-title">Quick Start</p>
+    <pre><code># 依存インストール
+composer install --no-dev
+
+# ローカル GUI でプレビュー &amp; 編集
+php mghstudio/index.php serve site/reference
+
+# 管理テーブル整合性チェック
+php mghtool/index.php check -gcr</code></pre>
+  </div>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

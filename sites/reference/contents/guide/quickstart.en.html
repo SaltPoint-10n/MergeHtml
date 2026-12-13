@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Install &amp; Build Your First Page</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML 2.0.0 is distributed as a <strong>portable ZIP package bundled with the PHP 8.3 runtime and all dependencies</strong>. You do not need to install PHP or Composer separately—simply extract the ZIP archive to start using <code>mghstudio</code>, <code>mghtool</code>, and <code>mghserver</code> right away.
+</p>
+
+<h2>1. Extract the Portable ZIP Package</h2>
+<p>Download the ZIP package for your OS and extract it to any folder (when you no longer need it, simply delete the folder for a clean uninstall).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Target OS</th>
+      <th>Package Name</th>
+      <th>Launchers</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Windows 10 / 11 (x64)</td>
+      <td><code>MergeHtml-2.0.0-win-x64.zip</code></td>
+      <td><code>MergeHtmlStudio.bat</code> / <code>bin\mghtool.bat</code></td>
+    </tr>
+    <tr>
+      <td>macOS (Apple Silicon)</td>
+      <td><code>MergeHtml-2.0.0-macos-arm64.zip</code></td>
+      <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
+    </tr>
+    <tr>
+      <td>macOS (Intel)</td>
+      <td><code>MergeHtml-2.0.0-macos-x64.zip</code></td>
+      <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The extracted directory layout is as follows:</p>
+
+<pre><code>MergeHtml/
+├─ MergeHtmlStudio.bat / .command       # Double-click to launch GUI (opens default browser)
+├─ MergeHtmlStudio-Stop.bat / .command  # Stop the running GUI server
+├─ bin/
+│  ├─ mghtool(.bat)                     # CLI wrapper (check / merge / serve / release)
+│  └─ mghstudio(.bat)                   # GUI CLI wrapper
+├─ runtime/php/                         # Bundled PHP 8.3 runtime (with php.ini configured)
+├─ conf/mghserver.json                  # Local preview server config (configVer: "2.0.0")
+├─ sites/
+│  ├─ reference/                        # Reference site (this site)
+│  └─ tutorial/                         # Live tutorial site showcasing all mgh tags
+└─ ai/AI_SETUP_GUIDE.md                 # AI agent setup guide</code></pre>
+
+<div class="callout">
+  <p class="callout-title">First-Time Launch Notes</p>
+  <ul>
+    <li><strong>Windows</strong>: Running PHP 8.3 requires the Visual C++ Redistributable (x64). If you see a startup error on a PC without it, install it from Microsoft's official site.</li>
+    <li><strong>macOS</strong>: If Gatekeeper prompts on first launch, follow the instructions in the bundled <code>README-macOS.txt</code> (right-click &rarr; "Open", or run <code>xattr -dr com.apple.quarantine ./MergeHtml</code>).</li>
+  </ul>
+</div>
+
+<h2>2. Verify Installation &amp; Launch the GUI</h2>
+<p>
+  <strong>To start with the GUI</strong>, simply double-click <code>MergeHtmlStudio.bat</code> (or <code>MergeHtmlStudio.command</code> on macOS) in the extracted root folder. The local GUI server (<code>http://127.0.0.1:5173/</code>) starts automatically and opens in your default browser.
+</p>
+<p><strong>To check the version from the CLI</strong>, run the bundled wrapper:</p>
+
+<h3>Windows PowerShell / Command Prompt</h3>
+<pre><code>.\bin\mghtool.bat version</code></pre>
+
+<h3>macOS Terminal</h3>
+<pre><code>./bin/mghtool version</code></pre>
+
+<h2>3. Create a Minimal Site</h2>
+<p>
+  Use the <strong>"+ Site"</strong> button at the top of the GUI, or run <code>mghstudio init</code> from the CLI, to scaffold a minimal site conforming to the site package convention (<code>configVer: "2.0.0"</code>).
+</p>
+
+<h3>Windows</h3>
+<pre><code>.\bin\mghstudio.bat init .\sites\mysample</code></pre>
+
+<h3>macOS</h3>
+<pre><code>./bin/mghstudio init ./sites/mysample</code></pre>
+
+<p>The generated directory structure is as follows:</p>
+
+<pre><code>sites/mysample/
+├─ conf/
+│  ├─ mghsite.json        # Site-specific config (configVer: "2.0.0", docRoot: "..")
+│  └─ mghtable.json       # Group and page definitions
+├─ contents/
+│  ├─ welcome.html        # Content HTML
+│  └─ banner.html         # Sample banner HTML
+└─ template/
+   └─ default/
+      ├─ page.html        # Page template HTML
+      └─ style.css        # Default stylesheet</code></pre>
+
+<div class="callout">
+  <p class="callout-title">Tips for Writing Content HTML</p>
+  <p>Place <code>&lt;body&gt;</code> and <code>&lt;/body&gt;</code> on their own separate lines. To import only a portion of the body, wrap that section with <code>&lt;!-- mgh-st:BODY --&gt;</code> and <code>&lt;!-- mgh-ed:BODY --&gt;</code>.</p>
+</div>
+
+<h2>4. Validate, Generate Static HTML &amp; Preview Locally</h2>
+<p>Specify your new site with the <code>--site</code> option to run integrity checks (<code>check -gcr</code>), static HTML generation (<code>merge</code>), and local server preview (<code>serve</code>).</p>
+
+<h3>Windows</h3>
+<pre><code>.\bin\mghtool.bat check -gcr --site=.\sites\mysample
+.\bin\mghtool.bat merge -f top --site=.\sites\mysample
+.\bin\mghtool.bat serve --site=.\sites\mysample</code></pre>
+
+<h3>macOS</h3>
+<pre><code>./bin/mghtool check -gcr --site=./sites/mysample
+./bin/mghtool merge -f top --site=./sites/mysample
+./bin/mghtool serve --site=./sites/mysample</code></pre>
+
+<p>
+  When <code>merge -f top</code> succeeds, the static HTML file is output to <code>./html/top.html</code> under the current working directory.
+</p>
+
+<div class="callout tip">
+  <p class="callout-title">Use the Bundled Samples &amp; Tutorial</p>
+  <p>
+    In addition to this <code>sites/reference</code> site, the portable ZIP includes <code>sites/tutorial</code>, where you can interactively learn every <code>mgh</code> tag.
+    Switch between them using the site selector at the top of <code>mghstudio</code> to inspect real template and configuration examples directly.
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

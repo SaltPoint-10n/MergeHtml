@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>グループ（mgh:GROUP）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:GROUP ... --&gt;</code> は、現在表示中のページが属するグループ（または <code>level</code> で指定した祖先グループ）の属性値を <code>mghtable.json</code> の <code>groups[]</code> から取得して HTML エスケープ出力するタグです。サイドバー見出しやセクションサブタイトルの表示に活用します。
+</p>
+
+<h2>属性一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 36%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>既定値・許容値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>value</code></td>
+      <td>出力モードを指定します。現在は <code>value</code> のみ対応しています。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">key</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>groups[]</code> レコードのキー名（例: <code>caption</code>・<code>groupid</code>・カスタムキー）</td>
+      <td>出力するグループ属性のキー名。値は <code>&amp;</code>・<code>&lt;</code>・<code>&gt;</code> が HTML エスケープされます。キーが存在しない場合は空文字になります。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">level</code></td>
+      <td style="text-align: center;">－</td>
+      <td>省略時は現在グループ。<code>0</code> 以上の整数（<code>0</code> = <code>root</code>、<code>1</code> = 第 1 階層、<code>2</code> = 第 2 階層…）</td>
+      <td><code>root</code> から現在グループまでの経路（<code>route</code>）上で参照する階層レベルを指定します。現在ページの深さを超えるレベルを指定した場合は空文字になります。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- 現在ページの所属グループ名を表示 --&gt;
+&lt;h2&gt;&lt;!-- mgh:GROUP type="value" key="caption" --&gt;&lt;/h2&gt;
+
+&lt;!-- level 2 以上のページでも親セクション（level 1）のグループ名を見出しに表示 --&gt;
+&lt;h2 class="sidebar-title"&gt;&lt;!-- mgh:GROUP type="value" key="caption" level="1" --&gt;&lt;/h2&gt;
+
+&lt;!-- groups[] に追加したカスタムキー（subtitle）を出力 --&gt;
+&lt;p class="section-sub"&gt;&lt;!-- mgh:GROUP type="value" key="subtitle" level="1" --&gt;&lt;/p&gt;</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">多階層テンプレートでの活用</p>
+  <p>
+    このリファレンスページの左サイドバーでは、<code>&lt;!-- mgh:GROUP type="value" key="caption" level="1" --&gt;</code> で親セクション名「リファレンス」を見出しに出し、その下に <code>&lt;!-- mgh:MENU type="group" level="2" expand="open" --&gt;</code> で子グループ群を展開しています。
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

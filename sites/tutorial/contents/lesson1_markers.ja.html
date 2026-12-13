@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 1: 範囲マーカー（mgh-st: / mgh-ed:）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  範囲マーカーは、画面表示に置換されるのではなく<strong>「ここからここまでを除外する／本文として抽出する／バナー一覧として読む」</strong>という境界を指定するためのタグです。開始に <code>mgh-st:</code>、終了に <code>mgh-ed:</code> を使うため、出力タグ（<code>mgh:</code>）とひと目で区別できます。
+</p>
+
+<h2>マーカー一覧（全 3 組・属性なし）</h2>
+<table>
+  <colgroup>
+    <col style="width: 240px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">開始 / 終了マーカー</th>
+      <th>役割</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:COMMENT --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:COMMENT --&gt;</code></td>
+      <td>開始行から終了行までをファイル読込時に完全に除去します（HTML ソースにも残りません）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BODY --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BODY --&gt;</code></td>
+      <td>取り込み元 HTML 内で本文として抽出する範囲を行単位で指定します（サイト内検索の抽出範囲にも使用）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BANNER --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BANNER --&gt;</code></td>
+      <td>バナー一覧ファイル内で <code>&lt;BR&gt;</code> 区切りのバナー項目を抽出する範囲を指定します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/code.svg" alt="">
+  1. 読込時除外コメント（mgh-st:COMMENT / mgh-ed:COMMENT）
+</h2>
+<pre><code>&lt;p&gt;この行は表示されます。&lt;/p&gt;
+&lt;!-- mgh-st:COMMENT --&gt;
+&lt;p&gt;この行は制作メモなので出力 HTML から完全に除去されます。&lt;/p&gt;
+&lt;!-- mgh-ed:COMMENT --&gt;
+&lt;p&gt;終了マーカーの次の行から再び表示されます。&lt;/p&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <p>この行は表示されます。</p>
+<!-- mgh-st:COMMENT -->
+  <p style="color:#dc2626;font-weight:bold;">※ この行が見えていたら失敗です（除去対象）。</p>
+<!-- mgh-ed:COMMENT -->
+  <p>終了マーカーの次の行から再び表示されます（間の制作メモ行は HTML ソースから完全に消えています）。</p>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/layers.svg" alt="">
+  2. 本文抽出範囲（mgh-st:BODY / mgh-ed:BODY）
+</h2>
+<p>
+  通常は <code>&lt;body&gt;</code> 〜 <code>&lt;/body&gt;</code> が本文として取り込まれますが、<code>&lt;!-- mgh-st:BODY --&gt;</code> 〜 <code>&lt;!-- mgh-ed:BODY --&gt;</code> を置くとその内側だけを取り込みます（このページ自身も 8 行目〜末尾で <code>mgh-st:BODY</code> / <code>mgh-ed:BODY</code> を使用しています）。
+</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;&lt;title&gt;記事タイトル&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;p&gt;ここはプレビュー用の見出し（取り込まれない）&lt;/p&gt;
+&lt;!-- mgh-st:BODY --&gt;
+  &lt;p&gt;ここから下がテンプレートへ差し込まれます。&lt;/p&gt;
+&lt;!-- mgh-ed:BODY --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/bell.svg" alt="">
+  3. バナー抽出範囲（mgh-st:BANNER / mgh-ed:BANNER）
+</h2>
+<p>
+  <code>mgh:BANNER</code> タグで読み込む一覧ファイルでは、バナー項目を <code>&lt;BR&gt;</code> 行で区切り、全体を <code>mgh-st:BANNER</code> 〜 <code>mgh-ed:BANNER</code> で囲みます。
+</p>
+<pre><code>&lt;!-- mgh-st:BANNER --&gt;
+&lt;div&gt;バナー A&lt;/div&gt;
+&lt;BR&gt;
+&lt;div&gt;バナー B&lt;/div&gt;
+&lt;!-- mgh-ed:BANNER --&gt;</code></pre>
+<p>実際のバナー展開は <a href="<!-- mgh:CONTENT type='url' target='lesson_banner' -->">Lesson 5: ローテーションバナー（BANNER）</a> で体験できます。</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

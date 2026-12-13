@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 8: セレクターによるコンテンツ・ページ切替（SELECTOR）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mgh:SELECTOR</code> タグは、1 つのページに登録した複数のコンテンツパターン（例: <code>ja</code> / <code>en</code>）や、指定した <code>pageid</code> 間を<strong>ドロップダウン</strong>または<strong>横並びボタン</strong>で切り替える UI を自動生成します。
+</p>
+
+<h2>属性仕様</h2>
+<table>
+  <colgroup>
+    <col style="width: 112px;">
+    <col style="width: 56px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>指定値（既定値）</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkey</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"contentid"</code> / <code>"pageid"</code></td>
+      <td>切り替え対象のキーを指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkeys</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"key1:名称1,key2:名称2,..."</code></td>
+      <td>選択肢のキーと表示名のペアをカンマ区切りで指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>"dropdown"</code>（既定） / <code>"button"</code></td>
+      <td>ドロップダウン（<code>&lt;select&gt;</code>）または横並びボタン（<code>&lt;a&gt;</code>）を選択します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">class</code></td>
+      <td style="text-align: center;">－</td>
+      <td>任意のクラス名（既定 <code>""</code>）</td>
+      <td>外枠 <code>.mgh-selector</code> 要素に追加する CSS クラス名を指定します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  1. コンテンツパターンの切り替え（<code>selectkey="contentid"</code>）
+</h2>
+<p>
+  このページ（<code>pageid: "lesson_selector"</code>）には、<code>mghtable.json</code> の <code>contents</code> ハッシュに <code>"en"</code>（既定）と <code>"ja"</code> の 2 パターンが登録されています。下のボタンやドロップダウンで実際に切り替えてみてください。
+</p>
+<pre><code>&lt;!-- ボタン型 --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="en:English,ja:日本語" --&gt;
+
+&lt;!-- ドロップダウン型 --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="en:English,ja:日本語" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果（現在: 日本語 / contentid="ja"）</div>
+  <div style="display:grid;gap:12px;">
+    <div>
+      <strong>ボタン型（<code>type="button"</code>）:</strong><br>
+      <!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="en:English,ja:日本語" -->
+    </div>
+    <div>
+      <strong>ドロップダウン型（<code>type="dropdown"</code>）:</strong><br>
+      <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="en:English,ja:日本語" -->
+    </div>
+  </div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/compass.svg" alt="">
+  2. ページの切り替え（<code>selectkey="pageid"</code>）
+</h2>
+<p>
+  <code>selectkey="pageid"</code> を指定すると、指定したページ一覧の間をジャンプするセレクターになります。現在表示中の <code>pageid</code> に一致する項目が自動でアクティブ表示されます。
+</p>
+<pre><code>&lt;!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:トップ,lesson_form:Lesson 7,lesson_selector:Lesson 8" --&gt;
+&lt;!-- mgh:SELECTOR selectkey="pageid" type="dropdown" selectkeys="top:トップ,lesson_markers:Lesson 1,lesson_content:Lesson 2,lesson_selector:Lesson 8" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <div style="display:grid;gap:12px;">
+    <div>
+      <strong>ページ切替ボタン:</strong><br>
+      <!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:トップ,lesson_form:Lesson 7,lesson_selector:Lesson 8" -->
+    </div>
+    <div>
+      <strong>ページ切替ドロップダウン:</strong><br>
+      <!-- mgh:SELECTOR selectkey="pageid" type="dropdown" selectkeys="top:トップ,lesson_markers:Lesson 1,lesson_content:Lesson 2,lesson_selector:Lesson 8" -->
+    </div>
+  </div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/code.svg" alt="">
+  3. 候補に一致しない場合の動作とスタイル編集
+</h2>
+<p>
+  現在表示中の <code>contentid</code> や <code>pageid</code> が <code>selectkeys</code> の候補に含まれない場合、ドロップダウンは未選択状態になり、ボタンはどれもハイライトされない通常色で表示されます。
+</p>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果（不一致時: 未選択）</div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+    <!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="en:English" -->
+    <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="en:English" -->
+  </div>
+</div>
+<p>
+  <code>mgh:SELECTOR</code> を使うとコア組み込みの <code>./mghselector.css</code>（およびドロップダウン時は <code>./mghselector.js</code>）が自動挿入されます。サイト側の <code>style.css</code> で <code>.mgh-selector-btn</code>・<code>.mgh-selector-btn.mgh-selector-active</code>・<code>.mgh-selector-select</code> を上書きしてデザインを自由に調整できます。
+</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

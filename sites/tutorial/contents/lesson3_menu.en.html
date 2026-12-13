@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 3-1: Navigation (All 5 MENU Types)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:MENU type="..." --&gt;</code> automatically generates 5 kinds of navigation from the group hierarchy and page list in <code>mghtable.json</code>.
+</p>
+
+<h2>Attribute Reference by <code>type</code></h2>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>Additional Attributes (Default)</th>
+      <th>Rendered Output</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>bar</code></td>
+      <td>None</td>
+      <td>Header menu bar (outputs <code>setMenuData(...)</code> for <code>mghmenu.js</code>; active at the top of this page).</td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td>None</td>
+      <td>List of pages in the current group (excluding entries with <code>option.hideInMenu: true</code>).</td>
+    </tr>
+    <tr>
+      <td><code>route</code></td>
+      <td>None</td>
+      <td>Breadcrumb trail from <code>root</code> to the current group.</td>
+    </tr>
+    <tr>
+      <td><code>group</code></td>
+      <td><code>level</code> (<code>1</code>), <code>expand</code> (<code>""</code> / <code>"open"</code>)</td>
+      <td>Hierarchical group menu. Set <code>expand="open"</code> to expand all levels.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td>None</td>
+      <td>Previous / current / next page pager within the same group.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/compass.svg" alt="">
+  1. Breadcrumb (route) &amp; Group Page List (content)
+</h2>
+<pre><code>&lt;!-- mgh:MENU type="route" --&gt;
+&lt;!-- mgh:MENU type="content" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <p><strong>Breadcrumb (route):</strong></p>
+  <div><!-- mgh:MENU type="route" --></div>
+  <p style="margin-top:12px;"><strong>Pages in current group (content):</strong></p>
+  <div><!-- mgh:MENU type="content" --></div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/layout.svg" alt="">
+  2. Hierarchical Group Menu (group) &amp; Prev/Next Pager (page)
+</h2>
+<pre><code>&lt;!-- mgh:MENU type="group" level="1" expand="open" --&gt;
+&lt;!-- mgh:MENU type="page" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <div style="max-width:340px;margin-bottom:14px;">
+    <!-- mgh:MENU type="group" level="1" expand="open" -->
+  </div>
+  <!-- mgh:MENU type="page" -->
+</div>
+
+<div class="callout tip">
+  <p class="callout-title">Learn Menu Styling &amp; Hierarchy Values</p>
+  <p>
+    Continue to the next page in the same <code>menu</code> group, <a href="<!-- mgh:CONTENT type='url' target='lesson_menu_sub' -->">Lesson 3-2: Menu Hierarchy &amp; Styling</a>,
+    to see how <code>GROUP</code> reads values at each level and how to customize <code>mghmenu.css</code>.
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

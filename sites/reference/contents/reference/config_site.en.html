@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Site-Specific Configuration (mghsite.json)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>sites/&lt;site-name&gt;/conf/mghsite.json</code> is a UTF-8 (without BOM) JSON file that defines site-level behavior. Because it does not contain a hostname or port number, it can be shared unchanged across local editing (<code>mghstudio</code>), local preview (<code>mghserver</code>), static generation (<code>mghtool merge</code>), and production deployment.
+</p>
+
+<h2>1. Root &amp; <code>site</code> Section (Core Settings)</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Fixed <code>"2.0.0"</code></td>
+      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>site.endpoint</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Empty string <code>""</code> (domain root) or path starting with <code>/</code> (normalized without trailing <code>/</code>)</td>
+      <td>URL path prefix of the site (e.g., <code>"/reference"</code>). Combined with <code>origin</code> from <code>mghserver.json</code> to automatically construct the public URL (<code>webRoot</code>).</td>
+    </tr>
+    <tr>
+      <td><code>site.topPage</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Default <code>"/index.html"</code></td>
+      <td>Path to the top page relative to the endpoint.</td>
+    </tr>
+    <tr>
+      <td><code>site.docRoot</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Default <code>".."</code> (relative to <code>mghsite.json</code>)</td>
+      <td>Site root directory containing <code>contents/</code> and <code>template/</code>. Specify <code>".."</code> for standard site packages. Can be overridden via <code>MGH_DOC_ROOT</code>.</td>
+    </tr>
+    <tr>
+      <td><code>site.webAssetRoot</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>""</code> (uses <code>docRoot</code> when empty)</td>
+      <td>Parent directory when public assets (<code>contents/</code> and <code>template/</code>) are placed in a separate directory.</td>
+    </tr>
+    <tr>
+      <td><code>site.tableFile</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>"mghtable.json"</code> (relative to <code>mghsite.json</code>)</td>
+      <td>Path to the management table JSON file to use.</td>
+    </tr>
+    <tr>
+      <td><code>site.template</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Path relative to <code>docRoot</code> (e.g., <code>"./template/reference"</code>)</td>
+      <td>Template directory expanded for the <code>${template}</code> placeholder in the management table.</td>
+    </tr>
+    <tr>
+      <td><code>site.defaultTitle</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Any string (empty string allowed)</td>
+      <td>Default title for normal pages and error screens. When a group caption is present, it is appended. If empty, the template's <code>&lt;title&gt;</code> is used.</td>
+    </tr>
+    <tr>
+      <td><code>site.docTypeRule</code></td>
+      <td>String / Optional</td>
+      <td>PCRE2 regular expression (recommended for HTML5: <code>"^&lt;!DOCTYPE html&gt;$"</code>); empty string disables validation</td>
+      <td>Regular expression used to validate the first line of imported body HTML files. Files that do not match are flagged as errors.</td>
+    </tr>
+    <tr>
+      <td><code>site.writeState</code></td>
+      <td>Boolean / Optional</td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables automatic updates of the access counter, banner rotation position, daily access logs, and access rankings on Web requests. When set to <code>false</code>, access counter increments and access ranking aggregation are disabled (read-only display of saved data).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. <code>pathConvert</code> Section (Automatic Path Conversion)</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pathConvert.img</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables automatic path conversion for HTML <code>src</code> attributes (<code>&lt;img&gt;</code>, <code>&lt;script&gt;</code>, etc.).</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.background</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables automatic path conversion for HTML <code>background</code> attributes.</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.href</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables automatic path conversion for HTML <code>href</code> attributes (<code>&lt;a&gt;</code>, <code>&lt;link&gt;</code>, etc.).</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.url</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables automatic path conversion for CSS <code>url(...)</code> references.</td>
+    </tr>
+    <tr>
+      <td><code>pathConvert.absolute</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>false</code>)</td>
+      <td>Output path style after conversion: <code>false</code> outputs relative paths; <code>true</code> outputs absolute paths.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. <code>replaceWord</code> Section (String Replacement)</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>replaceWord</code></td>
+      <td>Object / Optional</td>
+      <td>Default <code>{}</code> (<code>{ "regex": "replacement" }</code> format)</td>
+      <td>Regular expression replacement map applied after all <code>mgh</code> tags are expanded. HTML special characters in replacement values are automatically escaped.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4. <code>counter</code> / <code>banner</code> Sections (Counter &amp; Banner)</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>counter.file</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Default <code>"../runtime/data/counter.dat"</code> (empty string disables)</td>
+      <td>Path to the access counter state file (relative to <code>mghsite.json</code>). Automatically remapped under <code>dataDir</code> when <code>dataDir</code> is set on the server.</td>
+    </tr>
+    <tr>
+      <td><code>counter.useCookie</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables duplicate-count prevention on the same day using cookies (24-hour expiration).</td>
+    </tr>
+    <tr>
+      <td><code>counter.ipRestriction</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Restricts repeat increments from the same IP address when cookies are unavailable (retains up to the 50 most recent IPs).</td>
+    </tr>
+    <tr>
+      <td><code>counter.commaSeparate</code></td>
+      <td>Boolean / <strong>Required</strong></td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Formats the counter display with comma thousand separators every 3 digits.</td>
+    </tr>
+    <tr>
+      <td><code>counter.fixedNumber</code></td>
+      <td>Integer / <strong>Required</strong></td>
+      <td><code>0</code> or greater (default <code>9</code>)</td>
+      <td>Minimum number of digits for zero-padding the counter value.</td>
+    </tr>
+    <tr>
+      <td><code>banner.counterFile</code></td>
+      <td>String / <strong>Required</strong></td>
+      <td>Default <code>"../runtime/data/banner_counter.dat"</code></td>
+      <td>State file storing the next rotation index for rotating banners (<code>&lt;!-- mgh:BANNER --&gt;</code>). Automatically remapped when <code>dataDir</code> is set.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. <code>accessReport</code> Section (Access Logs &amp; Ranking)</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>accessReport.logFile</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>""</code> (e.g., <code>"../runtime/data/access_%s.log"</code>; empty string disables)</td>
+      <td>Path pattern for daily access logs. <code>%s</code> is expanded to the date (<code>YYYYMMDD</code>). Automatically remapped when <code>dataDir</code> is set.</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.logCount</code></td>
+      <td>Integer / Optional</td>
+      <td><code>1</code> or greater (default <code>31</code>)</td>
+      <td>Number of daily access log generations (days) to retain. Older logs beyond this count are automatically deleted.</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.reportFile</code></td>
+      <td>String / Optional</td>
+      <td>Default <code>"../runtime/data/access_report.dat"</code></td>
+      <td>Output file for aggregated access ranking results. Automatically remapped when <code>dataDir</code> is set.</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.sumDays</code></td>
+      <td>Integer / Optional</td>
+      <td><code>1</code> or greater (default <code>7</code>)</td>
+      <td>Number of days counting backward from yesterday to aggregate for the ranking.</td>
+    </tr>
+    <tr>
+      <td><code>accessReport.excludeContents</code></td>
+      <td>String Array / <strong>Required</strong></td>
+      <td>Array of <code>contentid</code> strings (default <code>["top"]</code>)</td>
+      <td>List of <code>contentid</code> values to exclude from access ranking aggregation.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Example (<code>sites/reference/conf/mghsite.json</code>)</h2>
+<pre><code>{
+  "configVer": "2.0.0",
+  "site": {
+    "endpoint": "/reference",
+    "topPage": "/index.html",
+    "docRoot": "..",
+    "webAssetRoot": "",
+    "tableFile": "mghtable.json",
+    "template": "./template/reference",
+    "defaultTitle": "Merge HTML Reference",
+    "docTypeRule": "^&lt;!DOCTYPE html&gt;$",
+    "writeState": true
+  },
+  "pathConvert": {
+    "img": true,
+    "background": true,
+    "href": true,
+    "url": true,
+    "absolute": false
+  },
+  "replaceWord": {},
+  "counter": {
+    "file": "../runtime/data/counter.dat",
+    "useCookie": true,
+    "ipRestriction": true,
+    "commaSeparate": true,
+    "fixedNumber": 9
+  },
+  "banner": {
+    "counterFile": "../runtime/data/banner_counter.dat"
+  },
+  "accessReport": {
+    "logFile": "../runtime/data/access_%s.log",
+    "logCount": 31,
+    "reportFile": "../runtime/data/access_report.dat",
+    "sumDays": 7,
+    "excludeContents": ["top"]
+  }
+}</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

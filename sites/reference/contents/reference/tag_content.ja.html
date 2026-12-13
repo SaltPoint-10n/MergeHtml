@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>コンテンツ（mgh:CONTENT）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:CONTENT ... --&gt;</code> は、現在表示中のページに紐づく本文 HTML・タイトル・管理テーブルの属性値、または任意の <code>contentid</code> へのリンク URL を展開するタグです。テンプレート HTML の中核となるタグで、1 ページに複数のスロット（<code>content1</code>・<code>content2</code>・<code>sidebar</code> 等）を自由に配置できます。
+</p>
+
+<h2>属性とモード一覧</h2>
+<p>
+  必須属性 <code>type</code> でモード（<code>title</code>・<code>body</code>・<code>value</code>・<code>url</code>）を指定し、対象を <code>key</code>（または <code>url</code> モード時は <code>target</code>）で指定します。
+</p>
+<table>
+  <colgroup>
+    <col style="width: 155px;">
+    <col style="width: 240px;">
+    <col style="width: 56px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">モード</th>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>展開内容・動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;">タイトル取込</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="title" key="&lt;key&gt;"</code></td>
+      <td style="text-align: center;">〇</td>
+      <td>現在の <code>contents</code> レコードのキー（例: <code>content1</code>）が指す HTML ファイルから <code>&lt;title&gt;...&lt;/title&gt;</code> を抽出して展開します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">本文取込</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="body" key="&lt;key&gt;"</code></td>
+      <td style="text-align: center;">〇</td>
+      <td>指定キーの HTML ファイルから本文（<code>&lt;!-- mgh-st:BODY --&gt;</code>〜<code>&lt;!-- mgh-ed:BODY --&gt;</code> または <code>&lt;body&gt;</code>〜<code>&lt;/body&gt;</code>）を抽出し、画像・リンク等の相対パスを自動変換して展開します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">管理テーブル値出力</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="value" key="&lt;key&gt;"</code></td>
+      <td style="text-align: center;">〇</td>
+      <td>現在の <code>contents</code> レコードの組み込みキー（<code>caption</code>・<code>lastupd</code> 等）や任意のカスタムキーの値を HTML エスケープ（<code>&amp;</code>・<code>&lt;</code>・<code>&gt;</code>）して出力します。未定義時は空文字になります。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">ページ URL 展開</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="url" target="&lt;pageid&gt;[/&lt;contentid&gt;]"</code></td>
+      <td style="text-align: center;">〇</td>
+      <td>指定した <code>pageid</code>（または <code>pageid/contentid</code>）への URL に展開します。動的配信（<code>mghserver</code>）では <code>./&lt;pageid&gt;</code> または <code>./&lt;pageid&gt;/&lt;contentid&gt;</code>、静的生成（<code>mghtool merge</code>）では <code>./&lt;pageid&gt;.html</code> または <code>./&lt;pageid&gt;/&lt;contentid&gt;.html</code> になります（階層深度 1 のページからは自動的に <code>../</code> 基準）。<code>contentid</code> 省略時は現在ページの明示 <code>contentid</code> を遷移先へ引き継ぎ、未定義なら既定パターンへフォールバックします。<code>mghtable.json</code> の <code>groups[].url</code> 内でも使用できます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- ページ見出し・更新日・本文を差し込む --&gt;
+&lt;h1&gt;&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;&lt;/h1&gt;
+&lt;p&gt;最終更新: &lt;!-- mgh:CONTENT type="value" key="lastupd" --&gt;&lt;/p&gt;
+&lt;article&gt;
+  &lt;!-- mgh:CONTENT type="body" key="content1" --&gt;
+&lt;/article&gt;
+
+&lt;!-- 複数スロット（content2）や別ページへのリンク --&gt;
+&lt;aside&gt;&lt;!-- mgh:CONTENT type="body" key="content2" --&gt;&lt;/aside&gt;
+&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;トップページへ&lt;/a&gt;</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">HTML 属性内の引用符ルール</p>
+  <p>
+    <code>href="..."</code> のように二重引用符で囲まれた HTML 属性の中で <code>mgh:CONTENT type="url"</code> を使う場合は、タグ側を単一引用符 <code>'...'</code> で記述するとエディタ上の構文エラーを防げます。
+  </p>
+</div>
+
+<h2>取り込み元 HTML の記述規約とエラー時の挙動</h2>
+<ul>
+  <li><strong>先頭行（DOCTYPE）検証</strong> — <code>mghsite.json</code> の <code>site.docTypeRule</code>（既定 <code>^&lt;!DOCTYPE html&gt;$</code>）に一致しない場合、または <code>upperLevelAccess: false</code> で <code>docRoot</code> 外を参照した場合は、そのタグ位置に <code>content is not found.</code> が挿入されます。</li>
+  <li><strong>ファイル未存在時</strong> — 指定された HTML ファイルが存在しない場合は、ページ全体が <code>content is not found.</code> に置き換わります。</li>
+  <li><strong>本文境界の記述</strong> — <code>&lt;!-- mgh-st:BODY --&gt;</code> / <code>&lt;!-- mgh-ed:BODY --&gt;</code>（または属性なしの <code>&lt;body&gt;</code> / <code>&lt;/body&gt;</code>）はそれぞれ単独行に記述してください。</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ツリー編集・プレビュー・設定管理</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghstudio</code> では、管理テーブル（<code>mghtable.json</code>）や各種 HTML・CSS・設定 JSON をブラウザー上の各パネルから視覚的に確認・編集できます。
+</p>
+
+<h2>左ペイン: 階層ツリー・詳細パネル・ファイル一覧</h2>
+<p>
+  左ペインは上部のタブで「<strong>ページ一覧</strong>」と「<strong>ファイル一覧</strong>」を切り替えられます（<code>Ctrl+B</code> または左上の折りたたみボタンでサイドバー全体の表示／非表示も可能）。左ペインでの選択操作に応じて、右ペインの表示内容がリアルタイムに連動します。
+</p>
+
+<h3>ページ一覧タブ（階層ツリー＋コンテンツ詳細）</h3>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-left-pages.ja.svg" alt="左ペイン（ページ一覧タブ）と右ペイン（ページプレビュー）の連動画面イメージ">
+  <p class="diagram-caption">「ページ一覧」タブでは、左上の階層ツリーで選んだページが右ペインに実結合プレビュー表示され、左下の詳細パネルから素材リンクを開けます</p>
+</div>
+<ul>
+  <li><strong>階層ツリー（左上）</strong> — <code>mghtable.json</code> の <code>groups</code> と <code>contents</code> を親子階層で表示します。表示切替（<code>グループ+ページ</code>）、ノード追加（<code>+ グループ</code>・<code>+ コンテンツ</code>）、ID／表示名による絞り込み検索が行え、ページを選ぶと右ペインに結合プレビューが表示されます。</li>
+  <li><strong>コンテンツ詳細（左下）</strong> — 選択中ノードの属性（<code>contentid</code>・<code>caption</code> 等）の確認や並び替え（<code>↑</code>・<code>↓</code>）・編集・削除を行えます。下部に表示される <code>template</code>・<code>content1</code>・参照バナーなどの素材リンクをクリックすると、右ペインがソース編集パネルへ切り替わります。</li>
+</ul>
+
+<h3>ファイル一覧タブ（サイト内ファイル＋参照箇所一覧）</h3>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-left-files.ja.svg" alt="左ペイン（ファイル一覧タブ）と右ペイン（ソース編集・ファイル閲覧）の連動画面イメージ">
+  <p class="diagram-caption">「ファイル一覧」タブでは、サイト配下のファイルを選ぶと右ペインで直接編集・閲覧でき、左下でそのファイルを参照しているページを確認できます</p>
+</div>
+<ul>
+  <li><strong>サイト内ファイル（左上）</strong> — <code>contents/</code>・<code>template/</code> などのサイト配下ファイルをフォルダツリーで表示し、新規ファイル作成や削除を行えます。HTML・CSS・JSON を選ぶと右ペインにソース編集パネルが、画像（SVG・PNG・JPG 等）を選ぶと画像プレビューが開きます。</li>
+  <li><strong>未参照フィルタと参照箇所一覧（左下）</strong> — 「<code>未参照のみ</code>」フィルタと「<code>未参照を全選択</code>」により、どのページやテンプレートからも参照されていない不要ファイルを一括検出・整理できます。ファイルを選択すると左下に参照元のページ一覧が表示され、クリックで該当ページのプレビューへ移動できます。</li>
+</ul>
+
+<h2>右ペイン (1): ページプレビューパネル</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-preview.ja.svg" alt="右ペイン：ページプレビューパネルの画面イメージ">
+  <p class="diagram-caption"><code>mghcore</code> で結合された実際のページ表示を、画面幅切替やマージ後 HTML 確認とあわせて検証できます</p>
+</div>
+<ul>
+  <li><strong>実結合プレビューと表示切替</strong> — ツリーでページを選択すると <code>mghcore</code> の合成結果が表示されます。上部のツールバーから <code>全幅 / PC / Tablet / Mobile</code> の幅切替、<code>マージ後HTML</code> の確認、<code>別タブ</code> 表示、対象 ID（<code>site=... group=... content=...</code>）のコピーが行えます。</li>
+  <li><strong>メニュー遷移・検索・状態ファイル更新の検証</strong> — プレビュー内ではメニュー遷移やサイト内検索（<code>/search</code>）がそのまま動作します。さらにローカル確認用にカウンタ・アクセスログ・アクセスランキング・バナーローテーションの状態更新が有効になっており、<code>ACCESS_COUNT_*</code>・<code>ACCESS_REPORT</code>・<code>ROTATION_BANNER</code> の挙動を本番公開前に手元で検証できます。</li>
+</ul>
+
+<h2>右ペイン (2): ソース編集パネル</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-editor.ja.svg" alt="右ペイン：ソース編集パネルの画面イメージ">
+  <p class="diagram-caption">単体プレビューと UTF-8 コードエディタを並べて編集でき、保存時に自動で整合性チェックが実行されます</p>
+</div>
+<ul>
+  <li><strong>3 つの表示モード</strong> — 左ペインの素材リンクやファイル一覧から HTML・CSS・バナー一覧を開くと、<code>プレビュー</code>・<code>ソース編集</code>・<code>分割表示</code> を切り替えて作業できます。分割表示ではスクロール連動や <code>mghタグ表示</code>（コメントタグ位置のマーカー可視化）、改行・空白・タブの表示にも対応しています。</li>
+  <li><strong>保存と同時の自動診断</strong> — <code>保存 (Ctrl+S)</code> を実行すると同時に整合性チェック（<code>docTypeRule</code> や参照検証）が走り、問題があれば上部バナーとヘッダーの「診断」パネルに警告が表示されます。</li>
+</ul>
+
+<h2>右ペイン (3): 設定管理パネル</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-config.ja.svg" alt="右ペイン：設定管理パネルの画面イメージ">
+  <p class="diagram-caption">サイト固有設定と mghstudio 設定をタブで切り替え、フォーム入力で安全に確認・保存できます</p>
+</div>
+<ul>
+  <li><strong>2 種別の設定タブ</strong> — ヘッダーの「設定管理」から、サイト固有設定（<code>mghsite.json</code>）と GUI 設定（<code>mghstudio.json</code>）をタブで切り替えて編集できます。<code>docRoot</code> の解決先存在確認や <code>pathConvert</code> のトグル、<code>replaceWord</code> のテーブル編集など、設定ミスを防ぐ入力補助を備えています。</li>
+  <li><strong>本番サーバー設定の分離</strong> — 本番公開用の <code>mghserver.json</code> や配布先構成は、ヘッダーの「リリース」画面からリリースコンフィグセット単位で管理します。</li>
+</ul>
+
+<div class="callout">
+  <p class="callout-title">サイト切替・新規作成・削除</p>
+  <p>ヘッダーのサイトセレクタから <code>sites/</code> 配下のサイトを再起動なしで切り替えられます。新規サイト作成（<code>init</code> 相当）や、誤操作防止の確認メッセージ付き削除も画面上から実行できます。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

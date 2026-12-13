@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CLI Tool Overview (mghtool)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghtool</code> is a command-line tool for validating configuration files and management tables, batch-generating static HTML, launching the local preview server (<code>mghserver</code>), and building self-contained single-folder production release packages. It does not require a dedicated config file and works purely through CLI options and defaults.
+</p>
+
+<h2>How to Run</h2>
+<p>
+  In the portable ZIP distribution, the bundled wrapper scripts (<code>bin\mghtool.bat</code> / <code>./bin/mghtool</code>) automatically invoke the bundled PHP 8.3 runtime. In the development repository, run it directly with your local <code>php</code> binary.
+</p>
+<pre><code># Portable ZIP (Windows)
+.\bin\mghtool.bat &lt;command&gt; [options]
+
+# Portable ZIP (macOS)
+./bin/mghtool &lt;command&gt; [options]
+
+# Development repository (direct PHP 8.3 execution)
+php mghtool/index.php &lt;command&gt; [options]</code></pre>
+
+<h2>Common Options</h2>
+<table>
+  <colgroup>
+    <col style="width: 230px;">
+    <col style="width: 210px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Option</th>
+      <th style="white-space: nowrap;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--site=&lt;dir&gt;</code></td>
+      <td><code>conf/mghserver.json</code> or first entry in <code>sites/</code></td>
+      <td>Target site folder (for <code>serve</code>, a parent directory containing multiple sites is also auto-detected).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--output=&lt;dir&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-o &lt;dir&gt;</code></td>
+      <td>Current directory <code>./html</code></td>
+      <td>Output directory for <code>merge</code> or <code>release</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--encode=&lt;charset&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-e</code></td>
+      <td><code>UTF-8</code></td>
+      <td>Console output character encoding (e.g., <code>UTF-8</code>, <code>cp932</code>). Generated HTML files are always UTF-8.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--lang=&lt;code&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-l &lt;code&gt;</code></td>
+      <td><code>en</code></td>
+      <td>CLI message language (7 languages supported: <code>en</code>, <code>ja</code>, <code>zh-CN</code>, <code>es</code>, <code>fr</code>, <code>de</code>, <code>pt</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Command List</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Summary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>version</code> / <code>--help</code></td>
+      <td>Displays the system (<code>2.0.0</code>), config (<code>2.0.0</code>), and management table versions, or shows help for all commands.</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_check' -->"><code>check</code></a></td>
+      <td>Validates group definitions (<code>-g</code>), contents and referenced files (<code>-c</code>), and hierarchical root ordering (<code>-r</code>).</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_merge' -->"><code>merge</code></a></td>
+      <td>Generates static HTML for a single page, a group, or all pages, with optional asset collection (<code>-p</code>).</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_serve' -->"><code>serve</code></a></td>
+      <td>Starts <code>mghserver</code> for local preview (supports single/multi-site auto-detection and <code>--dry-run</code>).</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_cli_release' -->"><code>release</code></a></td>
+      <td>Builds a self-contained single-folder production release package from a release config set, ready to deploy to a server.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">Batch Automation (CI / Scheduled Builds)</p>
+  <p>By passing the <code>-f</code> flag to skip confirmation prompts, you can run <code>check -gcr</code>, <code>merge</code>, and <code>release</code> unattended from custom <code>.bat</code> scripts or CI workflows.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Group (mgh:GROUP)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:GROUP ... --&gt;</code> retrieves an attribute value from <code>groups[]</code> in <code>mghtable.json</code> for the group to which the currently displayed page belongs (or an ancestor group specified by <code>level</code>) and outputs it HTML-escaped. It is useful for sidebar headings and section subtitles.
+</p>
+
+<h2>Attributes</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 36%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Default / Allowed Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>value</code></td>
+      <td>Specifies the output mode. Currently only <code>value</code> is supported.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">key</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Key name in a <code>groups[]</code> record (e.g., <code>caption</code>, <code>groupid</code>, or custom keys)</td>
+      <td>Key name of the group attribute to output. Values are HTML-escaped (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>). Outputs an empty string if the key does not exist.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">level</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Current group if omitted. Non-negative integer (<code>0</code> = <code>root</code>, <code>1</code> = level 1, <code>2</code> = level 2, ...)</td>
+      <td>Specifies the hierarchy level along the path (<code>route</code>) from <code>root</code> to the current group. Outputs an empty string if the specified level exceeds the current page's depth.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Display the name of the current page's group --&gt;
+&lt;h2&gt;&lt;!-- mgh:GROUP type="value" key="caption" --&gt;&lt;/h2&gt;
+
+&lt;!-- Display the parent section (level 1) group name even on level 2+ pages --&gt;
+&lt;h2 class="sidebar-title"&gt;&lt;!-- mgh:GROUP type="value" key="caption" level="1" --&gt;&lt;/h2&gt;
+
+&lt;!-- Output a custom key (subtitle) added to groups[] --&gt;
+&lt;p class="section-sub"&gt;&lt;!-- mgh:GROUP type="value" key="subtitle" level="1" --&gt;&lt;/p&gt;</code></pre>
+
+<div class="callout tip">
+  <p class="callout-title">Using in Multi-Level Templates</p>
+  <p>
+    In the left sidebar of this reference page, <code>&lt;!-- mgh:GROUP type="value" key="caption" level="1" --&gt;</code> renders the parent section name "Reference" as the heading, and <code>&lt;!-- mgh:MENU type="group" level="2" expand="open" --&gt;</code> expands the child groups underneath it.
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

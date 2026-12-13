@@ -1,0 +1,480 @@
+{
+    "version": "2.0.0",
+    "groups": [
+        {
+            "level": 0,
+            "parent": "",
+            "groupid": "root",
+            "url": "<!-- mgh:CONTENT type='url' target='top' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Tutorial"
+                },
+                "ja": {
+                    "caption": "チュートリアル"
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "start",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": false
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='top' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "Home",
+                    "width": 85
+                },
+                "ja": {
+                    "caption": "トップ",
+                    "width": 90
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "markers",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_markers' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "1. Markers",
+                    "subtitle": "Range Markers (mgh-st: / mgh-ed:)",
+                    "width": 115
+                },
+                "ja": {
+                    "caption": "1. マーカー",
+                    "subtitle": "範囲指定マーカー（mgh-st: / mgh-ed:）",
+                    "width": 115
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "content",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_content' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "2. Content",
+                    "subtitle": "CONTENT / IMPORT / GROUP Tags",
+                    "width": 115
+                },
+                "ja": {
+                    "caption": "2. 取込・値",
+                    "subtitle": "CONTENT / IMPORT / GROUP タグ",
+                    "width": 115
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "menu",
+            "option": {
+                "menuDropdown": true,
+                "menuBarPages": true,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_menu' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "3. Menu",
+                    "subtitle": "MENU Tags (5 Types) & Styling",
+                    "width": 105
+                },
+                "ja": {
+                    "caption": "3. メニュー",
+                    "subtitle": "MENU タグ（5 種類）とスタイル編集",
+                    "width": 115
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "access",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_access' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "4. Access",
+                    "subtitle": "Access Counter & Report (ACCESS Tag)",
+                    "width": 110
+                },
+                "ja": {
+                    "caption": "4. 集計",
+                    "subtitle": "アクセス集計（ACCESS タグ）",
+                    "width": 100
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "banner",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_banner' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "5. Banner",
+                    "subtitle": "Rotating Banners (BANNER Tag)",
+                    "width": 110
+                },
+                "ja": {
+                    "caption": "5. バナー",
+                    "subtitle": "ローテーションバナー（BANNER タグ）",
+                    "width": 105
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "search",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_search' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "6. Search",
+                    "subtitle": "Site Search (SEARCH Tag) & Styling",
+                    "width": 110
+                },
+                "ja": {
+                    "caption": "6. 検索",
+                    "subtitle": "サイト内検索（SEARCH タグ）とスタイル編集",
+                    "width": 100
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "form",
+            "option": {
+                "menuDropdown": true,
+                "menuBarPages": true,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_form' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "7. Form",
+                    "subtitle": "Stateful FORM Tags & Cross-Page Sharing",
+                    "width": 105
+                },
+                "ja": {
+                    "caption": "7. フォーム",
+                    "subtitle": "状態保持 FORM タグと画面間共有",
+                    "width": 115
+                }
+            }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "selector",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_selector' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "8. Selector",
+                    "subtitle": "Content & Page Switching (SELECTOR Tag)",
+                    "width": 120
+                },
+                "ja": {
+                    "caption": "8. セレクター",
+                    "subtitle": "コンテンツ／ページ切替（SELECTOR タグ）",
+                    "width": 120
+                }
+            }
+        }
+    ],
+    "pages": [
+        {
+            "groupid": "start",
+            "pageid": "top",
+            "template": "${template}/top.html",
+            "contents": {
+                "en": {
+                    "caption": "Merge HTML 2.0.0 Tag Tutorial",
+                    "default": true,
+                    "content1": "contents/top.en.html",
+                    "badge": "All Tags",
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Merge HTML 2.0.0 タグチュートリアル",
+                    "content1": "contents/top.ja.html",
+                    "badge": "All Tags",
+                    "lastupd": "2026/12/11"
+                }
+            }
+        },
+        {
+            "groupid": "markers",
+            "pageid": "lesson_markers",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 1: Range Markers (mgh-st: / mgh-ed:)",
+                    "default": true,
+                    "content1": "contents/lesson1_markers.en.html",
+                    "badge": "Lesson 1",
+                    "width": 280,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 1: 範囲マーカー（mgh-st: / mgh-ed:）",
+                    "content1": "contents/lesson1_markers.ja.html",
+                    "badge": "Lesson 1",
+                    "width": 250,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "content",
+            "pageid": "lesson_content",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 2: Content, Import, Values & URLs (CONTENT / IMPORT / GROUP)",
+                    "default": true,
+                    "content1": "contents/lesson2_content.en.html",
+                    "content2": "contents/com/note_slot.en.html",
+                    "badge": "Lesson 2",
+                    "author": "Merge HTML Team",
+                    "width": 300,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 2: 本文・取込・値・URL（CONTENT / IMPORT / GROUP）",
+                    "content1": "contents/lesson2_content.ja.html",
+                    "content2": "contents/com/note_slot.ja.html",
+                    "badge": "Lesson 2",
+                    "author": "Merge HTML Team",
+                    "width": 260,
+                    "lastupd": "2026/12/11"
+                }
+            }
+        },
+        {
+            "groupid": "menu",
+            "pageid": "lesson_menu",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 3-1: Navigation (All 5 MENU Types)",
+                    "default": true,
+                    "content1": "contents/lesson3_menu.en.html",
+                    "badge": "Lesson 3-1",
+                    "width": 320,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 3-1: ナビゲーション（MENU 全 5 種）",
+                    "content1": "contents/lesson3_menu.ja.html",
+                    "badge": "Lesson 3-1",
+                    "width": 320,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "menu",
+            "pageid": "lesson_menu_sub",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 3-2: Menu Hierarchy & Styling",
+                    "default": true,
+                    "content1": "contents/lesson3_menu_sub.en.html",
+                    "badge": "Lesson 3-2",
+                    "width": 320,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 3-2: メニューの階層・スタイル編集",
+                    "content1": "contents/lesson3_menu_sub.ja.html",
+                    "badge": "Lesson 3-2",
+                    "width": 320,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "access",
+            "pageid": "lesson_access",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 4: Access Counter & Report (ACCESS)",
+                    "default": true,
+                    "content1": "contents/lesson4_access.en.html",
+                    "badge": "Lesson 4",
+                    "width": 320,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 4: アクセス集計（ACCESS）",
+                    "content1": "contents/lesson4_access.ja.html",
+                    "badge": "Lesson 4",
+                    "width": 320,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "banner",
+            "pageid": "lesson_banner",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 5: Rotating Banners (BANNER)",
+                    "default": true,
+                    "content1": "contents/lesson5_banner.en.html",
+                    "badge": "Lesson 5",
+                    "width": 320,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 5: ローテーションバナー（BANNER）",
+                    "content1": "contents/lesson5_banner.ja.html",
+                    "badge": "Lesson 5",
+                    "width": 320,
+                    "lastupd": "2026/12/11"
+                }
+            }
+        },
+        {
+            "groupid": "search",
+            "pageid": "lesson_search",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 6: Site Search & Styling (SEARCH)",
+                    "default": true,
+                    "content1": "contents/lesson6_search.en.html",
+                    "badge": "Lesson 6",
+                    "width": 340,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 6: サイト内検索とスタイル編集（SEARCH）",
+                    "content1": "contents/lesson6_search.ja.html",
+                    "badge": "Lesson 6",
+                    "width": 340,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "form",
+            "pageid": "lesson_form",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 7-1: Stateful Forms (All FORM Controls)",
+                    "default": true,
+                    "content1": "contents/lesson7_form.en.html",
+                    "badge": "Lesson 7-1",
+                    "width": 360,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 7-1: 状態保持フォーム（FORM 全コントロール）",
+                    "content1": "contents/lesson7_form.ja.html",
+                    "badge": "Lesson 7-1",
+                    "width": 360,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "form",
+            "pageid": "lesson_form_share",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 7-2: Cross-Page Value Sharing (state & type='value')",
+                    "default": true,
+                    "content1": "contents/lesson7_form_share.en.html",
+                    "badge": "Lesson 7-2",
+                    "width": 380,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 7-2: 別ページ間の値共有（state & type='value'）",
+                    "content1": "contents/lesson7_form_share.ja.html",
+                    "badge": "Lesson 7-2",
+                    "width": 360,
+                    "lastupd": "2026/12/06"
+                }
+            }
+        },
+        {
+            "groupid": "selector",
+            "pageid": "lesson_selector",
+            "template": "${template}/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 8: Content & Page Switching (SELECTOR)",
+                    "default": true,
+                    "content1": "contents/lesson8_selector.en.html",
+                    "badge": "Lesson 8",
+                    "width": 360,
+                    "lastupd": "2026/12/11"
+                },
+                "ja": {
+                    "caption": "Lesson 8: セレクターによる切替（SELECTOR）",
+                    "content1": "contents/lesson8_selector.ja.html",
+                    "badge": "Lesson 8",
+                    "width": 360,
+                    "lastupd": "2026/12/11"
+                }
+            }
+        }
+    ]
+}

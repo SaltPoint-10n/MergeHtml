@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>機能デモ（全 mgh タグ実動ショーケース）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  このページでは、Merge HTML 2.0.0 の<strong>すべてのコメントタグ</strong>（範囲マーカー 3 組 <code>mgh-st:</code> / <code>mgh-ed:</code> ＋ 置換・出力 9 タグ <code>mgh:</code>）と <code>replaceWord</code> の展開結果を一覧で確認できます。ソース（<code>contents/demo/showcase.ja.html</code>）と実際の表示を見比べてみてください。
+</p>
+
+<h2>1. 値参照・リンク生成（<code>mgh:CONTENT</code> / <code>mgh:GROUP</code>）</h2>
+<table>
+  <thead>
+    <tr>
+      <th>タグ記述</th>
+      <th>このページでの展開結果</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;</code></td>
+      <td><strong><!-- mgh:CONTENT type="value" key="caption" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="lastupd" --&gt;</code></td>
+      <td><strong><!-- mgh:CONTENT type="value" key="lastupd" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="badge" --&gt;</code>（独自カスタムキー）</td>
+      <td><strong><!-- mgh:CONTENT type="value" key="badge" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="title" key="content1" --&gt;</code></td>
+      <td><strong><!-- mgh:CONTENT type="title" key="content1" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="caption" --&gt;</code></td>
+      <td><strong><!-- mgh:GROUP type="value" key="caption" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;</code></td>
+      <td><strong><!-- mgh:GROUP type="value" key="caption" level="0" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type='url' target='top' --&gt;</code>（Web はクリーン URL <code>./top</code>、静的出力は <code>./top.html</code>）</td>
+      <td>
+        <a href="<!-- mgh:CONTENT type='url' target='top' -->">トップ</a> /
+        <a href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">はじめに</a> /
+        <a href="<!-- mgh:CONTENT type='url' target='ref_tags' -->">mgh タグ一覧</a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. 外部ファイル取り込み（<code>mgh:IMPORT</code>）</h2>
+<p><code>&lt;!-- mgh:IMPORT type="title" src="..." --&gt;</code> と <code>&lt;!-- mgh:IMPORT type="body" src="..." --&gt;</code> で任意の HTML 部品を直接差し込みます。</p>
+<div class="callout">
+  <p class="callout-title">取り込み元タイトル: <!-- mgh:IMPORT type="title" src="./contents/com/sidebar_links.ja.html" --></p>
+  <!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.ja.html" -->
+</div>
+
+<h2>3. ナビゲーションメニュー（<code>mgh:MENU</code> 全 5 種）</h2>
+<p>ヘッダーの <code>type="bar"</code> に加え、本文内でも <code>route</code>・<code>content</code>・<code>group</code>・<code>page</code> を自由に展開できます。</p>
+<p><strong>パンくず（<code>type="route"</code>）:</strong></p>
+<div style="margin-bottom:12px;"><!-- mgh:MENU type="route" --></div>
+
+<p><strong>現在グループ内ページ（<code>type="content"</code>）:</strong></p>
+<div class="panel" style="max-width:360px;margin-bottom:12px;"><!-- mgh:MENU type="content" --></div>
+
+<p><strong>階層グループメニュー（<code>type="group" level="1" expand="open"</code>）:</strong></p>
+<div class="panel" style="max-width:360px;margin-bottom:12px;"><!-- mgh:MENU type="group" level="1" expand="open" --></div>
+
+<p><strong>前後ページ移動（<code>type="page"</code>）:</strong></p>
+<div style="margin-bottom:12px;"><!-- mgh:MENU type="page" --></div>
+
+<h2>4. アクセスカウンタ・ランキング（<code>mgh:ACCESS</code>）</h2>
+<p>
+  <code>type="count"</code> &mdash;
+  累計: <strong><!-- mgh:ACCESS type="count" range="total" --></strong> ／
+  昨日: <strong><!-- mgh:ACCESS type="count" range="yesterday" --></strong> ／
+  本日: <strong><!-- mgh:ACCESS type="count" range="today" --></strong>
+</p>
+<p><code>type="report" days="1" top="5" view="simple" title="1" contentids="${contentid}"</code>:</p>
+<!-- mgh:ACCESS type="report" days="1" top="5" view="simple" title="1" contentids="${contentid}" -->
+
+<h2>5. ローテーションバナー（<code>mgh:BANNER</code>）</h2>
+<p><code>contents/com/banner_list.ja.html</code>（<code>mgh-st:BANNER</code> 〜 <code>mgh-ed:BANNER</code> 内）から 1 件を順番に表示します。</p>
+<div class="banner-strip">
+  <!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.ja.html" count="1" -->
+</div>
+
+<h2>6. 組み込みサイト内検索（<code>mgh:SEARCH</code>）</h2>
+<p>動的表示時（<code>mghserver</code> / <code>mghstudio</code>）に検索フォームを展開します（静的出力時は空文字）。</p>
+<div style="max-width:420px;margin:12px 0;">
+  <!-- mgh:SEARCH type="box" placeholder="デモ検索ボックス..." button="検索" -->
+</div>
+
+<h2>7. 状態保持フォーム＆サニタイズ出力（<code>mgh:FORM</code>）</h2>
+<p>入力値を送信すると HTML5 の <code>sessionStorage</code> に保存されて即時反映（リロードや別ページ遷移後も復元）され、<code>type="value"</code> で XSS 安全にリテラル出力できます。長文の <code>textarea</code> にも対応しています。</p>
+<div class="panel" style="padding:16px;margin:12px 0;">
+  <form autocomplete="off" style="display:grid;gap:10px;max-width:460px;">
+    <label>ニックネーム（<code>type="text"</code>）:
+      <!-- mgh:FORM type="text" state="demo_form" name="nick" autocomplete="off" placeholder="例: Merge太郎" -->
+    </label>
+    <label>種別（<code>type="select"</code>）:
+      <!-- mgh:FORM type="select" state="demo_form" name="kind" options="static:静的公開,dynamic:mghserver動的公開" value="dynamic" -->
+    </label>
+    <label>メモ（<code>type="textarea"</code>）:<br>
+      <!-- mgh:FORM type="textarea" state="demo_form" name="memo" rows="3" cols="42" placeholder="複数行のメモを入力できます" -->
+    </label>
+    <div>
+      <!-- mgh:FORM type="checkbox" state="demo_form" name="agree" value="yes" label="デモに同意する（type='checkbox'）" -->
+    </div>
+    <div>
+      <button type="submit" style="padding:6px 14px;cursor:pointer;">セッションに保存</button>
+    </div>
+  </form>
+  <p style="margin-top:12px;margin-bottom:6px;">
+    保持値（<code>type="value"</code>）:
+    ニックネーム=<strong><!-- mgh:FORM type="value" state="demo_form" name="nick" default="（未入力）" --></strong> ／
+    種別=<strong><!-- mgh:FORM type="value" state="demo_form" name="kind" default="（未選択）" --></strong> ／
+    同意=<strong><!-- mgh:FORM type="value" state="demo_form" name="agree" default="（未チェック）" --></strong>
+  </p>
+  <p style="margin-top:0;margin-bottom:0;">
+    メモ（<code>multiline="true"</code>）:<br>
+    <strong><!-- mgh:FORM type="value" state="demo_form" name="memo" default="（未入力）" multiline="true" --></strong>
+  </p>
+</div>
+
+<h2>8. セレクター（<code>mgh:SELECTOR</code>）</h2>
+<p>現在ページの <code>contentid</code>（例: <code>ja</code> / <code>en</code>）や <code>pageid</code> を切り替えるドロップダウン／ボタン UI を出力します。</p>
+<div class="panel" style="padding:16px;margin:12px 0;display:grid;gap:12px;">
+  <div>
+    <strong>コンテンツパターン切替（<code>selectkey="contentid" type="button"</code>）:</strong><br>
+    <!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="ja:日本語,en:English" -->
+  </div>
+  <div>
+    <strong>コンテンツパターン切替（<code>selectkey="contentid" type="dropdown"</code>）:</strong><br>
+    <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="ja:日本語,en:English" -->
+  </div>
+  <div>
+    <strong>ページ切替（<code>selectkey="pageid" type="button"</code>）:</strong><br>
+    <!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:トップ,ref_tags:mgh タグ概要,demo_showcase:機能デモ" -->
+  </div>
+</div>
+
+<h2>9. 範囲マーカー（<code>mgh-st:</code> / <code>mgh-ed:</code>）と文字列自動置換（<code>replaceWord</code>）</h2>
+<div class="callout tip">
+  <p class="callout-title">replaceWord の実行結果</p>
+  <p>__MGH_REPLACE_DEMO_JA__</p>
+</div>
+<!-- mgh-st:COMMENT -->
+<p>この行は mgh-st:COMMENT 〜 mgh-ed:COMMENT で囲まれているため、出力 HTML には含まれません。</p>
+<!-- mgh-ed:COMMENT -->
+<p>
+  ※ このページでは、本文抽出に <code>mgh-st:BODY</code> 〜 <code>mgh-ed:BODY</code>、制作メモの除去に <code>mgh-st:COMMENT</code> 〜 <code>mgh-ed:COMMENT</code>、バナー抽出に <code>mgh-st:BANNER</code> 〜 <code>mgh-ed:BANNER</code> の全 3 組を使用しています。
+</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

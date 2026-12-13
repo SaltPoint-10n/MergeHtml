@@ -1,0 +1,18 @@
+{
+  "configVer": "2.0.0",
+  "server": {
+    "origin": "http://127.0.0.1:5000",
+    "siteDir": "../sites",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${docRoot}/runtime/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}

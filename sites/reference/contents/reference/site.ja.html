@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>サイト構成概要</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML では、1 つの Web サイトを <code>sites/&lt;サイト名&gt;/</code> 配下に自己完結した<strong>サイトパッケージ</strong>として管理します。ホスト名やポート番号を持たない設計のため、ローカル編集（<code>mghstudio</code>）・ローカル確認（<code>mghserver</code>）・静的生成（<code>mghtool merge</code>）・本番公開のすべてで同じサイトパッケージをそのまま利用できます。
+</p>
+
+<h2>サイトの基本的なディレクトリ構成</h2>
+<pre><code>sites/&lt;サイト名&gt;/
+├─ conf/
+│  ├─ mghsite.json          # サイト固有設定（endpoint・テンプレート・パス変換・カウンタ等）
+│  └─ mghtable.json         # 管理テーブル（グループ階層・ページ一覧・テンプレート紐付け）
+├─ template/
+│  └─ &lt;テンプレート名&gt;/
+│     ├─ page.html          # レイアウト用テンプレート HTML（mgh タグを記述）
+│     ├─ style.css          # サイト固有のスタイルシート
+│     └─ images/            # テンプレート用画像・アイコン類
+├─ contents/
+│  ├─ welcome.html          # 各ページの本文 HTML フラグメント
+│  ├─ com/                  # 共通パーツ HTML（&lt;!-- mgh:IMPORT --&gt; で読込）
+│  └─ &lt;セクション&gt;/         # セクション別の本文 HTML・画像類
+└─ runtime/                 # 実行時に自動生成される状態・ロック領域（Git 管理対象外）
+   ├─ data/                 # カウンタ・バナー・日別アクセスログ・ランキング集計
+   └─ locks/                # 排他ロックファイル（dataDir 未指定時）</code></pre>
+
+<h2>各ディレクトリ・ファイルの役割</h2>
+<table>
+  <colgroup>
+    <col style="width: 165px;">
+    <col style="width: 112px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">パス</th>
+      <th style="white-space: nowrap;">種別</th>
+      <th>役割</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">conf/mghsite.json</code></td>
+      <td style="white-space: nowrap;">必須ファイル</td>
+      <td>サイトのエンドポイント、テンプレート基準パス、DOCTYPE 検証ルール、パス自動変換、文字列置換、カウンタ・バナー・アクセスランキングなどのサイト固有設定を定義します。詳しくは <a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">サイト固有設定（mghsite.json）</a> を参照してください。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">conf/mghtable.json</code></td>
+      <td style="white-space: nowrap;">必須ファイル</td>
+      <td>サイトのメニュー階層（<code>groups</code>）とページ定義（<code>contents</code>）、テンプレートと本文 HTML の対応関係を定義します。詳しくは <a href="<!-- mgh:CONTENT type='url' target='ref_table' -->">管理テーブル（mghtable.json）</a> を参照してください。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">template/&lt;名前&gt;/</code></td>
+      <td style="white-space: nowrap;">ディレクトリ</td>
+      <td><code>mghsite.json</code> の <code>site.template</code> で指定するテンプレート一式を配置します。<code>mghtable.json</code> からは <code>${template}/doc.html</code> のように参照します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">contents/</code></td>
+      <td style="white-space: nowrap;">ディレクトリ</td>
+      <td>各ページの本文 HTML や共通部品、記事内で参照する画像を配置します。本文内の相対リンク・画像パスはファイル配置位置を基準に自動変換されます。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">runtime/</code></td>
+      <td style="white-space: nowrap;">実行時領域</td>
+      <td>ローカル確認時のアクセスカウンタ・アクセスログ・ランキング・排他ロックが保存されます。本番公開時に <code>mghserver.json</code> で <code>server.dataDir</code> を指定すると、永続データは自動的に <code>dataDir</code> 配下へ分離されます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>サイト構成ファイルの構成（2 つの JSON）</h2>
+<ul>
+  <li><a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">サイト固有設定（<code>mghsite.json</code>）</a> — サイトの振る舞い・パス変換・カウンタ・ログ・ランキングを制御する設定ファイル</li>
+  <li><a href="<!-- mgh:CONTENT type='url' target='ref_table' -->">管理テーブル（<code>mghtable.json</code>）</a> — サイトの階層構造・ページ一覧・テンプレートと本文の対応を定義するテーブルファイル</li>
+</ul>
+
+<div class="callout tip">
+  <p class="callout-title">新規サイトパッケージのひな形作成</p>
+  <p>最小構成のサイトパッケージは <code>mghstudio init</code> で自動生成できます。</p>
+  <pre><code>php mghstudio/index.php init ./sites/my-site</code></pre>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

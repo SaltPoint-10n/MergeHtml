@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>mgh タグ概要</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML のコメントタグは、HTML 内の抽出・除外範囲を指定する<strong>範囲マーカー</strong>（<code>&lt;!-- mgh-st:... --&gt;</code> 〜 <code>&lt;!-- mgh-ed:... --&gt;</code>）と、画面表示やリンクに展開される<strong>置換・出力タグ</strong>（<code>&lt;!-- mgh:... --&gt;</code>）の 2 種類で構成されます。
+</p>
+
+<h2>共通構文ルール</h2>
+<ul>
+  <li><strong>大文字・小文字を区別しない</strong> — プレフィックス（<code>mgh-st:</code> / <code>mgh-ed:</code> / <code>mgh:</code>）・タグ名・属性名・キーワード値（<code>bar</code>・<code>open</code>・<code>total</code> 等）は大文字・小文字を問わず認識されます（ファイルパス・テーブル値・表示ラベルは大文字小文字を保持）。</li>
+  <li><strong>引用符（<code>"</code> / <code>'</code> 両対応）</strong> — 属性値は二重引用符・単一引用符のどちらも使用できます。<code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code> のように HTML 属性内では単一引用符 <code>'</code> を使うとエディタ上の構文エラーを防げます。</li>
+  <li><strong>名前付き属性のみ対応</strong> — 旧バージョンの位置引数構文（<code>&lt;=</code>）や旧個別タグ名（<code>MENU_BAR</code>・<code>SEARCH_BOX</code> 等）は廃止されています。</li>
+</ul>
+
+<h2>タグの展開順序</h2>
+<ol>
+  <li>テンプレート HTML 読み込み（<code>mgh-st:COMMENT</code>〜<code>mgh-ed:COMMENT</code> の除去）およびテンプレート内アセットのパス変換</li>
+  <li><code>mgh:CONTENT</code>（<code>title</code> / <code>body</code> / <code>value</code>）・<code>mgh:IMPORT</code>・<code>mgh:GROUP</code> の反復展開（入れ子対応・最大 100 パス）</li>
+  <li><code>mgh:MENU</code>・<code>mgh:ACCESS</code>・<code>mgh:BANNER</code>・<code>mgh:SEARCH</code>・<code>mgh:FORM</code> の展開</li>
+  <li><code>mgh:CONTENT type="url" target="..."</code> の URL 展開</li>
+  <li><code>mghsite.json</code> の <code>replaceWord</code> による正規表現置換（置換値は HTML エスケープ）</li>
+</ol>
+
+<h2>範囲マーカー（<code>mgh-st:</code> / <code>mgh-ed:</code> 全 3 組）</h2>
+<table>
+  <colgroup>
+    <col style="width: 240px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">タグ構文</th>
+      <th>役割</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:COMMENT --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:COMMENT --&gt;</code></td>
+      <td>開始行から終了行までを読込時に完全に除去します。テンプレート内の制作メモに使います。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BODY --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BODY --&gt;</code></td>
+      <td>取り込み元 HTML 内で実際に差し込む本文範囲を行単位で指定します（組み込み検索のインデックス対象にもなります）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BANNER --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BANNER --&gt;</code></td>
+      <td>バナー一覧ファイル内で <code>&lt;BR&gt;</code> 区切りのバナー項目を抽出する範囲を指定します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>置換・出力タグ（<code>mgh:</code> 全 9 タグ）</h2>
+<table>
+  <colgroup>
+    <col style="width: 150px;">
+    <col>
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">タグ</th>
+      <th>主な構文例</th>
+      <th>機能概要</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_content' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:CONTENT</code></a></td>
+      <td><code>type="body|title|value" key="..."</code> / <code>type="url" target="..."</code></td>
+      <td>現在ページの本文・タイトル・管理テーブル値、および指定 <code>contentid</code> のリンク URL を展開します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_import' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:IMPORT</code></a></td>
+      <td><code>type="body|title" src="./template/.../header.html"</code></td>
+      <td><code>docRoot</code> 基準の相対パスで指定した共通 HTML の本文・タイトルを取り込みます。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_group' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:GROUP</code></a></td>
+      <td><code>type="value" key="caption" level="1"</code></td>
+      <td>現在グループまたは指定階層の祖先グループの属性値を HTML エスケープ出力します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_menu' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:MENU</code></a></td>
+      <td><code>type="bar|content|route|group|page"</code></td>
+      <td>メニューバー・ページ一覧・パンくず・階層グループメニュー・前後ページリンクを自動生成します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_access' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:ACCESS</code></a></td>
+      <td><code>type="count|report"</code></td>
+      <td>累計・昨日・本日のアクセスカウンタおよび累積アクセスランキングを表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_banner' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:BANNER</code></a></td>
+      <td><code>type="rotation" src="..." count="1"</code></td>
+      <td><code>mgh-st:BANNER</code>〜<code>mgh-ed:BANNER</code> 内のバナー項目を順番にローテーション表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_search' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:SEARCH</code></a></td>
+      <td><code>type="box" placeholder="..." button="検索"</code></td>
+      <td>組み込みサイト内検索フォームを展開します（静的出力時はダミー検索フォーム＋通知メッセージ）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_form' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:FORM</code></a></td>
+      <td><code>type="text|checkbox|select|value|..."</code></td>
+      <td>状態保持・別ページ間共有に対応したフォーム要素と保持値の安全出力を展開します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><a href="<!-- mgh:CONTENT type='url' target='ref_tag_selector' -->"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">mgh:SELECTOR</code></a></td>
+      <td><code>selectkey="contentid|pageid" type="dropdown|button"</code></td>
+      <td>現在ページの <code>pageid</code> または <code>contentid</code>（言語・パターン）を切り替えるドロップダウン／ボタン UI を展開します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">実際の動作を見る</p>
+  <p><a href="<!-- mgh:CONTENT type='url' target='demo_showcase' -->">機能デモ（全 mgh タグ実動ショーケース）</a> で各タグの展開結果を実際に確認できます。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

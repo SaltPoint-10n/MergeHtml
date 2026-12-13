@@ -1,0 +1,64 @@
+/* ========== Merge HTML コア既定: セレクタースタイル (mghselector.css) ========== */
+/* サイト側の style.css で色・余白を上書きするか、独自 selector.css を読み込んで完全差し替えできます。 */
+
+.mgh-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Yu Gothic UI", "Meiryo UI", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+  font-size: 0.875rem;
+}
+
+.mgh-selector-select {
+  padding: 5px 10px;
+  font-size: inherit;
+  font-family: inherit;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mgh-selector-select:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.mgh-selector-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mgh-selector-btn {
+  display: inline-block;
+  padding: 5px 12px;
+  color: #334155;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mgh-selector-btn:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.mgh-selector-btn.mgh-selector-active {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.mgh-selector-btn.mgh-selector-active:hover {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}

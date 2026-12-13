@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="mghstudio-token" content="{{MGH_STUDIO_TOKEN}}">
+  <meta name="mghstudio-preview-origin" content="{{MGH_PREVIEW_ORIGIN}}">
+  <title>Merge HTML Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-wrap">
+        <img src="/assets/logo.svg" alt="Merge HTML Studio" class="brand-logo" width="26" height="26">
+        <span class="brand">Merge HTML Studio</span>
+      </div>
+      <div class="site-switcher">
+        <select id="site-select" class="site-select" aria-label="編集対象サイト" title="編集対象サイトを切替" data-i18n-aria-label="site.selectAria" data-i18n-title="site.selectTitle">
+          <option value="" data-i18n="site.loading">読込中...</option>
+        </select>
+        <button id="btn-new-site" class="btn btn-xs btn-primary" type="button" title="新しいサイトパッケージを作成" data-i18n="site.new" data-i18n-title="site.newTitle">+ サイト</button>
+        <button id="btn-delete-site" class="btn btn-xs btn-danger-outline" type="button" title="現在選択中のサイトを削除" data-i18n="site.delete" data-i18n-title="site.deleteTitle" disabled>削除</button>
+      </div>
+    </div>
+    <nav class="topbar-nav">
+      <button id="nav-main" class="nav-btn active" type="button" data-i18n="nav.main">サイト確認・編集</button>
+      <button id="nav-config" class="nav-btn" type="button" data-i18n="nav.config">設定管理</button>
+      <button id="nav-release" class="nav-btn" type="button" data-i18n="nav.release">リリース</button>
+      <button id="nav-diag" class="nav-btn" type="button">
+        <span data-i18n="nav.diag">診断</span> <span id="diag-badge" class="badge badge-ok">0</span>
+      </button>
+    </nav>
+    <div class="topbar-right">
+      <span id="sse-status" class="sse-status"><span class="dot"></span><span id="sse-status-text" data-i18n="sse.connecting">接続中...</span></span>
+      <span id="last-updated" class="last-updated"></span>
+      <button id="btn-reload" class="btn btn-sm" type="button" title="最新データを再読込" data-i18n="topbar.reload" data-i18n-title="topbar.reloadTitle">再読込</button>
+      <div id="lang-switcher" class="lang-switcher">
+        <svg class="lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5 8 6 6"/>
+          <path d="m4 14 6-6 2-3"/>
+          <path d="M2 5h12"/>
+          <path d="M7 2h1"/>
+          <path d="m22 22-5-10-5 10"/>
+          <path d="M14 18h6"/>
+        </svg>
+        <button id="btn-lang-toggle" class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="表示言語を切替" data-i18n-title="lang.selectTitle">
+          <span id="lang-btn-label">English</span>
+          <span class="lang-caret" aria-hidden="true">▾</span>
+        </button>
+        <ul id="lang-menu" class="lang-menu hidden" role="listbox" aria-label="Language"></ul>
+      </div>
+    </div>
+  </header>
+
+  <div id="conflict-banner" class="banner banner-warn hidden">
+    <span id="conflict-text" data-i18n="conflict.message">外部でファイルが更新されました。</span>
+    <div class="banner-actions">
+      <button id="btn-conflict-reload" class="btn btn-sm btn-primary" type="button" data-i18n="conflict.reload">外部の変更を読み込む</button>
+      <button id="btn-conflict-keep" class="btn btn-sm" type="button" data-i18n="conflict.keep">現在の編集を維持</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main id="workspace" class="workspace">
+    <section id="left-col" class="left-col">
+      <div class="left-tabs-bar" role="tablist" aria-label="サイドバー切替">
+        <button type="button" class="pane-sidebar-btn sidebar-collapse-btn" data-sidebar-toggle aria-expanded="true" aria-label="階層ツリーを隠す" title="階層ツリーの表示/非表示を切替 (Ctrl+B)" data-i18n-aria-label="sidebar.toggleTitle" data-i18n-title="sidebar.toggleTitle">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <polyline points="15 9 12 12 15 15"/>
+          </svg>
+        </button>
+        <div class="left-tabs">
+          <button type="button" id="left-tab-pages" class="left-tab active" role="tab" aria-selected="true" data-left-tab="pages">
+            <svg class="left-tab-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <line x1="9" y1="9" x2="9" y2="20"/>
+            </svg>
+            <span data-i18n="tabs.pages">ページ一覧</span>
+          </button>
+          <button type="button" id="left-tab-files" class="left-tab" role="tab" aria-selected="false" data-left-tab="files">
+            <svg class="left-tab-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            </svg>
+            <span data-i18n="tabs.files">ファイル一覧</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="tree-pane" class="pane tree-pane">
+        <!-- タブ1: ページ一覧 (上部) -->
+        <div id="left-pages-top" class="left-tab-panel">
+          <div class="pane-header">
+            <div class="view-title-group">
+              <h2 data-i18n="tree.title">階層ツリー</h2>
+            </div>
+            <div class="pane-actions">
+              <button id="btn-toggle-mode" class="btn btn-xs" type="button" title="表示切替" data-i18n="tree.modeAll" data-i18n-title="tree.modeTitle">グループ+ページ</button>
+              <button id="btn-add-group" class="btn btn-xs btn-primary" type="button" data-i18n="tree.addGroup">+ グループ</button>
+              <button id="btn-add-content" class="btn btn-xs btn-primary" type="button" data-i18n="tree.addContent">+ コンテンツ</button>
+            </div>
+          </div>
+          <div class="tree-search-wrap">
+            <div class="tree-search-row">
+              <input id="tree-search" class="input input-sm" type="search" placeholder="グループID / コンテンツID / 表示名で絞り込み..." data-i18n-placeholder="tree.searchPlaceholder">
+              <button id="btn-tree-expand-toggle" class="btn btn-xs tree-expand-btn" type="button" title="すべて閉じる" aria-label="すべて閉じる"></button>
+            </div>
+          </div>
+          <div id="tree-container" class="pane-body tree-container"></div>
+        </div>
+
+        <!-- タブ2: ファイル一覧 (上部) -->
+        <div id="left-files-top" class="left-tab-panel hidden">
+          <div class="pane-header">
+            <div class="view-title-group">
+              <h2 data-i18n="files.title">サイト内ファイル</h2>
+              <span id="file-summary-label" class="sub-label"></span>
+            </div>
+            <div class="pane-actions">
+              <button id="btn-new-file" class="btn btn-xs btn-primary" type="button" data-i18n="files.newFile">+ 新規ファイル</button>
+              <button id="btn-delete-files" class="btn btn-xs btn-danger" type="button" disabled data-i18n="files.deleteSelected">削除</button>
+            </div>
+          </div>
+          <div class="tree-search-wrap file-filter-wrap">
+            <div class="tree-search-row">
+              <input id="file-tree-search" class="input input-sm" type="search" placeholder="ファイル名 / パスで絞り込み..." data-i18n-placeholder="files.searchPlaceholder">
+              <button id="btn-file-tree-expand-toggle" class="btn btn-xs tree-expand-btn" type="button" title="すべて閉じる" aria-label="すべて閉じる"></button>
+            </div>
+            <div class="file-filter-row">
+              <button id="btn-filter-unreferenced" class="btn btn-xs file-filter-btn" type="button" aria-pressed="false">
+                <span data-i18n="files.unreferencedOnly">未参照のみ</span>
+                <span id="file-unref-count" class="badge badge-muted">0</span>
+              </button>
+              <div class="file-select-helpers">
+                <button id="btn-select-unreferenced" class="btn btn-xs" type="button" title="表示中の未参照ファイルをすべて選択" data-i18n="files.selectUnreferenced" data-i18n-title="files.selectUnreferencedTitle">未参照を全選択</button>
+                <button id="btn-clear-file-selection" class="btn btn-xs hidden" type="button" data-i18n="files.clearSelection">選択解除</button>
+              </div>
+            </div>
+          </div>
+          <div id="file-tree-container" class="pane-body tree-container"></div>
+        </div>
+      </div>
+
+      <div id="resizer-h" class="resizer-h" title="上下サイズ変更"></div>
+
+      <div id="detail-pane" class="pane detail-pane">
+        <!-- タブ1: ページ一覧 (下部: コンテンツ詳細) -->
+        <div id="left-pages-bottom" class="left-tab-panel">
+          <div class="pane-header">
+            <h2 id="detail-title" data-i18n="detail.title">コンテンツ詳細</h2>
+            <div id="detail-actions" class="pane-actions"></div>
+          </div>
+          <div id="detail-container" class="pane-body detail-container">
+            <div class="empty-state" data-i18n="detail.empty">左上のツリーからグループまたはコンテンツを選択してください。</div>
+          </div>
+        </div>
+
+        <!-- タブ2: ファイル一覧 (下部: 参照箇所一覧) -->
+        <div id="left-files-bottom" class="left-tab-panel hidden">
+          <div class="pane-header">
+            <div class="view-title-group">
+              <h2 id="file-refs-title" data-i18n="files.refsTitle">参照箇所一覧</h2>
+              <span id="file-refs-count" class="badge badge-muted hidden">0</span>
+            </div>
+            <div id="file-refs-actions" class="pane-actions"></div>
+          </div>
+          <div id="file-refs-container" class="pane-body detail-container">
+            <div class="empty-state" data-i18n="files.refsEmpty">上のツリーからファイルを選択すると、参照箇所を表示します。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="resizer-v" class="resizer-v" title="左右サイズ変更"></div>
+
+    <section id="right-col" class="right-col">
+      <!-- (1) 結合ページプレビュー -->
+      <div id="view-page" class="right-view">
+        <div class="pane-header">
+          <div class="view-title-group">
+            <button type="button" class="pane-sidebar-btn sidebar-expand-btn" data-sidebar-toggle aria-expanded="false" aria-label="階層ツリーを表示" title="階層ツリーの表示/非表示を切替 (Ctrl+B)" data-i18n-aria-label="sidebar.toggleTitle" data-i18n-title="sidebar.toggleTitle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="9" y1="3" x2="9" y2="21"/>
+                <polyline points="13 9 16 12 13 15"/>
+              </svg>
+            </button>
+            <h2 id="page-preview-title" data-i18n="page.title">ページプレビュー</h2>
+            <span id="page-preview-sub" class="sub-label"></span>
+          </div>
+          <div class="pane-actions">
+            <div class="segmented" id="viewport-switcher">
+              <button type="button" class="seg-btn active" data-width="100%" data-i18n="page.widthFull">全幅</button>
+              <button type="button" class="seg-btn" data-width="1200px">PC</button>
+              <button type="button" class="seg-btn" data-width="768px">Tablet</button>
+              <button type="button" class="seg-btn" data-width="390px">Mobile</button>
+            </div>
+            <button id="btn-toggle-merged-source" class="btn btn-xs" type="button" data-i18n="page.mergedSource">マージ後HTML</button>
+            <a id="link-open-preview" class="btn btn-xs" href="#" target="_blank" rel="noopener" data-i18n="page.openTab">別タブ</a>
+          </div>
+        </div>
+        <div id="page-ref-bar" class="file-path-bar hidden">
+          <span class="file-path-bar-label" data-i18n="page.refLabel">対象:</span>
+          <code id="page-ref-value" class="file-path-bar-value"></code>
+          <button id="btn-copy-page-ref" class="btn btn-xs file-copy-btn" type="button" title="AI 指示用のページ情報（サイト・グループ・コンテンツ ID）をコピー" data-i18n-title="page.copyRefTitle">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-i18n="asset.copyPath">コピー</span>
+          </button>
+        </div>
+        <div id="page-doc-title-bar" class="preview-title-bar">
+          <img id="page-doc-favicon" class="preview-title-favicon" src="/preview/favicon.svg" alt="" width="14" height="14">
+          <span class="preview-title-tag" data-i18n="preview.titleLabel">タイトル :</span>
+          <span id="page-doc-title" class="preview-title-text"></span>
+        </div>
+        <div class="preview-stage">
+          <iframe id="page-iframe" class="preview-iframe" title="結合ページプレビュー" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+          <pre id="merged-source" class="source-readonly hidden"></pre>
+          <div id="page-empty" class="empty-state hidden" data-i18n="page.empty">表示するページを選択してください。</div>
+        </div>
+      </div>
+
+      <!-- (2) 個別素材ファイル表示・編集 -->
+      <div id="view-asset" class="right-view hidden">
+        <div class="pane-header">
+          <div class="view-title-group">
+            <button type="button" class="pane-sidebar-btn sidebar-expand-btn" data-sidebar-toggle aria-expanded="false" aria-label="階層ツリーを表示" title="階層ツリーの表示/非表示を切替 (Ctrl+B)" data-i18n-aria-label="sidebar.toggleTitle" data-i18n-title="sidebar.toggleTitle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="9" y1="3" x2="9" y2="21"/>
+                <polyline points="13 9 16 12 13 15"/>
+              </svg>
+            </button>
+            <button id="btn-back-page" class="btn btn-xs" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+              </svg>
+              <span data-i18n="asset.backToPage">ページへ戻る</span>
+            </button>
+            <span id="asset-kind-badge" class="badge"></span>
+            <h2 id="asset-path-title" data-i18n="asset.file">ファイル</h2>
+            <span id="asset-dirty" class="dirty-dot hidden" title="未保存の変更があります" data-i18n="asset.dirty" data-i18n-title="asset.dirtyTitle">● 未保存</span>
+            <button id="asset-syntax-status" class="syntax-status-btn hidden" type="button" title="クリックで先頭エラー行へ移動"></button>
+          </div>
+          <div class="pane-actions">
+            <div class="segmented" id="asset-mode-tabs">
+              <button type="button" class="seg-btn active" data-mode="preview" data-i18n="asset.modePreview">プレビュー</button>
+              <button type="button" class="seg-btn" data-mode="source" data-i18n="asset.modeSource">ソース編集</button>
+              <button type="button" class="seg-btn" data-mode="split" data-i18n="asset.modeSplit">分割表示</button>
+            </div>
+            <button id="btn-asset-split-dir" class="btn btn-xs tree-expand-btn hidden" type="button" title="上下分割に切替" aria-label="上下分割に切替"></button>
+            <label id="asset-fit-toggle-wrap" class="checkbox-inline hidden" title="プレビューが狭い場合に全体が収まるよう自動縮小します" data-i18n-title="asset.fitWidthTitle">
+              <input id="chk-asset-fit" type="checkbox" checked> <span data-i18n="asset.fitWidth">幅に合わせる</span>
+            </label>
+            <label id="scroll-sync-toggle-wrap" class="checkbox-inline hidden" title="プレビューとコードの縦スクロールを比率で連動します" data-i18n-title="asset.scrollSyncTitle">
+              <input id="chk-scroll-sync" type="checkbox" checked> <span data-i18n="asset.scrollSync">スクロール連動</span>
+            </label>
+            <div id="invisibles-toggle-wrap" class="invisibles-group hidden">
+              <label class="checkbox-inline" title="改行マークを表示します" data-i18n-title="asset.invEolTitle">
+                <input id="chk-inv-eol" type="checkbox" checked> <span data-i18n="asset.invEol">改行</span>
+              </label>
+              <label class="checkbox-inline" title="半角スペース記号を表示します" data-i18n-title="asset.invSpaceTitle">
+                <input id="chk-inv-space" type="checkbox" checked> <span data-i18n="asset.invSpace">空白</span>
+              </label>
+              <label class="checkbox-inline" title="タブ記号を表示します" data-i18n-title="asset.invTabTitle">
+                <input id="chk-inv-tab" type="checkbox" checked> <span data-i18n="asset.invTab">タブ</span>
+              </label>
+            </div>
+            <label id="marker-toggle-wrap" class="checkbox-inline hidden">
+              <input id="chk-mgh-markers" type="checkbox" checked> <span data-i18n="asset.mghMarkers">mghタグ表示</span>
+            </label>
+            <button id="btn-save-asset" class="btn btn-xs btn-primary" type="button" data-i18n="asset.save">保存 (Ctrl+S)</button>
+          </div>
+        </div>
+        <div id="asset-path-bar" class="file-path-bar">
+          <span class="file-path-bar-label" data-i18n="asset.pathLabel">パス:</span>
+          <code id="asset-rel-path" class="file-path-bar-value"></code>
+          <button id="btn-copy-asset-path" class="btn btn-xs file-copy-btn" type="button" title="相対パスをクリップボードにコピー" data-i18n-title="asset.copyPathTitle">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-i18n="asset.copyPath">コピー</span>
+          </button>
+        </div>
+        <div id="asset-doctype-warn" class="banner banner-warn hidden"></div>
+        <div id="asset-stage" class="asset-stage mode-preview">
+          <div id="asset-preview-wrap" class="asset-preview-wrap">
+            <div id="asset-doc-title-bar" class="preview-title-bar">
+              <span class="preview-title-tag" data-i18n="preview.titleLabel">タイトル :</span>
+              <span id="asset-doc-title" class="preview-title-text"></span>
+              <span id="asset-zoom-badge" class="badge badge-muted hidden"></span>
+            </div>
+            <div id="asset-iframe-viewport" class="asset-iframe-viewport">
+              <iframe id="asset-iframe" class="preview-iframe" title="個別ファイルプレビュー" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+            </div>
+          </div>
+          <div id="resizer-asset-split" class="resizer-asset-split hidden" title="分割サイズ変更"></div>
+          <div class="asset-editor-wrap">
+            <div id="asset-ace-editor" class="ace-editor-host"></div>
+            <textarea id="asset-editor" class="code-editor hidden" spellcheck="false" placeholder="UTF-8 HTML ソース..." data-i18n-placeholder="asset.editorPlaceholder"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- (2b) 汎用ファイル閲覧ビュー（画像・読み取り専用テキスト・バイナリ情報） -->
+      <div id="view-file" class="right-view hidden">
+        <div class="pane-header">
+          <div class="view-title-group">
+            <button type="button" class="pane-sidebar-btn sidebar-expand-btn" data-sidebar-toggle aria-expanded="false" aria-label="階層ツリーを表示" title="階層ツリーの表示/非表示を切替 (Ctrl+B)" data-i18n-aria-label="sidebar.toggleTitle" data-i18n-title="sidebar.toggleTitle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="9" y1="3" x2="9" y2="21"/>
+                <polyline points="13 9 16 12 13 15"/>
+              </svg>
+            </button>
+            <button id="btn-file-back-page" class="btn btn-xs" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+              </svg>
+              <span data-i18n="asset.backToPage">ページへ戻る</span>
+            </button>
+            <span id="file-view-badge" class="badge badge-muted"></span>
+            <h2 id="file-view-title" data-i18n="asset.file">ファイル</h2>
+            <span id="file-view-meta" class="sub-label"></span>
+          </div>
+          <div class="pane-actions">
+            <button id="btn-file-open-config" class="btn btn-xs btn-primary hidden" type="button" data-i18n="files.openInConfig">設定管理で開く</button>
+          </div>
+        </div>
+        <div id="file-view-path-bar" class="file-path-bar">
+          <span class="file-path-bar-label" data-i18n="asset.pathLabel">パス:</span>
+          <code id="file-view-rel-path" class="file-path-bar-value"></code>
+          <button id="btn-copy-file-path" class="btn btn-xs file-copy-btn" type="button" title="相対パスをクリップボードにコピー" data-i18n-title="asset.copyPathTitle">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-i18n="asset.copyPath">コピー</span>
+          </button>
+        </div>
+        <div id="file-view-warn" class="banner banner-warn hidden"></div>
+        <div class="file-view-stage">
+          <div id="file-view-image-wrap" class="file-image-wrap hidden">
+            <div class="file-image-canvas">
+              <img id="file-view-img" src="" alt="">
+            </div>
+            <div id="file-view-image-meta" class="file-image-meta"></div>
+          </div>
+          <div id="file-view-ace" class="ace-editor-host hidden"></div>
+          <pre id="file-view-text" class="source-readonly hidden"></pre>
+          <div id="file-view-binary" class="empty-state hidden"></div>
+        </div>
+      </div>
+
+      <!-- (3) 分離設定画面（2種別タブ） -->
+      <div id="view-config" class="right-view hidden">
+        <div class="pane-header">
+          <div class="view-title-group">
+            <button type="button" class="pane-sidebar-btn sidebar-expand-btn" data-sidebar-toggle aria-expanded="false" aria-label="階層ツリーを表示" title="階層ツリーの表示/非表示を切替 (Ctrl+B)" data-i18n-aria-label="sidebar.toggleTitle" data-i18n-title="sidebar.toggleTitle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="9" y1="3" x2="9" y2="21"/>
+                <polyline points="13 9 16 12 13 15"/>
+              </svg>
+            </button>
+            <h2 id="config-title" data-i18n="config.title">設定管理</h2>
+            <span id="config-path-label" class="sub-label"></span>
+            <span id="config-dirty" class="dirty-dot hidden" data-i18n="asset.dirty" data-i18n-title="asset.dirtyTitle">● 未保存</span>
+          </div>
+          <div class="pane-actions">
+            <button id="btn-config-reset" class="btn btn-xs" type="button" data-i18n="config.reset">変更を破棄</button>
+            <button id="btn-config-save" class="btn btn-xs btn-primary" type="button" data-i18n="config.save">設定を保存</button>
+          </div>
+        </div>
+        <div id="config-scope-tabs" class="config-scope-tabs">
+          <button type="button" class="scope-tab active" data-scope="site" data-i18n="config.scopeSite">サイト固有 (mghsite.json)</button>
+          <button type="button" class="scope-tab" data-scope="studio" data-i18n="config.scopeStudio">mghstudio (mghstudio.json)</button>
+        </div>
+        <div id="config-scope-desc" class="config-scope-desc"></div>
+        <div id="config-errors" class="banner banner-error hidden"></div>
+        <div id="config-container" class="pane-body config-container"></div>
+      </div>
+
+      <!-- (4) リリースコンフィグセット管理・パッケージ作成 -->
+      <div id="view-release" class="right-view hidden">
+        <div class="pane-header">
+          <div class="view-title-group">
+            <button type="button" class="pane-sidebar-btn sidebar-expand-btn" data-sidebar-toggle aria-expanded="false" aria-label="階層ツリーを表示" title="階層ツリーの表示/非表示を切替 (Ctrl+B)" data-i18n-aria-label="sidebar.toggleTitle" data-i18n-title="sidebar.toggleTitle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="9" y1="3" x2="9" y2="21"/>
+                <polyline points="13 9 16 12 13 15"/>
+              </svg>
+            </button>
+            <h2 id="release-title" data-i18n="release.title">リリース管理</h2>
+            <span id="release-path-label" class="sub-label"></span>
+            <span id="release-dirty" class="dirty-dot hidden" data-i18n="asset.dirty">● 未保存</span>
+          </div>
+          <div class="pane-actions">
+            <button id="btn-release-new" class="btn btn-xs" type="button">+ 新規セット</button>
+            <button id="btn-release-dup" class="btn btn-xs" type="button">複製</button>
+            <button id="btn-release-delete" class="btn btn-xs btn-danger-outline" type="button">削除</button>
+            <button id="btn-release-save" class="btn btn-xs btn-primary" type="button">保存</button>
+            <button id="btn-release-build" class="btn btn-xs btn-success" type="button">リリースパッケージ作成</button>
+          </div>
+        </div>
+        <div id="release-errors" class="banner banner-error hidden"></div>
+        <div class="pane-body release-layout">
+          <aside class="release-sidebar">
+            <div class="release-sidebar-title">リリースコンフィグセット</div>
+            <div id="release-list" class="release-list"></div>
+          </aside>
+          <div class="release-editor">
+            <div id="release-form-container"></div>
+            <section id="release-build-result" class="config-card hidden">
+              <div class="config-card-header">パッケージ作成結果</div>
+              <div id="release-build-body" class="release-build-body"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 診断パネル（ドロワー） -->
+  <aside id="diag-drawer" class="diag-drawer hidden">
+    <div class="pane-header">
+      <h2 data-i18n="diag.title">整合性チェック結果 (check -gcr)</h2>
+      <div class="pane-actions">
+        <button id="btn-run-check" class="btn btn-xs btn-primary" type="button" data-i18n="diag.recheck">再チェック</button>
+        <button id="btn-close-diag" class="btn btn-xs" type="button" data-i18n="diag.close">閉じる</button>
+      </div>
+    </div>
+    <div id="diag-summary" class="diag-summary"></div>
+    <div id="diag-list" class="pane-body diag-list"></div>
+  </aside>
+
+  <!-- サイト新規作成モーダル -->
+  <div id="modal-new-site" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-new-site-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-new-site-title" data-i18n="modal.newSiteTitle">新しいサイトを作成</h3>
+        <button id="btn-close-new-site" class="btn btn-xs" type="button" aria-label="閉じる" data-i18n-aria-label="modal.close">×</button>
+      </div>
+      <form id="form-new-site" class="modal-body">
+        <div id="new-site-error" class="banner banner-error hidden"></div>
+        <div class="form-row">
+          <label for="input-new-site-name"><span data-i18n="modal.siteNameLabel">サイト名（フォルダ名）</span> <span class="badge badge-muted" data-i18n="modal.required">必須</span></label>
+          <input id="input-new-site-name" class="input" type="text" required pattern="[A-Za-z0-9._-]+" placeholder="例: blog, portfolio" data-i18n-placeholder="modal.siteNamePlaceholder" autocomplete="off">
+          <div class="field-hint" data-i18n="modal.siteNameHint">半角英数字・ハイフン（-）・アンダースコア（_）・ドット（.）が使えます。</div>
+        </div>
+        <div class="form-row">
+          <label for="input-new-site-title" data-i18n="modal.siteTitleLabel">サイトタイトル（任意）</label>
+          <input id="input-new-site-title" class="input" type="text" placeholder="例: 技術ブログ（省略時はサンプルサイト）" data-i18n-placeholder="modal.siteTitlePlaceholder" autocomplete="off">
+        </div>
+        <div class="modal-path-preview">
+          <span data-i18n="modal.destPath">作成先:</span>
+          <code id="new-site-path-preview">-</code>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-new-site" class="btn btn-sm" type="button" data-i18n="modal.cancel">キャンセル</button>
+          <button id="btn-submit-new-site" class="btn btn-sm btn-primary" type="submit" data-i18n="modal.createAndOpen">作成して開く</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- サイト削除確認モーダル -->
+  <div id="modal-delete-site" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-delete-site-title">
+    <div class="modal-card">
+      <div class="modal-header modal-header-danger">
+        <h3 id="modal-delete-site-title" data-i18n="modal.deleteSiteTitle">サイト削除の確認</h3>
+        <button id="btn-close-delete-site" class="btn btn-xs" type="button" aria-label="閉じる" data-i18n-aria-label="modal.close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-site-message" class="modal-confirm-lead"></p>
+        <div class="modal-warn-box">
+          <div class="modal-warn-title" data-i18n="modal.irreversible">この操作は元に戻せません</div>
+          <p class="modal-warn-desc" data-i18n="modal.deleteSiteDesc">対象サイトのフォルダ配下（conf/・contents/・template/・runtime/ 等）のファイルがすべて完全に削除されます。</p>
+          <dl class="modal-target-meta">
+            <dt data-i18n="modal.metaSiteName">サイト名</dt><dd id="delete-site-name">-</dd>
+            <dt data-i18n="modal.metaTitle">タイトル</dt><dd id="delete-site-title">-</dd>
+            <dt data-i18n="modal.metaDeletePath">削除対象パス</dt><dd><code id="delete-site-path">-</code></dd>
+          </dl>
+        </div>
+        <p id="delete-site-next-info" class="field-hint"></p>
+        <div id="delete-site-error" class="banner banner-error hidden"></div>
+        <div class="modal-footer">
+          <button id="btn-cancel-delete-site" class="btn btn-sm" type="button" data-i18n="modal.cancel">キャンセル</button>
+          <button id="btn-confirm-delete-site" class="btn btn-sm btn-danger" type="button" data-i18n="modal.executeDelete">削除を実行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新規ファイル作成モーダル -->
+  <div id="modal-new-file" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-new-file-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-new-file-title" data-i18n="modal.newFileTitle">新規ファイル作成</h3>
+        <button id="btn-close-new-file" class="btn btn-xs" type="button" aria-label="閉じる" data-i18n-aria-label="modal.close">×</button>
+      </div>
+      <form id="form-new-file" class="modal-body">
+        <div id="new-file-error" class="banner banner-error hidden"></div>
+        <div class="form-field">
+          <label for="select-new-file-template" data-i18n="modal.fileTemplateLabel">テンプレート種別</label>
+          <select id="select-new-file-template" class="select">
+            <option value="html_content" data-i18n="modal.tplHtmlContent">HTML（本文コンテント）</option>
+            <option value="html_template" data-i18n="modal.tplHtmlTemplate">HTML（ページテンプレート）</option>
+            <option value="html_banner" data-i18n="modal.tplHtmlBanner">HTML（ローテーションバナー）</option>
+            <option value="css" data-i18n="modal.tplCss">CSS（スタイルシート）</option>
+            <option value="js" data-i18n="modal.tplJs">JS（JavaScript）</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="input-new-file-dir" data-i18n="modal.fileDirLabel">作成先フォルダ（サイト内相対パス）</label>
+          <input id="input-new-file-dir" class="input" type="text" list="datalist-site-dirs" placeholder="例: contents/guide" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="input-new-file-name"><span data-i18n="modal.fileNameLabel">ファイル名</span> <span class="badge badge-muted" data-i18n="modal.required">必須</span></label>
+          <input id="input-new-file-name" class="input" type="text" required placeholder="例: sample.html" autocomplete="off">
+          <div class="field-hint" data-i18n="modal.fileNameHint">拡張子を省略した場合はテンプレート種別に合わせて自動補完されます。</div>
+        </div>
+        <div class="form-field">
+          <label for="input-new-file-title" data-i18n="modal.fileTitleLabel">タイトル / コメント見出し（任意）</label>
+          <input id="input-new-file-title" class="input" type="text" placeholder="例: はじめに" autocomplete="off">
+        </div>
+        <div class="modal-path-preview">
+          <span data-i18n="modal.destPath">作成先:</span>
+          <code id="new-file-path-preview">-</code>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-new-file" class="btn btn-sm" type="button" data-i18n="modal.cancel">キャンセル</button>
+          <button id="btn-submit-new-file" class="btn btn-sm btn-primary" type="submit" data-i18n="modal.createAndOpen">作成して開く</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ファイル削除確認モーダル（複数対応） -->
+  <div id="modal-delete-files" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-delete-files-title">
+    <div class="modal-card">
+      <div class="modal-header modal-header-danger">
+        <h3 id="modal-delete-files-title" data-i18n="modal.deleteFilesTitle">ファイル削除の確認</h3>
+        <button id="btn-close-delete-files" class="btn btn-xs" type="button" aria-label="閉じる" data-i18n-aria-label="modal.close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-files-message" class="modal-confirm-lead"></p>
+        <div id="delete-files-ref-warn" class="banner banner-warn hidden"></div>
+        <div class="modal-warn-box">
+          <div class="modal-warn-title" data-i18n="modal.irreversible">この操作は元に戻せません</div>
+          <ul id="delete-files-list" class="delete-files-list"></ul>
+        </div>
+        <div id="delete-files-error" class="banner banner-error hidden"></div>
+        <div class="modal-footer">
+          <button id="btn-cancel-delete-files" class="btn btn-sm" type="button" data-i18n="modal.cancel">キャンセル</button>
+          <button id="btn-confirm-delete-files" class="btn btn-sm btn-danger" type="button" data-i18n="modal.executeDelete">削除を実行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 構文エラー警告確認モーダル（そのまま保存可能） -->
+  <div id="modal-syntax-warn" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-syntax-warn-title">
+    <div class="modal-card">
+      <div class="modal-header modal-header-warn">
+        <h3 id="modal-syntax-warn-title" data-i18n="modal.syntaxWarnTitle">構文エラーが検出されています</h3>
+        <button id="btn-close-syntax-warn" class="btn btn-xs" type="button" aria-label="閉じる" data-i18n-aria-label="modal.close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="syntax-warn-message" class="modal-confirm-lead" data-i18n="modal.syntaxWarnLead">書式チェックでエラーが見つかりましたが、そのまま保存することもできます。</p>
+        <ul id="syntax-warn-list" class="syntax-warn-list"></ul>
+        <div class="modal-footer">
+          <button id="btn-cancel-syntax-warn" class="btn btn-sm" type="button" data-i18n="modal.backToEdit">編集に戻る</button>
+          <button id="btn-confirm-force-save" class="btn btn-sm btn-warn" type="button" data-i18n="modal.saveAnyway">警告を無視して保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 汎用確認モーダル（VS Code Simple Browser でも動作するよう window.confirm() を置換） -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-card">
+      <div id="modal-confirm-header" class="modal-header">
+        <h3 id="modal-confirm-title">確認</h3>
+        <button id="btn-close-confirm" class="btn btn-xs" type="button" aria-label="閉じる" data-i18n-aria-label="modal.close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-message" class="modal-confirm-lead"></p>
+        <div class="modal-footer">
+          <button id="btn-cancel-confirm" class="btn btn-sm" type="button" data-i18n="modal.cancel">キャンセル</button>
+          <button id="btn-ok-confirm" class="btn btn-sm btn-primary" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="datalist-templates"></datalist>
+  <datalist id="datalist-contents"></datalist>
+  <datalist id="datalist-site-dirs"></datalist>
+
+  <script src="/assets/vendor/ace/ace.js"></script>
+  <script src="/assets/i18n.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

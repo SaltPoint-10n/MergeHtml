@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 4: Access Counter &amp; Report (ACCESS)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:ACCESS type="..." --&gt;</code> renders total, yesterday, and today access counters (<code>type="count"</code>) as well as cumulative access ranking tables (<code>type="report"</code>).
+</p>
+
+<h2>Attribute Reference by <code>type</code></h2>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>Optional Attributes (Default)</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>count</code></td>
+      <td><code>range</code> (<code>"total"</code> / <code>"yesterday"</code> / <code>"today"</code>)</td>
+      <td>Displays hit counts formatted according to <code>counter</code> in <code>mghsite.json</code> (zero-padding and comma separators). Renders 0 in static output.</td>
+    </tr>
+    <tr>
+      <td><code>report</code></td>
+      <td><code>days</code> (<code>1</code>), <code>top</code> (<code>1</code>), <code>view</code> (<code>"content_only"</code> / <code>"simple"</code> / <code>"simple2"</code> / <code>"detail"</code>), <code>title</code> (<code>"0"</code> / <code>"1"</code>), <code>pageids</code> (<code>"*"</code>), <code>contentids</code> (<code>""</code>)</td>
+      <td>Displays the top <code>top</code> entries from cumulative logs over <code>days</code> days. <code>pageids</code> / <code>contentids</code> support <code>"*"</code> (distinguish all), <code>""</code> (merge/exclude), or comma-separated IDs (including <code>${pageid}</code> / <code>${contentid}</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/trophy.svg" alt="">
+  1. Access Counter (type="count")
+</h2>
+<pre><code>Total:     &lt;!-- mgh:ACCESS type="count" range="total" --&gt;
+Yesterday: &lt;!-- mgh:ACCESS type="count" range="yesterday" --&gt;
+Today:     &lt;!-- mgh:ACCESS type="count" range="today" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>range="total"</dt><dd><!-- mgh:ACCESS type="count" range="total" --></dd></div>
+    <div class="value-preview-item"><dt>range="yesterday"</dt><dd><!-- mgh:ACCESS type="count" range="yesterday" --></dd></div>
+    <div class="value-preview-item"><dt>range="today"</dt><dd><!-- mgh:ACCESS type="count" range="today" --></dd></div>
+  </dl>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/book.svg" alt="">
+  2. Access Ranking (type="report")
+</h2>
+<pre><code>&lt;!-- Default (pageids="*" contentids=""): merge contentids per page --&gt;
+&lt;!-- mgh:ACCESS type="report" days="1" top="5" view="simple" title="1" --&gt;
+
+&lt;!-- Filter to current page's contentid --&gt;
+&lt;!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="${contentid}" --&gt;
+
+&lt;!-- Distinguish every (pageid, contentid) --&gt;
+&lt;!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="*" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <p><strong>view="simple" title="1" (default: merged per pageid):</strong></p>
+  <!-- mgh:ACCESS type="report" days="1" top="5" view="simple" title="1" -->
+  <p style="margin-top:12px;"><strong>view="detail" title="1" contentids="${contentid}" (current language only):</strong></p>
+  <!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="${contentid}" -->
+  <p style="margin-top:12px;"><strong>view="detail" title="1" contentids="*" (all contentids distinguished):</strong></p>
+  <!-- mgh:ACCESS type="report" days="1" top="5" view="detail" title="1" contentids="*" -->
+  <p style="font-size:0.85rem;color:#64748b;margin-top:8px;">* When <code>access_report.dat</code> has not been generated yet, only the header row is displayed. If <code>site.writeState</code> in <code>mghsite.json</code> is <code>false</code>, counter increments and access aggregation are disabled (read-only display of saved data).</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

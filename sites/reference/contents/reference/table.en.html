@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Management Table (mghtable.json)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>sites/&lt;site-name&gt;/conf/mghtable.json</code> is a UTF-8 (without BOM) JSON file that describes a site's menu hierarchy (<code>groups</code>) and page definitions (<code>pages</code>). The array order of <code>pages</code> determines the menu order within the same group as well as the previous/next page order (<code>&lt;!-- mgh:MENU type="page" --&gt;</code>). Inside each page, the <code>contents</code> map can register one or more content patterns keyed by <code>contentid</code>.
+</p>
+
+<h2>Basic Structure</h2>
+<pre><code>{
+  "version": "2.0.0",
+  "groups": [
+    {
+      "level": 0,
+      "parent": "",
+      "groupid": "root",
+      "caption": "Top",
+      "url": "&lt;!-- mgh:CONTENT type='url' target='top' --&gt;",
+      "target": "_top"
+    },
+    {
+      "level": 1,
+      "parent": "root",
+      "groupid": "guide",
+      "caption": "Getting Started",
+      "option": {
+        "menuDropdown": true,
+        "menuBarPages": true,
+        "groupMenuPages": false
+      },
+      "width": 110,
+      "url": "&lt;!-- mgh:CONTENT type='url' target='guide_overview' --&gt;",
+      "target": "_top"
+    }
+  ],
+  "pages": [
+    {
+      "groupid": "guide",
+      "pageid": "guide_overview",
+      "template": "${template}/doc.html",
+      "option": {
+        "hideInMenu": false
+      },
+      "width": 220,
+      "contents": {
+        "ja": {
+          "caption": "Merge HTML とは？",
+          "default": true,
+          "content1": "contents/guide/overview.ja.html",
+          "lastupd": "2026/12/11"
+        },
+        "en": {
+          "caption": "What is Merge HTML?",
+          "content1": "contents/guide/overview.en.html",
+          "lastupd": "2026/12/11"
+        }
+      }
+    }
+  ]
+}</code></pre>
+
+<h2>Group Definition Keys (<code>groups</code>)</h2>
+<p>
+  Place <code>level: 0</code> / <code>groupid: "root"</code> first, and list all subsequent groups in depth-first order (descendants immediately following their parent).
+</p>
+<table>
+  <colgroup>
+    <col style="width: 210px;">
+    <col style="width: 120px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Required</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>level</code></td>
+      <td style="white-space: nowrap;">Required</td>
+      <td>Depth from root (<code>0</code> is only for <code>root</code>, <code>1</code> for menu bar items, <code>2</code> and deeper are parent's <code>level + 1</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>groupid</code></td>
+      <td style="white-space: nowrap;">Required</td>
+      <td>Unique ASCII alphanumeric identifier for the group.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>parent</code></td>
+      <td style="white-space: nowrap;">Required except <code>root</code></td>
+      <td><code>groupid</code> of the immediate parent group (<code>""</code> for <code>root</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>caption</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Display name used in the menu bar, breadcrumbs, and <code>&lt;!-- mgh:GROUP type="value" key="caption" --&gt;</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>option</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>
+        Boolean object (omitted keys default to <code>false</code>; only strict <code>true</code> / <code>false</code> values are allowed; legacy numeric bitmasks are not supported):<br>
+        <code>menuDropdown</code>: Enable dropdown in the menu bar<br>
+        <code>menuBarPages</code>: Show member pages in the menu bar<br>
+        <code>groupMenuPages</code>: Show member pages in the group menu
+      </td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>width</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Button width in the menu bar (px).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>url</code> / <code>target</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Link target URL for the group (supports <code>&lt;!-- mgh:CONTENT type='url' target='...' --&gt;</code> with either <code>"</code> or <code>'</code>) and HTML target attribute (e.g., <code>_top</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>contents</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Map of <code>contentid</code> (e.g., <code>"en"</code>, <code>"ja"</code>) to per-pattern group attributes (<code>caption</code>, <code>width</code>, custom keys). Automatically matched against the active page's resolved <code>contentid</code> for menus, breadcrumbs, and <code>mgh:GROUP</code> (no <code>default</code> key needed).</td>
+    </tr>
+    <tr>
+      <td>Custom keys (e.g., <code>subtitle</code>)</td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>You can define arbitrary custom keys and reference them with <code>&lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Page Definition Keys (<code>pages</code>)</h2>
+<table>
+  <colgroup>
+    <col style="width: 210px;">
+    <col style="width: 120px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Required</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>groupid</code></td>
+      <td style="white-space: nowrap;">Required</td>
+      <td><code>groupid</code> of the group this page belongs to.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>pageid</code></td>
+      <td style="white-space: nowrap;">Required</td>
+      <td>Unique ASCII alphanumeric identifier for the page. Maps to <code>/&lt;endpoint&gt;/&lt;pageid&gt;</code> (or <code>/&lt;pageid&gt;/&lt;contentid&gt;</code>) on the web, and <code>&lt;pageid&gt;.html</code> (and <code>&lt;pageid&gt;/&lt;contentid&gt;.html</code>) in static output (path separators and OS-reserved names are disallowed).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>template</code></td>
+      <td style="white-space: nowrap;">Required</td>
+      <td>Path to the template HTML file (e.g., <code>${template}/doc.html</code>). Shared across all content patterns in the page.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>option</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Boolean object (only strict <code>true</code> / <code>false</code> values are allowed). Setting <code>{ "hideInMenu": true }</code> hides the page from menu lists (it remains accessible via direct URL and previous/next page navigation).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>width</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Width of page items displayed inside menu bar dropdowns (px, default <code>200</code>). Can be overridden per content pattern.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>contents</code></td>
+      <td style="white-space: nowrap;">Required (1 or more)</td>
+      <td>Map of content patterns keyed by <code>contentid</code> (e.g., <code>"ja"</code>, <code>"en"</code>). See the table below for details.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Content Pattern Keys (<code>pages[].contents.&lt;contentid&gt;</code>)</h2>
+<table>
+  <colgroup>
+    <col style="width: 210px;">
+    <col style="width: 120px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Required</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>caption</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Display name used in menus, previous/next links, rankings, and headings.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>default</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Marks the pattern with <code>true</code> as the default content when <code>contentid</code> is omitted (at most 1 per page). If omitted on all patterns, the first key in the <code>contents</code> map becomes the default.</td>
+    </tr>
+    <tr>
+      <td><code>content1</code>, <code>content2</code>, <code>banner1</code> ...</td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Paths to body or partial HTML files. Key names correspond to template tags such as <code>&lt;!-- mgh:CONTENT type="body" key="content1" --&gt;</code> and <code>title="content1"</code>.</td>
+    </tr>
+    <tr>
+      <td>Custom keys (e.g., <code>lastupd</code>)</td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Add arbitrary metadata freely and output it HTML-escaped with <code>&lt;!-- mgh:CONTENT type="value" key="lastupd" --&gt;</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">Validation After Editing</p>
+  <p>After editing <code>mghtable.json</code>, run <code>check -gcr</code> to verify groups, pages, content patterns, referenced files, and parent-child hierarchy integrity.</p>
+  <pre><code># Portable ZIP edition (Windows / macOS)
+.\bin\mghtool.bat check -gcr --site=.\sites\reference
+./bin/mghtool check -gcr --site=./sites/reference</code></pre>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

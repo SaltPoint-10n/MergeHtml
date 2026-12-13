@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Form (mgh:FORM)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:FORM ... --&gt;</code> expands HTML form controls with session-level state persistence and cross-page sharing, as well as safe display of stored values (<code>type="value"</code>). Because values are stored in HTML5 <strong><code>sessionStorage</code></strong> (client-side only, approx. 5 MB capacity), it works identically in both dynamic serving (<code>mghserver</code> / <code>mghstudio</code>) and static HTML builds (<code>mghtool merge</code>).
+</p>
+
+<h2>Common Attributes (All <code>type</code> Values)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th style="white-space: nowrap; text-align: center; min-width: 4em;">Req.</th>
+      <th>Default / Allowed Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>name</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Field identifier string</td>
+      <td>Identifier for the form field and its stored key.</td>
+    </tr>
+    <tr>
+      <td><code>state</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Any identifier (legacy alias: <code>key</code>; default: <code>page:&lt;contentid&gt;</code>)</td>
+      <td>State bucket ID. Specifying the same <code>state</code> across multiple pages shares input values between those pages.</td>
+    </tr>
+    <tr>
+      <td><code>id</code> / <code>class</code> / <code>disabled</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>id</code> (alias: <code>html_id</code>), CSS class, boolean</td>
+      <td>Applicable to all input controls other than <code>type="value"</code>. Inline <code>on*</code> event attributes are stripped for security.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Attributes by <code>type</code></h2>
+<table>
+  <colgroup>
+    <col style="width: 175px;">
+    <col style="width: 108px;">
+    <col style="width: 29%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th style="white-space: nowrap; text-align: center;">Required</th>
+      <th>Key Specific Attributes (Default)</th>
+      <th>Rendered Output</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;input&gt;</code> types:<br><code>text</code> (default), <code>number</code>, <code>email</code>, <code>url</code>, <code>tel</code>, <code>date</code>, <code>time</code>, <code>month</code>, <code>week</code>, <code>datetime-local</code>, <code>color</code>, <code>range</code>, <code>search</code>, <code>hidden</code>, <code>password</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code> (<code>""</code>), <code>placeholder</code>, <code>maxlength</code>, <code>minlength</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>size</code>, <code>pattern</code>, <code>autocomplete</code>, <code>required</code>, <code>readonly</code></td>
+      <td>Outputs a state-persistent <code>&lt;input&gt;</code> element.</td>
+    </tr>
+    <tr>
+      <td><code>checkbox</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code> (<code>"1"</code>), <code>checked</code> (<code>false</code>), <code>label</code> (<code>""</code>), <code>required</code></td>
+      <td>Wraps the checkbox in <code>&lt;label class="mgh-checkbox-label"&gt;</code> when <code>label</code> is specified. Unchecked states are also explicitly saved on submit.</td>
+    </tr>
+    <tr>
+      <td><code>radio</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code> (<code>""</code>), <code>checked</code> (<code>false</code>), <code>label</code> (<code>""</code>), <code>required</code></td>
+      <td>Wraps the radio button in <code>&lt;label class="mgh-radio-label"&gt;</code> when <code>label</code> is specified.</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>options</code> (<code>"v1:Label 1,v2:Label 2"</code> or JSON array / object), <code>value</code>, <code>multiple</code> (<code>false</code>), <code>size</code>, <code>required</code></td>
+      <td>Outputs a <code>&lt;select&gt;</code> element (supports multi-select with <code>multiple="true"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>options</code> (same format as <code>select</code>), <code>value</code> (comma-separated default selection), <code>size</code> (<code>4</code>), <code>required</code></td>
+      <td>Outputs a multi-select list box (<code>&lt;select multiple&gt;</code>).</td>
+    </tr>
+    <tr>
+      <td><code>textarea</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code> (<code>""</code>), <code>rows</code>, <code>cols</code>, <code>placeholder</code>, <code>maxlength</code>, <code>required</code>, <code>readonly</code></td>
+      <td>Outputs an HTML-escaped <code>&lt;textarea&gt;</code> element.</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>default</code> (alias: <code>value</code>; default <code>""</code>), <code>separator</code> (<code>", "</code>), <code>multiline</code> (<code>false</code>)</td>
+      <td>Outputs <code>&lt;span data-mgh-value="1"&gt;</code>, and <code>mghform.js</code> populates the stored value via <strong><code>textContent</code> (XSS-safe)</strong>. Array values are joined with <code>separator</code>; when <code>multiline="true"</code> is set, multi-line text such as from <code>textarea</code> is displayed with line breaks preserved (<code>white-space: pre-wrap</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;form&gt;
+  &lt;p&gt;Name: &lt;!-- mgh:FORM type="text" state="profile" name="user" placeholder="Jane Doe" required="true" --&gt;&lt;/p&gt;
+  &lt;p&gt;Plan: &lt;!-- mgh:FORM type="select" state="profile" name="plan" options="free:Free,pro:Pro" value="free" --&gt;&lt;/p&gt;
+  &lt;p&gt;Notes:&lt;br&gt;&lt;!-- mgh:FORM type="textarea" state="profile" name="memo" rows="3" cols="40" placeholder="Multi-line notes" --&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;!-- mgh:FORM type="checkbox" state="profile" name="agree" value="yes" label="I agree to the terms" --&gt;&lt;/p&gt;
+  &lt;button type="submit"&gt;Save&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- Display stored values (also readable from another page using the same state="profile") --&gt;
+&lt;p&gt;Registered Name: &lt;!-- mgh:FORM type="value" state="profile" name="user" default="Not entered" --&gt;&lt;/p&gt;
+&lt;p&gt;Notes: &lt;!-- mgh:FORM type="value" state="profile" name="memo" default="(none)" multiline="true" --&gt;&lt;/p&gt;</code></pre>
+
+<h2><code>sessionStorage</code> Persistence, Behavior, and Security</h2>
+<ul>
+  <li><strong>Client-only session persistence (no cookies or server storage required)</strong> — Pages containing <code>mgh:FORM</code> (controls or <code>type="value"</code>) automatically receive the built-in <code>./mghform.js</code> right before <code>&lt;/body&gt;</code>. Values are saved to the browser's <strong><code>sessionStorage</code></strong> (scoped per site, approx. 5 MB capacity), shared across page navigations within the same tab, and automatically cleared when the tab is closed.</li>
+  <li><strong>Submit behavior</strong> — Submitting on the same page (or with <code>action</code> omitted) updates all <code>type="value"</code> elements on screen immediately without a page reload. When another page is specified in <code>action</code>, values are saved before navigating to that URL and automatically restored on the destination page.</li>
+  <li><strong>Works in static HTML builds</strong> — During <code>mghtool merge</code>, <code>./mghform.js</code> is automatically copied to the output directory, so form persistence and cross-page sharing work without any server.</li>
+  <li><strong>Security considerations</strong> — Values written to <code>type="value"</code> use <code>textContent</code> exclusively for XSS safety. Values from <code>type="password"</code> fields are excluded from <code>sessionStorage</code> saving and restoration.</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

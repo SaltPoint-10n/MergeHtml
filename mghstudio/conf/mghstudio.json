@@ -1,0 +1,27 @@
+{
+  "configVer": "2.0.0",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5173,
+    "autoPort": true,
+    "openBrowser": false
+  },
+  "watch": {
+    "intervalMs": 250,
+    "debounceMs": 200
+  },
+  "workspace": {
+    "sitesDir": "../../sites",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${docRoot}/runtime/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}

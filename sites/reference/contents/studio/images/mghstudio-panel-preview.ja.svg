@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-label="右ペイン：ページプレビューパネルの画面イメージ">
+  <defs>
+    <style>
+      .ui { font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Courier New", monospace; }
+    </style>
+    <filter id="sh-prev" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="390" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g filter="url(#sh-prev)">
+    <rect x="18" y="16" width="844" height="358" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+
+    <!-- パネルヘッダー -->
+    <path d="M 26 16 H 854 Q 862 16 862 24 V 52 H 18 V 24 Q 18 16 26 16 Z" fill="#f8fafc"/>
+    <line x1="18" y1="52" x2="862" y2="52" stroke="#e2e8f0"/>
+    <text x="32" y="38" class="ui" font-size="12.5" font-weight="700" fill="#0f172a">ページプレビュー</text>
+    <text x="148" y="38" class="mono" font-size="10.5" fill="#64748b">studio_editing</text>
+
+    <!-- ビューポート切替＋ボタン群 -->
+    <rect x="466" y="24" width="204" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="466" y="24" width="48" height="21" rx="4" fill="#2563eb"/>
+    <text x="490" y="38" text-anchor="middle" class="ui" font-size="10" font-weight="600" fill="#ffffff">全幅</text>
+    <text x="538" y="38" text-anchor="middle" class="ui" font-size="10" fill="#475569">PC</text>
+    <text x="588" y="38" text-anchor="middle" class="ui" font-size="10" fill="#475569">Tablet</text>
+    <text x="642" y="38" text-anchor="middle" class="ui" font-size="10" fill="#475569">Mobile</text>
+
+    <rect x="678" y="24" width="102" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="729" y="38" text-anchor="middle" class="ui" font-size="10" fill="#334155">マージ後HTML</text>
+
+    <rect x="786" y="24" width="64" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="818" y="38" text-anchor="middle" class="ui" font-size="10" fill="#334155">別タブ ↗</text>
+
+    <!-- 対象ページ情報バー -->
+    <rect x="18" y="52" width="844" height="28" fill="#f1f5f9"/>
+    <line x1="18" y1="80" x2="862" y2="80" stroke="#e2e8f0"/>
+    <text x="32" y="70" class="ui" font-size="10" font-weight="600" fill="#64748b">対象:</text>
+    <text x="66" y="70" class="mono" font-size="10" fill="#0f172a">site=sites/reference group=studio content=studio_editing</text>
+    <rect x="794" y="57" width="56" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="822" y="69.5" text-anchor="middle" class="ui" font-size="9.5" fill="#334155">コピー</text>
+
+    <!-- タイトルバー -->
+    <rect x="18" y="80" width="844" height="26" fill="#ffffff"/>
+    <line x1="18" y1="106" x2="862" y2="106" stroke="#e2e8f0"/>
+    <rect x="32" y="86" width="14" height="14" rx="3" fill="#2563eb"/>
+    <text x="54" y="97" class="ui" font-size="10" font-weight="600" fill="#64748b">タイトル :</text>
+    <text x="108" y="97" class="ui" font-size="10.5" fill="#0f172a">ツリー編集・プレビュー・設定管理 — Merge HTML リファレンス</text>
+
+    <!-- iframe 結合プレビュー領域 -->
+    <rect x="30" y="116" width="820" height="246" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <!-- サイトヘッダー＆検索ボックス -->
+    <rect x="42" y="126" width="796" height="36" rx="4" fill="#1e293b"/>
+    <text x="56" y="149" class="ui" font-size="12" font-weight="700" fill="#f8fafc">Merge HTML リファレンス</text>
+    <rect x="656" y="133" width="124" height="22" rx="4" fill="#ffffff"/>
+    <text x="666" y="148" class="ui" font-size="9.5" fill="#94a3b8">サイト内検索...</text>
+    <rect x="784" y="133" width="44" height="22" rx="4" fill="#2563eb"/>
+    <text x="806" y="148" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#ffffff">検索</text>
+
+    <!-- メニューバー -->
+    <rect x="42" y="166" width="796" height="24" rx="3" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="56" y="182" class="ui" font-size="10" fill="#334155">トップ  |  導入ガイド ▾  |  <tspan font-weight="700" fill="#2563eb">GUI ツール ▾</tspan>  |  リファレンス ▾  |  公開・運用 ▾</text>
+
+    <!-- サイドメニュー＋本文 -->
+    <rect x="42" y="196" width="180" height="154" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="54" y="216" class="ui" font-size="10" font-weight="700" fill="#0f172a">GUI ツール</text>
+    <text x="54" y="236" class="ui" font-size="9.5" fill="#475569">・mghstudio 概要</text>
+    <rect x="48" y="243" width="168" height="20" rx="3" fill="#eff6ff"/>
+    <text x="54" y="257" class="ui" font-size="9.5" font-weight="700" fill="#1d4ed8">・ツリー編集・プレビュー</text>
+    <text x="54" y="278" class="ui" font-size="9.5" fill="#475569">・パッケージ化と配布</text>
+    <rect x="52" y="294" width="160" height="46" rx="4" fill="#fef3c7" stroke="#fcd34d"/>
+    <text x="132" y="314" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#92400e">ROTATION_BANNER</text>
+    <text x="132" y="330" text-anchor="middle" class="ui" font-size="8.5" fill="#b45309">バナー切替もプレビュー内で検証</text>
+
+    <rect x="230" y="196" width="608" height="154" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="246" y="220" class="ui" font-size="13" font-weight="700" fill="#0f172a">ツリー編集・プレビュー・設定管理</text>
+    <rect x="246" y="230" width="520" height="8" rx="2" fill="#cbd5e1"/>
+    <rect x="246" y="246" width="470" height="8" rx="2" fill="#e2e8f0"/>
+    <rect x="246" y="262" width="500" height="8" rx="2" fill="#e2e8f0"/>
+
+    <!-- ローカル検証ハイライト -->
+    <rect x="246" y="284" width="576" height="54" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="260" y="304" class="ui" font-size="10.5" font-weight="700" fill="#166534">mghcore による実結合プレビュー &amp; 状態ファイル更新</text>
+    <text x="260" y="324" class="ui" font-size="9.5" fill="#334155">・メニュー遷移や <tspan class="mono" fill="#1d4ed8">/search</tspan> 検索がそのまま動作　・<tspan class="mono" fill="#166534">ACCESS_COUNT_*</tspan> / <tspan class="mono" fill="#166534">ACCESS_REPORT</tspan> の更新も確認可能</text>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MGH_INSTALL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+export PHPRC="$MGH_INSTALL_DIR/runtime/php"
+export PHP_INI_SCAN_DIR=""
+exec "$MGH_INSTALL_DIR/runtime/php/php" "$MGH_INSTALL_DIR/mghtool/index.php" "$@"

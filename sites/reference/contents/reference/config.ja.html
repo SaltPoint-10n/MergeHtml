@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>設定ファイル概要</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML 2.0.0 の設定は、責務と運用スコープに応じて <strong>基本 3 種類＋リリースコンフィグセット（計 4 種類の UTF-8 JSON ファイル）</strong> と、サイトごとの管理テーブル（<code>mghtable.json</code>）で管理します。
+</p>
+
+<ul>
+  <li>すべての設定 JSON の先頭には <code>"configVer": "2.0.0"</code> の記載が必須です（未記載・不一致の場合は読み込みを拒否します）。</li>
+  <li>キー名およびプレースホルダー（<code>${docRoot}</code>・<code>${webRoot}</code>・<code>${dataDir}</code>・<code>${template}</code>）はすべて <code>camelCase</code> に統一されています。</li>
+  <li>旧構成の <code>conf/mghsystem.json</code> および <code>conf/mghtool.json</code> は廃止されました。バージョンはコア定数、CLI（<code>mghtool</code>）は起動パラメータと既定値で完結します。</li>
+</ul>
+
+<h2>ディレクトリ構成</h2>
+<p>
+  プロジェクト全体における設定ファイルおよびサイト構成ファイルの配置は以下のとおりです。
+</p>
+<pre><code>MergeHtml/
+├─ conf/
+│  ├─ mghserver.json          # ローカル確認用 mghserver 設定（単体完結）
+│  └─ nginx-public.conf.example
+├─ mghstudio/
+│  └─ conf/
+│     ├─ mghstudio.json       # mghstudio 基本設定（内蔵サーバー・監視・sitesDir・専用ログ/ロック）
+│     └─ releases/            # 公開先別リリースコンフィグセット（複数作成可能）
+│        └─ &lt;name&gt;.json
+├─ mghtool/                   # 設定ファイルなし（起動パラメータ完結）
+└─ sites/
+   └─ &lt;サイト名&gt;/
+      └─ conf/
+         ├─ mghsite.json      # サイト固有設定（endpoint / topPage / テンプレート / パス変換等）
+         └─ mghtable.json     # 管理テーブル（グループ階層・ページ一覧）</code></pre>
+
+<h2>設定ファイル一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 21%;">
+    <col style="width: 38%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>種別</th>
+      <th>既定の配置場所</th>
+      <th>主な役割</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_server' -->"><code>mghserver</code> 設定</a></td>
+      <td><code>conf/mghserver.json</code><br>（公開用: <code>&lt;MGH_HOME&gt;/conf/mghserver.json</code>）</td>
+      <td>単体で <code>mghserver</code> 起動を完結させるサーバー設定（オリジン・配備サイト参照・永続データ・ログ・排他ロック）</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_studio' -->"><code>mghstudio</code> 設定</a></td>
+      <td><code>mghstudio/conf/mghstudio.json</code></td>
+      <td>ローカル GUI の内蔵サーバー・ファイル監視間隔・参照サイトディレクトリ・専用ログ・排他ロック（完全独立）</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_release' -->">リリースコンフィグセット</a></td>
+      <td><code>mghstudio/conf/releases/&lt;name&gt;.json</code></td>
+      <td><code>mghstudio</code> で管理する公開先別設定。<code>mghtool release</code> へ渡して 1 フォルダ完結の公開パッケージを生成</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">サイト固有設定</a></td>
+      <td><code>sites/&lt;サイト名&gt;/conf/mghsite.json</code></td>
+      <td>ホスト・ポートを持たないサイト固有設定（<code>endpoint</code>・<code>topPage</code>・テンプレート・パス変換・置換・カウンタ・バナー・ランキング）</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_table' -->">管理テーブル</a></td>
+      <td><code>sites/&lt;サイト名&gt;/conf/mghtable.json</code></td>
+      <td>サイトのメニュー階層（<code>groups</code>）とページ定義（<code>contents</code>）を記述する構成ファイル（<a href="<!-- mgh:CONTENT type='url' target='ref_site' -->">サイト構成ファイル</a>参照）</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>読み込み順序・<code>siteDir</code> 自動判別・<code>dataDir</code> 分離</h2>
+<ul>
+  <li><strong>レイヤー読み込み</strong> — <code>mghcore/config.php</code> の <code>loadConfig()</code> がサーバー設定（<code>mghserver.json</code>）と対象サイトの <code>conf/mghsite.json</code> を読み込み、描画エンジン用の内部設定へ正規化します。</li>
+  <li><strong><code>siteDir</code> の単一／親フォルダ自動判別</strong> — <code>mghserver.json</code> の <code>server.siteDir</code> および <code>mghtool serve --site=&lt;dir&gt;</code> は、直下に <code>conf/mghsite.json</code> があれば単一サイト、直下になく <code>&lt;child&gt;/conf/mghsite.json</code> があれば親フォルダ内の全サイトを自動検出して同時配信します。</li>
+  <li><strong>公開 URL（<code>webRoot</code>）の自動構築</strong> — 各サイトの公開 URL は <code>origin</code> ＋ <code>mghsite.json</code> の <code>site.endpoint</code> から自動構築されます（拡張形式 <code>sites[]</code> で <code>endpoint</code> を明示指定した場合のみ上書き）。</li>
+  <li><strong>相対パスとプレースホルダー展開</strong> — 相対パスは各設定 JSON の配置ディレクトリを基準に解決されます（<code>${docRoot}</code>・<code>${dataDir}</code> は先に展開されます）。</li>
+  <li><strong>永続データの分離（<code>dataDir</code>）</strong> — <code>dataDir</code> を指定すると、サイト内の既定状態パス（<code>runtime/data/...</code>・<code>locks</code>・<code>log/...</code>）が自動的に <code>dataDir</code> 配下へリマップされます。複数サイト親フォルダ指定時は <code>&lt;dataDir&gt;/&lt;サイト名&gt;</code> が自動割り当てされます。</li>
+</ul>
+
+<h2>環境変数による上書き</h2>
+<p>
+  運用環境やテスト実行時には、以下の環境変数で設定ファイルや基準ディレクトリを個別に差し替えできます。
+</p>
+<ul>
+  <li><code>MGH_HOME</code> — 公開環境における <code>conf/mghserver.json</code> の探索基準ディレクトリ</li>
+  <li><code>MGH_SERVER_CONFIG</code> — <code>mghserver.json</code> のパスを明示指定</li>
+  <li><code>MGH_SERVER_ORIGIN</code> — 公開先オリジン（<code>server.origin</code>）を上書き</li>
+  <li><code>MGH_SITE_DIR</code> — 対象サイトディレクトリを切り替え（例: <code>sites/reference</code>）</li>
+  <li><code>MGH_SITE_CONFIG</code> — 対象サイトの <code>mghsite.json</code> を明示指定</li>
+  <li><code>MGH_DOC_ROOT</code> — <code>docRoot</code> の解決先を上書き</li>
+  <li><code>MGH_DATA_DIR</code> — 永続データルート（<code>dataDir</code>）を上書き</li>
+  <li><code>MGH_CONFIG</code> — 単一設定 JSON での互換運用時に使用</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

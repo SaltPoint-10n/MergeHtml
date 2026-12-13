@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>管理テーブル（mghtable.json）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>sites/&lt;サイト名&gt;/conf/mghtable.json</code> は、サイトのメニュー階層（<code>groups</code>）とページ定義（<code>pages</code>）を記述する UTF-8（BOM なし）JSON ファイルです。<code>pages</code> の配列順が、同じグループ内のメニュー順および前後ページ（<code>&lt;!-- mgh:MENU type="page" --&gt;</code>）の順番になり、各ページ内の <code>contents</code> ハッシュに 1 つ以上のコンテンツパターン（<code>contentid</code> キー）を登録できます。
+</p>
+
+<h2>基本構造</h2>
+<pre><code>{
+  "version": "2.0.0",
+  "groups": [
+    {
+      "level": 0,
+      "parent": "",
+      "groupid": "root",
+      "caption": "トップ",
+      "url": "&lt;!-- mgh:CONTENT type='url' target='top' --&gt;",
+      "target": "_top"
+    },
+    {
+      "level": 1,
+      "parent": "root",
+      "groupid": "guide",
+      "caption": "はじめに",
+      "option": {
+        "menuDropdown": true,
+        "menuBarPages": true,
+        "groupMenuPages": false
+      },
+      "width": 110,
+      "url": "&lt;!-- mgh:CONTENT type='url' target='guide_overview' --&gt;",
+      "target": "_top"
+    }
+  ],
+  "pages": [
+    {
+      "groupid": "guide",
+      "pageid": "guide_overview",
+      "template": "${template}/doc.html",
+      "option": {
+        "hideInMenu": false
+      },
+      "width": 220,
+      "contents": {
+        "ja": {
+          "caption": "Merge HTML とは？",
+          "default": true,
+          "content1": "contents/guide/overview.ja.html",
+          "lastupd": "2026/12/11"
+        },
+        "en": {
+          "caption": "What is Merge HTML?",
+          "content1": "contents/guide/overview.en.html",
+          "lastupd": "2026/12/11"
+        }
+      }
+    }
+  ]
+}</code></pre>
+
+<h2>グループ定義（<code>groups</code>）のキー</h2>
+<p>
+  先頭に <code>level: 0</code>・<code>groupid: "root"</code> を置き、以降のグループは深さ優先（親の直後に子孫を並べる順）に並べます。
+</p>
+<table>
+  <colgroup>
+    <col style="width: 210px;">
+    <col style="width: 120px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">必須</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>level</code></td>
+      <td style="white-space: nowrap;">必須</td>
+      <td>ルートからの階層（<code>0</code> は <code>root</code> のみ、<code>1</code> はメニューバー項目、<code>2</code> 以降は親の <code>level + 1</code>）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>groupid</code></td>
+      <td style="white-space: nowrap;">必須</td>
+      <td>グループを一意に識別する半角英数字 ID。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>parent</code></td>
+      <td style="white-space: nowrap;"><code>root</code> 以外必須</td>
+      <td>1 つ上の親グループの <code>groupid</code>（<code>root</code> は <code>""</code>）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>caption</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>メニューバー・パンくず・<code>&lt;!-- mgh:GROUP type="value" key="caption" --&gt;</code> で使う表示名。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>option</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>
+        真偽値オブジェクト（各キー省略時は <code>false</code>、厳密な <code>true</code> / <code>false</code> のみ許可。旧数値ビットマスクは非対応）：<br>
+        <code>menuDropdown</code>: メニューバーのドロップダウン有効<br>
+        <code>menuBarPages</code>: メニューバーに所属ページを表示<br>
+        <code>groupMenuPages</code>: グループメニューに所属ページを表示
+      </td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>width</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>メニューバーのボタン幅（px）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>url</code> / <code>target</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>グループのリンク先（<code>&lt;!-- mgh:CONTENT type='url' target='...' --&gt;</code> 指定可、<code>"</code>・<code>'</code> 両対応）とターゲット（<code>_top</code> 等）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>contents</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td><code>contentid</code>（例: <code>"en"</code>, <code>"ja"</code>）をキーとするパターン別属性マップ。現在ページの <code>contentid</code> に一致する <code>caption</code>・<code>width</code>・カスタムキー等がメニューやパンくず・<code>mgh:GROUP</code> に自動適用されます（<code>default</code> キーは不要）。</td>
+    </tr>
+    <tr>
+      <td>カスタムキー（例: <code>subtitle</code>）</td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>任意の追加キーを定義でき、<code>&lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;</code> で参照できます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>ページ定義（<code>pages</code>）のキー</h2>
+<table>
+  <colgroup>
+    <col style="width: 210px;">
+    <col style="width: 120px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">必須</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>groupid</code></td>
+      <td style="white-space: nowrap;">必須</td>
+      <td>所属するグループの <code>groupid</code>。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>pageid</code></td>
+      <td style="white-space: nowrap;">必須</td>
+      <td>ページを一意に識別する半角英数字 ID。Web では <code>/&lt;endpoint&gt;/&lt;pageid&gt;</code>（または <code>/&lt;pageid&gt;/&lt;contentid&gt;</code>）、静的出力では <code>&lt;pageid&gt;.html</code>（および <code>&lt;pageid&gt;/&lt;contentid&gt;.html</code>）になります（パス区切りや OS 予約名は不可）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>template</code></td>
+      <td style="white-space: nowrap;">必須</td>
+      <td>使用するテンプレート HTML のパス（<code>${template}/doc.html</code> など）。ページ内の全コンテンツパターンで共有します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>option</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>真偽値オブジェクト（厳密な <code>true</code> / <code>false</code> のみ許可）。<code>{ "hideInMenu": true }</code> を指定すると各種メニュー一覧から非表示にします（直接 URL アクセスと前後ページ移動には残ります）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>width</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>メニューバーのドロップダウン内に表示するページ項目の幅（px、既定 <code>200</code>）。コンテンツ側で上書き可能です。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>contents</code></td>
+      <td style="white-space: nowrap;">必須（1 件以上）</td>
+      <td><code>contentid</code>（例: <code>"ja"</code>, <code>"en"</code>）をキーとするコンテンツパターンのハッシュテーブル。詳細は下表のとおりです。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>コンテンツパターン（<code>pages[].contents.&lt;contentid&gt;</code>）のキー</h2>
+<table>
+  <colgroup>
+    <col style="width: 210px;">
+    <col style="width: 120px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">必須</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>caption</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>メニュー・前後ページ・ランキング・見出しに使う表示名。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>default</code></td>
+      <td style="white-space: nowrap;">任意</td>
+      <td><code>true</code> を指定したパターンが <code>contentid</code> 省略時の既定コンテンツになります（1 ページ内で最大 1 件）。いずれにも未指定の場合は <code>contents</code> ハッシュの先頭キーが既定になります。</td>
+    </tr>
+    <tr>
+      <td><code>content1</code>, <code>content2</code>, <code>banner1</code> ...</td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>本文・部品 HTML のパス。テンプレートの <code>&lt;!-- mgh:CONTENT type="body" key="content1" --&gt;</code> / <code>title="content1"</code> 等とキー名を対応させます。</td>
+    </tr>
+    <tr>
+      <td>カスタムキー（例: <code>lastupd</code>）</td>
+      <td style="white-space: nowrap;">任意</td>
+      <td>独自のメタデータを自由に追加でき、<code>&lt;!-- mgh:CONTENT type="value" key="lastupd" --&gt;</code> で HTML エスケープ出力できます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">編集後のチェック</p>
+  <p><code>mghtable.json</code> を編集したら <code>check -gcr</code> でグループ・ページ・コンテンツパターン・参照ファイル・親子階層の整合性を確認しましょう。</p>
+  <pre><code># ポータブル ZIP 版（Windows / macOS）
+.\bin\mghtool.bat check -gcr --site=.\sites\reference
+./bin/mghtool check -gcr --site=./sites/reference</code></pre>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

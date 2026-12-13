@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>mghstudio 概要と画面レイアウト</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <strong>mghstudio</strong>（Merge HTML Studio）は、ローカル環境でのサイト確認・設定編集・素材編集・サイトパッケージ化を行うための独立したローカル専用 GUI パッケージです。公開サーバー（<code>mghserver</code>）やコア（<code>mghcore</code>）とは一方向依存で分離されており、本番サーバーへのデプロイ対象からは除外されます。
+</p>
+
+<h2>画面レイアウト</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-layout.ja.svg" alt="mghstudio の画面レイアウト図">
+  <p class="diagram-caption">ヘッダー（サイト切替・コマンド）、左ペイン（階層ツリー・詳細）、右ペイン（プレビュー・ソース編集・設定管理）の 3 領域構成</p>
+</div>
+
+<h2>主な特徴</h2>
+<ul>
+  <li><strong>PHP 8.3 単体で動作</strong> — 外部の Web サーバーや Node.js ビルド環境は不要で、標準のソケットと <code>zlib</code> 拡張だけでローカル GUI サーバー（既定 <code>127.0.0.1:5173</code>）を起動できます。</li>
+  <li><strong>マルチサイト切替</strong> — ヘッダーのサイトセレクタから <code>site/</code> 配下の複数サイト（例: <code>surasura</code> と <code>reference</code>）をワンクリックで切り替え、新規作成や確認付き削除も行えます。</li>
+  <li><strong>リアルタイムプレビュー &amp; 編集</strong> — グループ・ページの階層ツリーを見ながら、右ペインでプレビュー表示・HTML/CSS ソース編集・3 種別設定管理をシームレスに切り替えられます。</li>
+  <li><strong>外部エディタ連携</strong> — VS Code などで <code>conf/</code>・<code>contents/</code>・<code>template/</code> を直接編集すると、ファイル監視により自動で整合性チェックとプレビュー更新が行われます。</li>
+</ul>
+
+<h2>起動・停止方法</h2>
+<p>
+  ポータブル配布パッケージでは、フォルダ直下のランチャーをダブルクリックするだけで <code>mghstudio</code> を起動・停止できます。
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>ランチャー（Windows / macOS）</th>
+      <th>動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MergeHtmlStudio.bat</code> / <code>MergeHtmlStudio.command</code></td>
+      <td>ローカル GUI サーバーを起動し、既定ブラウザーで自動的に開きます（内部で <code>serve --open</code> を実行）。</td>
+    </tr>
+    <tr>
+      <td><code>MergeHtmlStudio-Stop.bat</code> / <code>MergeHtmlStudio-Stop.command</code></td>
+      <td>バックグラウンド起動中の <code>mghstudio</code> サーバーを停止します（内部で <code>stop</code> を実行）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>CLI ラッパーによる操作</h3>
+<p>
+  オプションを指定して起動・停止・画面遷移を行う場合は、同梱の CLI ラッパー（Windows: <code>.\bin\mghstudio.bat</code>、macOS: <code>./bin/mghstudio</code>）を使用します。
+</p>
+<table>
+  <colgroup>
+    <col style="width: 395px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">コマンド（Windows 例）</th>
+      <th>動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">.\bin\mghstudio.bat serve [site-dir]</code></td>
+      <td>ローカル GUI サーバーを起動します。<code>--daemon</code> でバックグラウンド起動、<code>--open</code> で既定ブラウザーを自動表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">.\bin\mghstudio.bat stop [site-dir]</code></td>
+      <td>バックグラウンド起動中の <code>mghstudio</code> サーバーを停止します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">.\bin\mghstudio.bat open [site-dir] --content &lt;id&gt;</code></td>
+      <td>起動中 GUI の表示を指定ページ（<code>--group</code>・<code>--asset</code>・<code>--config</code> も指定可）へ切り替えます。未起動時は自動起動します。</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  ※ macOS では <code>.\bin\mghstudio.bat</code> を <code>./bin/mghstudio</code> に読み替えてください。開発リポジトリ環境でローカルの PHP 8.3 から直接実行する場合は <code>php mghstudio/index.php ...</code> を使用します。
+</p>
+
+<div class="callout tip">
+  <p class="callout-title">mghstudio 固有設定</p>
+  <p>待受ホスト・ポート（既定 <code>5173</code>）・自動ポート切替・監視間隔などの既定値は <code>mghstudio/conf/mghstudio.json</code> で管理されます。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

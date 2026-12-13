@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 5: Rotating Banners (BANNER)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Learn how to use the <code>mgh:BANNER</code> tag to read banner items sequentially from a banner list file. The displayed order rotates automatically on each request, and you can choose from 3 display formats (default, list, or table).
+</p>
+
+<h2>Attribute Reference</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tag</th>
+      <th>Required Attributes</th>
+      <th>Optional Attributes (Default)</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:BANNER</code></td>
+      <td><code>src</code></td>
+      <td><code>type</code> (<code>"rotation"</code>), <code>count</code> (<code>1</code>), <code>view</code> (<code>""</code> [<code>&lt;BR&gt;</code>-delimited] / <code>"list"</code> / <code>"table"</code>)</td>
+      <td>Outputs <code>count</code> items in rotation from inside <code>mgh-st:BANNER</code> to <code>mgh-ed:BANNER</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/bell.svg" alt="">
+  1. Three Display Formats for Rotating Banners (mgh:BANNER)
+</h2>
+<pre><code>&lt;!-- Default (&lt;BR&gt;-delimited, 1 item) --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.en.html" count="1" --&gt;
+
+&lt;!-- List format (view="list", 2 items) --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.en.html" count="2" view="list" --&gt;
+
+&lt;!-- Table row format (view="table", 2 items) --&gt;
+&lt;table&gt;
+  &lt;!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.en.html" count="2" view="table" --&gt;
+&lt;/table&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <p><strong>Default (count="1"):</strong></p>
+  <div><!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.en.html" count="1" --></div>
+
+  <p style="margin-top:14px;"><strong>view="list" (count="2"):</strong></p>
+  <div><!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.en.html" count="2" view="list" --></div>
+
+  <p style="margin-top:14px;"><strong>view="table" (count="2"):</strong></p>
+  <table>
+    <!-- mgh:BANNER type="rotation" src="contents/com/banner_sample.en.html" count="2" view="table" -->
+  </table>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

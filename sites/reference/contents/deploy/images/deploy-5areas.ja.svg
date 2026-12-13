@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="880" height="260" role="img" aria-label="Merge HTML 5 領域分離・世代管理構成図">
+  <defs>
+    <filter id="d-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="260" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <!-- 公開領域 ~/www/ -->
+  <g filter="url(#d-shadow)">
+    <rect x="20" y="24" width="205" height="212" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="36" y="50" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">1. 公開入口 (~/www/)</text>
+    <rect x="34" y="66" width="177" height="72" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+    <text x="46" y="88" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#0f172a">www/&lt;site&gt;/</text>
+    <text x="46" y="108" font-family="Consolas, monospace" font-size="11" fill="#475569">.htaccess</text>
+    <text x="46" y="124" font-family="Consolas, monospace" font-size="11" fill="#475569">index.php (1行エントリ)</text>
+    <text x="36" y="164" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#334155">Web から直接見えるのは</text>
+    <text x="36" y="180" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#334155">最小限の入口ファイルのみ。</text>
+    <text x="36" y="202" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#334155">実体は非公開領域へ委譲。</text>
+  </g>
+
+  <line x1="227" y1="102" x2="262" y2="102" stroke="#2563eb" stroke-width="2" marker-end="url(#d-arrow)"/>
+
+  <!-- 非公開領域 ~/mergehtml/ -->
+  <g filter="url(#d-shadow)">
+    <rect x="268" y="24" width="592" height="212" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="286" y="50" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">非公開運用領域 (~/mergehtml/ = MGH_HOME)</text>
+
+    <!-- 2. 運用設定 -->
+    <rect x="286" y="66" width="268" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="298" y="86" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="12" font-weight="700" fill="#2563eb">2. 運用設定 (entry.php / conf/)</text>
+    <text x="298" y="105" font-family="Consolas, monospace" font-size="11" fill="#334155">mghsystem.json / mghserver.json</text>
+    <text x="298" y="123" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#64748b">現行世代とサイト台帳を 1 行切替</text>
+
+    <!-- 3. 不変アプリ本体 -->
+    <rect x="572" y="66" width="270" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="584" y="86" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="12" font-weight="700" fill="#0ea5e9">3. 不変アプリ本体 (app/&lt;ver&gt;/)</text>
+    <text x="584" y="105" font-family="Consolas, monospace" font-size="11" fill="#334155">mghcore/ mghserver/ vendor/</text>
+    <text x="584" y="123" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#64748b">バージョン単位で配置・即時戻し可</text>
+
+    <!-- 4. 不変サイトパッケージ -->
+    <rect x="286" y="150" width="268" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="298" y="170" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="12" font-weight="700" fill="#2563eb">4. サイト世代 (sites/&lt;site&gt;/&lt;rev&gt;/)</text>
+    <text x="298" y="189" font-family="Consolas, monospace" font-size="11" fill="#334155">conf/ contents/ template/</text>
+    <text x="298" y="207" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#64748b">新世代を上げて siteDir を切替</text>
+
+    <!-- 5. 永続データ -->
+    <rect x="572" y="150" width="270" height="72" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="584" y="170" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="12" font-weight="700" fill="#047857">5. 永続データ (data/&lt;site&gt;/)</text>
+    <text x="584" y="189" font-family="Consolas, monospace" font-size="11" fill="#334155">counter.dat / access_*.log / locks/</text>
+    <text x="584" y="207" font-family="Yu Gothic UI, Meiryo UI, sans-serif" font-size="11" fill="#065f46">サイト更新時もデータを自動維持</text>
+  </g>
+</svg>

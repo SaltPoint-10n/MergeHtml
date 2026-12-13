@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 1: Range Markers (mgh-st: / mgh-ed:)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Range markers are not replaced with rendered HTML; instead, they define boundaries for <strong>excluding comments, extracting article bodies, or parsing banner lists</strong>. They use <code>mgh-st:</code> for the start marker and <code>mgh-ed:</code> for the end marker, making them immediately distinguishable from output tags (<code>mgh:</code>).
+</p>
+
+<h2>Marker Reference (3 Pairs, No Attributes)</h2>
+<table>
+  <colgroup>
+    <col style="width: 240px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Start / End Markers</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:COMMENT --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:COMMENT --&gt;</code></td>
+      <td>Completely strips all lines from the start marker through the end marker at load time (nothing remains in the output HTML).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BODY --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BODY --&gt;</code></td>
+      <td>Specifies the line range to extract as the body from a source HTML file (also used as the extraction range for built-in site search).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-st:BANNER --&gt;</code><br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">&lt;!-- mgh-ed:BANNER --&gt;</code></td>
+      <td>Specifies the range in a banner list file from which <code>&lt;BR&gt;</code>-delimited banner items are extracted.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/code.svg" alt="">
+  1. Load-Time Excluded Comments (mgh-st:COMMENT / mgh-ed:COMMENT)
+</h2>
+<pre><code>&lt;p&gt;This line is displayed.&lt;/p&gt;
+&lt;!-- mgh-st:COMMENT --&gt;
+&lt;p&gt;This authoring note is completely removed from the output HTML.&lt;/p&gt;
+&lt;!-- mgh-ed:COMMENT --&gt;
+&lt;p&gt;Output resumes on the line after the end marker.&lt;/p&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <p>This line is displayed.</p>
+<!-- mgh-st:COMMENT -->
+  <p style="color:#dc2626;font-weight:bold;">* If you can see this line, exclusion failed.</p>
+<!-- mgh-ed:COMMENT -->
+  <p>Output resumes on the line after the end marker (the authoring note in between has been completely stripped from the HTML source).</p>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/layers.svg" alt="">
+  2. Body Extraction Range (mgh-st:BODY / mgh-ed:BODY)
+</h2>
+<p>
+  By default, everything between <code>&lt;body&gt;</code> and <code>&lt;/body&gt;</code> is extracted as the body. When <code>&lt;!-- mgh-st:BODY --&gt;</code> and <code>&lt;!-- mgh-ed:BODY --&gt;</code> are present, only the lines inside them are extracted (this page itself uses <code>mgh-st:BODY</code> / <code>mgh-ed:BODY</code> from line 8 to the end).
+</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;title&gt;Article Title&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;p&gt;Preview-only heading (not extracted)&lt;/p&gt;
+&lt;!-- mgh-st:BODY --&gt;
+  &lt;p&gt;Only lines inside this block are inserted into the template.&lt;/p&gt;
+&lt;!-- mgh-ed:BODY --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/bell.svg" alt="">
+  3. Banner Extraction Range (mgh-st:BANNER / mgh-ed:BANNER)
+</h2>
+<p>
+  In a banner list file loaded by <code>mgh:BANNER</code>, separate individual banner entries with a <code>&lt;BR&gt;</code> line and wrap the entire list between <code>mgh-st:BANNER</code> and <code>mgh-ed:BANNER</code>.
+</p>
+<pre><code>&lt;!-- mgh-st:BANNER --&gt;
+&lt;div&gt;Banner A&lt;/div&gt;
+&lt;BR&gt;
+&lt;div&gt;Banner B&lt;/div&gt;
+&lt;!-- mgh-ed:BANNER --&gt;</code></pre>
+<p>See live banner rotation in <a href="<!-- mgh:CONTENT type='url' target='lesson_banner' -->">Lesson 5: Rotating Banners (BANNER)</a>.</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

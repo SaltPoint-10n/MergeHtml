@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>check Command</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  The <code>check</code> command validates the consistency of a target site's <code>mghsite.json</code> and <code>mghtable.json</code>, verifies that referenced files exist, and checks the parent-child hierarchy order of groups. Running a full check with <code>-gcr</code> is recommended after editing a site and before publishing.
+</p>
+
+<h2>Syntax and Options</h2>
+<pre><code>.\bin\mghtool.bat check [options] [--site=&lt;dir&gt;] [--lang=&lt;code&gt;]</code></pre>
+
+<table>
+  <colgroup>
+    <col style="width: 175px;">
+    <col style="width: 187px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Option</th>
+      <th style="white-space: nowrap;">Required / Optional</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-g</code></td>
+      <td>Optional<br>(at least one check flag required)</td>
+      <td>Validates required fields in <code>groups[]</code>, duplicate <code>groupid</code> values, <code>parent</code> references, and the <code>root</code> definition.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-c</code></td>
+      <td>Optional</td>
+      <td>Validates required fields in <code>contents[]</code>, duplicate <code>contentid</code> values, and the existence of templates and referenced HTML files (including keys whose values contain <code>.htm</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-r</code></td>
+      <td>Optional</td>
+      <td>Validates depth-first pre-order arrangement of <code>groups[]</code> (whether descendants immediately follow their parent and <code>level</code> increments by at most <code>+1</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--site=&lt;dir&gt;</code></td>
+      <td>Optional</td>
+      <td>Target site directory (e.g., <code>./sites/reference</code>). When omitted, uses <code>conf/mghserver.json</code> or the default site.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--lang=&lt;code&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-l</code></td>
+      <td>Optional</td>
+      <td>Output message language (default <code>en</code>; use <code>ja</code> for Japanese).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code># Run group, content, and root hierarchy checks together
+.\bin\mghtool.bat check -gcr --site=.\sites\reference --lang=en
+
+# Development repository (direct PHP execution)
+php mghtool/index.php check -gcr --site=./sites/reference --lang=en</code></pre>
+
+<h2>Error and Warning Codes</h2>
+
+<h3>Group Validation (<code>-g</code>)</h3>
+<table>
+  <colgroup>
+    <col style="width: 76px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Code</th>
+      <th>Cause</th>
+      <th>Resolution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E001</code></td><td><code>level</code> is unset or empty</td><td>Set an integer <code>level</code> (<code>0</code> for <code>root</code>, <code>1</code> or greater for all others).</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E002</code></td><td><code>parent</code> is unset for a non-<code>root</code> group</td><td>Specify the parent group's <code>groupid</code>.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E003</code></td><td><code>groupid</code> is unset or empty</td><td>Set a unique alphanumeric <code>groupid</code>.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E004</code></td><td>Multiple <code>root</code> groups are defined</td><td>Keep only one <code>groupid: "root"</code> entry at the beginning.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E005</code></td><td><code>root</code> has a <code>level</code> other than <code>0</code></td><td>Set <code>"level": 0</code> on <code>root</code>.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E006</code></td><td><code>groupid</code> and <code>parent</code> are identical (self-reference)</td><td>Change <code>parent</code> to the correct parent group's <code>groupid</code>.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E007</code></td><td><code>parent</code> references a non-existent <code>groupid</code></td><td>Fix the typo or add the missing parent group.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E008</code></td><td>Duplicate <code>groupid</code></td><td>Make every <code>groupid</code> unique.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E009</code></td><td><code>root</code> is not defined before this entry</td><td>Place <code>root</code> at the start of <code>groups[]</code> (index 0).</td></tr>
+  </tbody>
+</table>
+
+<h3>Content Validation (<code>-c</code>)</h3>
+<table>
+  <colgroup>
+    <col style="width: 76px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Code</th>
+      <th>Cause</th>
+      <th>Resolution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E101</code></td><td><code>groupid</code> is unset or empty</td><td>Set the <code>groupid</code> that this content belongs to.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E102</code></td><td><code>contentid</code> is unset or empty</td><td>Set a unique, filename-safe <code>contentid</code>.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E103</code></td><td><code>template</code> is unset or empty</td><td>Set a template path (e.g., <code>"${template}/doc.html"</code>).</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E104</code></td><td><code>groupid</code> does not exist in <code>groups[]</code></td><td>Fix the <code>groupid</code> or add the group definition.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E105</code></td><td>Template file does not exist</td><td>Create the file or correct the path.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E106</code></td><td>Duplicate <code>contentid</code></td><td>Make every <code>contentid</code> unique.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">W107</code></td><td>Referenced HTML file (any key whose value contains <code>.htm</code>) does not exist</td><td>Create the missing file or fix the path (counted toward the error total of <code>check -c</code>).</td></tr>
+  </tbody>
+</table>
+
+<h3>Hierarchy Root Validation (<code>-r</code>)</h3>
+<table>
+  <colgroup>
+    <col style="width: 76px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Code</th>
+      <th>Cause</th>
+      <th>Resolution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E201</code></td><td>The first group's <code>level</code> is not <code>0</code></td><td>Move <code>root</code> with <code>level: 0</code> to the beginning of the array.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E202</code></td><td>The first group's <code>groupid</code> is not <code>"root"</code></td><td>Ensure the first array element has <code>groupid: "root"</code>.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E203</code></td><td>In array order, <code>parent</code> does not match the nearest <code>level - 1</code> ancestor</td><td>Reorder <code>groups[]</code> into depth-first pre-order so descendants immediately follow their parent.</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E204</code></td><td><code>level</code> jumps by <code>+2</code> or more from the previous row</td><td>Add the missing intermediate parent group or fix the <code>level</code> value.</td></tr>
+  </tbody>
+</table>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Selector (mgh:SELECTOR)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:SELECTOR ... --&gt;</code> outputs a navigation UI (dropdown or horizontal buttons) to switch the <code>pageid</code> or <code>contentid</code> (for example, switching languages or content patterns like <code>ja</code> / <code>en</code>) of the currently displayed page. The required stylesheet (<code>./mghselector.css</code>) and dropdown script (<code>./mghselector.js</code>) are automatically supplied from built-in core assets.
+</p>
+
+<h2>Attributes</h2>
+<table>
+  <colgroup>
+    <col style="width: 108px;">
+    <col style="width: 56px;">
+    <col style="width: 36%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Allowed Values (Default)</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkey</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"pageid"</code> / <code>"contentid"</code></td>
+      <td>Specifies which key to switch. <code>contentid</code> switches the content pattern within the current page; <code>pageid</code> navigates to another page.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkeys</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"key1:Label 1,key2:Label 2,..."</code></td>
+      <td>Comma-separated pairs of option key and display label.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"dropdown"</code> (default) / <code>"button"</code></td>
+      <td><code>dropdown</code> renders a <code>&lt;select&gt;</code> menu; <code>button</code> renders horizontal button links (<code>&lt;a&gt;</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">class</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Any class name (<code>""</code>)</td>
+      <td>Additional CSS class name(s) added to the outer <code>.mgh-selector</code> container.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Matching and Navigation Rules</h2>
+<ul>
+  <li><strong>When matching the current page</strong> — In <code>dropdown</code> mode, the matching option is marked <code>selected</code>; in <code>button</code> mode, the matching button receives the <code>.mgh-selector-active</code> class to highlight it.</li>
+  <li><strong>When no key matches</strong> — In <code>dropdown</code> mode, no option is selected; in <code>button</code> mode, all buttons remain in their default state.</li>
+  <li><strong>Destination URL</strong> — With <code>selectkey="contentid"</code>, navigates to the current page with its <code>contentid</code> replaced by the selected key (<code>&lt;pageid&gt;/&lt;contentid&gt;</code>). With <code>selectkey="pageid"</code>, replaces <code>pageid</code> with the selected key and preserves the current explicit <code>contentid</code> if it exists on the destination page.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Language / content pattern switcher (button style) --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="button" class="lang-switch" selectkeys="ja:日本語,en:English" --&gt;
+
+&lt;!-- Language / content pattern switcher (dropdown style) --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="ja:日本語,en:English" --&gt;
+
+&lt;!-- Page switcher (button style) --&gt;
+&lt;!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:Home,guide_overview:Overview" --&gt;</code></pre>
+
+<h2>CSS Customization</h2>
+<ul>
+  <li><strong>Automatic injection</strong> — <code>./mghselector.css</code> is automatically injected right before the first <code>&lt;link rel="stylesheet"&gt;</code> in the template (skipped if a custom stylesheet containing <code>selector.css</code> is explicitly linked).</li>
+  <li><strong>Key selectors</strong> — <code>.mgh-selector</code>, <code>.mgh-selector-dropdown</code>, <code>.mgh-selector-select</code>, <code>.mgh-selector-buttons</code>, <code>.mgh-selector-btn</code>, <code>.mgh-selector-btn.mgh-selector-active</code></li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

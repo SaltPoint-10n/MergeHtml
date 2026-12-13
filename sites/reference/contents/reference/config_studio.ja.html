@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>mghstudio 設定（mghstudio.json）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>mghstudio/conf/mghstudio.json</code> は、ローカル GUI エディタ＆リリースマネージャー（<code>mghstudio</code>）専用の基本設定ファイルです。<code>conf/mghserver.json</code> には一切依存せず、内蔵サーバー・ファイル監視・参照サイトディレクトリ・専用ログ・排他ロックを独立して管理します。
+</p>
+
+<h2>項目詳細</h2>
+<table>
+  <colgroup>
+    <col style="width: 22%;">
+    <col style="width: 18%;">
+    <col style="width: 24%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>configVer</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>"2.0.0"</code> 固定</td>
+      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.0.0"</code>）と厳密一致が必須です。</td>
+    </tr>
+    <tr>
+      <td><code>server.host</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td><code>"127.0.0.1"</code> 固定</td>
+      <td>内蔵サーバーの待受ホスト。ローカル専用ツールとしてのセキュリティ保護のため、ループバックアドレス（<code>127.0.0.1</code>）に固定されています。</td>
+    </tr>
+    <tr>
+      <td><code>server.port</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>1024</code>〜<code>65535</code>（既定 <code>5173</code>）</td>
+      <td>CLI の <code>--port</code> オプション省略時に使用する待受ポート番号。変更は次回起動時から反映されます。</td>
+    </tr>
+    <tr>
+      <td><code>server.autoPort</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td><code>server.port</code> が既に使用中の場合に、空きポートを自動採番して起動するかどうかを指定します。<code>false</code> の場合はポート競合時に起動エラーになります。</td>
+    </tr>
+    <tr>
+      <td><code>server.openBrowser</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>false</code>）</td>
+      <td><code>mghstudio serve</code> 起動時に既定ブラウザーを自動で開くかどうかを指定します。</td>
+    </tr>
+    <tr>
+      <td><code>watch.intervalMs</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>50</code>〜<code>10000</code>（ミリ秒、既定 <code>250</code>）</td>
+      <td>プレビュー自動リフレッシュのためのファイル監視周期（ミリ秒）。変更は次回起動時から反映されます。</td>
+    </tr>
+    <tr>
+      <td><code>watch.debounceMs</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>0</code>〜<code>5000</code>（ミリ秒、既定 <code>200</code>）</td>
+      <td>連続したファイル保存を 1 回の更新通知にまとめるデバウンス待機時間（ミリ秒）。変更は次回起動時から反映されます。</td>
+    </tr>
+    <tr>
+      <td><code>workspace.sitesDir</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>既定 <code>"../../sites"</code>（<code>mghstudio.json</code> 基準の相対パス）</td>
+      <td>サイトパッケージ群が格納されているディレクトリ。<code>mghstudio</code> のサイト一覧・サイト切替・新規サイト作成の基準先になります。</td>
+    </tr>
+    <tr>
+      <td><code>workspace.upperLevelAccess</code></td>
+      <td>真偽値 / <strong>必須</strong></td>
+      <td><code>true</code> / <code>false</code>（既定 <code>false</code>）</td>
+      <td>プレビュー描画時に <code>docRoot</code> の上位階層参照を許可するかどうか。通常は <code>false</code> を維持します。</td>
+    </tr>
+    <tr>
+      <td><code>log.file</code></td>
+      <td>文字列 / 任意</td>
+      <td>既定 <code>""</code>（空文字で無効）</td>
+      <td><code>mghstudio</code> 専用の診断ログ出力先（<code>mghstudio.json</code> 基準の相対パス）。空文字で出力無効になります。</td>
+    </tr>
+    <tr>
+      <td><code>log.maxSize</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>1024</code> 以上（バイト、既定 <code>1024000</code>）</td>
+      <td>診断ログのローテーションしきい値（バイト単位）。</td>
+    </tr>
+    <tr>
+      <td><code>lock.dir</code></td>
+      <td>文字列 / <strong>必須</strong></td>
+      <td>既定 <code>"${docRoot}/runtime/locks"</code>（<code>${docRoot}</code> 展開可）</td>
+      <td><code>mghstudio</code> プレビュー・保存処理で使用する排他ロックディレクトリ。</td>
+    </tr>
+    <tr>
+      <td><code>lock.retryCount</code></td>
+      <td>整数 / <strong>必須</strong></td>
+      <td><code>0</code> 以上（既定 <code>50</code>）</td>
+      <td>ロック取得失敗時のリトライ回数。</td>
+    </tr>
+    <tr>
+      <td><code>lock.waitTime</code></td>
+      <td>数値 / <strong>必須</strong></td>
+      <td><code>0</code> 以上（秒、既定 <code>0.2</code>）</td>
+      <td>ロック再試行ごとの待機時間（秒）。</td>
+    </tr>
+    <tr>
+      <td><code>lock.timeOut</code></td>
+      <td>数値 / <strong>必須</strong></td>
+      <td><code>1</code> 以上（秒、既定 <code>10</code>）</td>
+      <td>ロック取得の最大待機時間（秒）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">未配置時の動作と GUI からの編集</p>
+  <p>
+    <code>mghstudio/conf/mghstudio.json</code> が未配置の場合は上記の既定値で起動します。設定値は <code>mghstudio</code> 画面内の「設定」タブからも検証付きで編集・保存できます。
+  </p>
+</div>
+
+<h2>記述例（<code>mghstudio/conf/mghstudio.json</code>）</h2>
+<pre><code>{
+  "configVer": "2.0.0",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5173,
+    "autoPort": true,
+    "openBrowser": false
+  },
+  "watch": {
+    "intervalMs": 250,
+    "debounceMs": 200
+  },
+  "workspace": {
+    "sitesDir": "../../sites",
+    "upperLevelAccess": false
+  },
+  "log": {
+    "file": "",
+    "maxSize": 1024000
+  },
+  "lock": {
+    "dir": "${docRoot}/runtime/locks",
+    "retryCount": 50,
+    "waitTime": 0.2,
+    "timeOut": 10
+  }
+}</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

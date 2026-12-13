@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>mghstudio Overview &amp; Screen Layout</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <strong>mghstudio</strong> (Merge HTML Studio) is a standalone, local-only GUI package for previewing sites, editing configurations and source assets, and packaging sites locally. It is decoupled with one-way dependencies from the production server (<code>mghserver</code>) and core engine (<code>mghcore</code>), and is automatically excluded from production deployments.
+</p>
+
+<h2>Screen Layout</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-layout.en.svg" alt="mghstudio screen layout diagram">
+  <p class="diagram-caption">Three-area layout: Header (site selector &amp; commands), Left Pane (hierarchy tree &amp; details), and Right Pane (preview, source editor &amp; config manager)</p>
+</div>
+
+<h2>Key Features</h2>
+<ul>
+  <li><strong>Runs on PHP 8.3 alone</strong> — Requires no external web server or Node.js build environment; launches a local GUI server (default <code>127.0.0.1:5173</code>) using only PHP's standard sockets and <code>zlib</code> extension.</li>
+  <li><strong>Multi-site switching</strong> — Switch between multiple sites under <code>site/</code> (e.g. <code>surasura</code> and <code>reference</code>) with a single click from the header site selector, or create new sites and delete sites with confirmation prompts.</li>
+  <li><strong>Real-time preview &amp; editing</strong> — Browse the group/page hierarchy tree while seamlessly switching the right pane between rendered preview, HTML/CSS source editing, and configuration management.</li>
+  <li><strong>External editor integration</strong> — When you edit <code>conf/</code>, <code>contents/</code>, or <code>template/</code> directly in VS Code or another editor, file watching automatically runs integrity checks and refreshes the preview.</li>
+</ul>
+
+<h2>Starting &amp; Stopping</h2>
+<p>
+  In the portable distribution package, simply double-click the launchers in the root folder to start or stop <code>mghstudio</code>.
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>Launcher (Windows / macOS)</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MergeHtmlStudio.bat</code> / <code>MergeHtmlStudio.command</code></td>
+      <td>Starts the local GUI server and automatically opens it in your default browser (runs <code>serve --open</code> internally).</td>
+    </tr>
+    <tr>
+      <td><code>MergeHtmlStudio-Stop.bat</code> / <code>MergeHtmlStudio-Stop.command</code></td>
+      <td>Stops a background <code>mghstudio</code> server instance (runs <code>stop</code> internally).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Using the CLI Wrapper</h3>
+<p>
+  To start, stop, or navigate to a specific view with options, use the bundled CLI wrapper (Windows: <code>.\bin\mghstudio.bat</code>, macOS: <code>./bin/mghstudio</code>).
+</p>
+<table>
+  <colgroup>
+    <col style="width: 395px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Command (Windows Example)</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">.\bin\mghstudio.bat serve [site-dir]</code></td>
+      <td>Starts the local GUI server. Pass <code>--daemon</code> to run in the background, or <code>--open</code> to open your default browser automatically.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">.\bin\mghstudio.bat stop [site-dir]</code></td>
+      <td>Stops a background <code>mghstudio</code> server instance.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">.\bin\mghstudio.bat open [site-dir] --content &lt;id&gt;</code></td>
+      <td>Navigates the running GUI to the specified page (also supports <code>--group</code>, <code>--asset</code>, and <code>--config</code>). Auto-starts the server if not already running.</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  * On macOS, replace <code>.\bin\mghstudio.bat</code> with <code>./bin/mghstudio</code>. When running directly with local PHP 8.3 in the development repository, use <code>php mghstudio/index.php ...</code>.
+</p>
+
+<div class="callout tip">
+  <p class="callout-title">mghstudio Configuration</p>
+  <p>Default settings such as listen host, port (default <code>5173</code>), automatic port fallback, and watch interval are managed in <code>mghstudio/conf/mghstudio.json</code>.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

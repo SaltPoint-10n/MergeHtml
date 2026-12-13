@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Access Counter &amp; Report (mgh:ACCESS)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:ACCESS ... --&gt;</code> displays per-site access counters (total, yesterday, today) and access rankings aggregated from daily access logs. Storage paths and display formatting are configured under <code>counter</code> and <code>accessReport</code> in <a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">Site Config (mghsite.json)</a>.
+</p>
+
+<h2>1. Access Counter (<code>type="count"</code>)</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Default / Allowed Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"count"</code></td>
+      <td>Selects the access counter output mode.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">range</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"total"</code> / <code>"yesterday"</code> / <code>"today"</code></td>
+      <td>Aggregation period to display: cumulative total (<code>total</code>), yesterday (<code>yesterday</code>), or today (<code>today</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Example</h3>
+<pre><code>&lt;span&gt;Total &lt;!-- mgh:ACCESS type="count" range="total" --&gt;&lt;/span&gt;
+&lt;span&gt;Yesterday &lt;!-- mgh:ACCESS type="count" range="yesterday" --&gt;&lt;/span&gt;
+&lt;span&gt;Today &lt;!-- mgh:ACCESS type="count" range="today" --&gt;&lt;/span&gt;</code></pre>
+
+<ul>
+  <li><strong>Formatting &amp; deduplication</strong> — Zero-padding digits (<code>counter.fixedNumber</code>), thousands comma separator (<code>counter.commaSeparate</code>), and same-day duplicate prevention via Cookie / IP (<code>counter.useCookie</code>, <code>counter.ipRestriction</code>) are applied.</li>
+  <li><strong>Static builds &amp; missing state</strong> — During static HTML generation (<code>mghtool merge</code>) or when the state file does not yet exist, <code>0</code> (with formatting applied) is output.</li>
+</ul>
+
+<h2>2. Access Ranking (<code>type="report"</code>)</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Default / Allowed Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"report"</code></td>
+      <td>Selects the access ranking output mode.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">days</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Integer &ge; <code>1</code> (default <code>1</code>)</td>
+      <td>Number of days to aggregate. Displays a ranking tallied from daily logs going back from yesterday.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">top</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Integer &ge; <code>1</code> (default <code>1</code>)</td>
+      <td>Maximum number of top-ranked pages to display.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">view</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"content_only"</code> / <code>"simple"</code> / <code>"simple2"</code> / <code>"detail"</code></td>
+      <td>Display layout style, ranging from a minimal page-title-only list to a detailed view with rank and hit counts.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">title</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"0"</code> (no header) / <code>"1"</code> (with column headers)</td>
+      <td>When set to <code>"1"</code>, outputs a header row for the ranking table.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">pageids</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"*"</code> (default) / <code>""</code> / comma-separated IDs (<code>${pageid}</code> allowed)</td>
+      <td><code>"*"</code> distinguishes all <code>pageid</code> entries, <code>""</code> merges across <code>pageid</code>, and a comma-separated list filters to the specified IDs.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">contentids</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>""</code> (default) / <code>"*"</code> / comma-separated IDs (<code>${contentid}</code> allowed)</td>
+      <td><code>""</code> merges all <code>contentid</code> variants per page, <code>"*"</code> distinguishes all <code>contentid</code> entries, and a comma-separated list (e.g. <code>"${contentid}"</code>, <code>"en,ja"</code>) filters to the specified IDs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Example</h3>
+<pre><code>&lt;!-- Top 5 pages over 7 days, merging all contentids per page (default) --&gt;
+&lt;!-- mgh:ACCESS type="report" days="7" top="5" view="simple" title="1" --&gt;
+
+&lt;!-- Filter to the current page's contentid (e.g., en or ja) --&gt;
+&lt;!-- mgh:ACCESS type="report" days="7" top="5" view="simple" title="1" contentids="${contentid}" --&gt;
+
+&lt;!-- Distinguish every (pageid, contentid) pair --&gt;
+&lt;!-- mgh:ACCESS type="report" days="7" top="5" view="detail" title="1" contentids="*" --&gt;</code></pre>
+
+<div class="callout note">
+  <p class="callout-title">Excluding Pages &amp; Separating Persistent Data in Production</p>
+  <p>
+    To exclude pages such as the home page from rankings, list their <code>pageid</code> (or <code>pageid/contentid</code>) values in <code>accessReport.excludeContents</code> in <code>mghsite.json</code>. In production deployments, setting <code>server.dataDir</code> in <code>mghserver.json</code> persists counter and aggregation files separately from the site directory.
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

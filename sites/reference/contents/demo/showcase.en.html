@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Live Feature Demo (All mgh Tags Showcase)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  This page lets you inspect the live output of <strong>all comment tags</strong> in Merge HTML 2.0.0 (3 range marker pairs <code>mgh-st:</code> / <code>mgh-ed:</code> + 9 replacement/output <code>mgh:</code> tags) as well as <code>replaceWord</code>. Compare the source file (<code>contents/demo/showcase.en.html</code>) with the rendered output below.
+</p>
+
+<h2>1. Value Lookup &amp; Link Generation (<code>mgh:CONTENT</code> / <code>mgh:GROUP</code>)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tag Markup</th>
+      <th>Rendered Output on This Page</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="caption" --&gt;</code></td>
+      <td><strong><!-- mgh:CONTENT type="value" key="caption" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="lastupd" --&gt;</code></td>
+      <td><strong><!-- mgh:CONTENT type="value" key="lastupd" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="value" key="badge" --&gt;</code> (custom key)</td>
+      <td><strong><!-- mgh:CONTENT type="value" key="badge" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type="title" key="content1" --&gt;</code></td>
+      <td><strong><!-- mgh:CONTENT type="title" key="content1" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="caption" --&gt;</code></td>
+      <td><strong><!-- mgh:GROUP type="value" key="caption" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;</code></td>
+      <td><strong><!-- mgh:GROUP type="value" key="caption" level="0" --></strong></td>
+    </tr>
+    <tr>
+      <td><code>&lt;!-- mgh:CONTENT type='url' target='top' --&gt;</code> (clean URL <code>./top</code> on Web; <code>./top.html</code> in static output)</td>
+      <td>
+        <a href="<!-- mgh:CONTENT type='url' target='top' -->">Home</a> /
+        <a href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">Getting Started</a> /
+        <a href="<!-- mgh:CONTENT type='url' target='ref_tags' -->">mgh Tag Reference</a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. External File Inclusion (<code>mgh:IMPORT</code>)</h2>
+<p>Directly embed any HTML fragment using <code>&lt;!-- mgh:IMPORT type="title" src="..." --&gt;</code> and <code>&lt;!-- mgh:IMPORT type="body" src="..." --&gt;</code>.</p>
+<div class="callout">
+  <p class="callout-title">Imported Source Title: <!-- mgh:IMPORT type="title" src="./contents/com/sidebar_links.en.html" --></p>
+  <!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.en.html" -->
+</div>
+
+<h2>3. Navigation Menus (All 5 <code>mgh:MENU</code> Types)</h2>
+<p>In addition to <code>type="bar"</code> in the header, you can freely render <code>route</code>, <code>content</code>, <code>group</code>, and <code>page</code> menus inside the page body.</p>
+<p><strong>Breadcrumb (<code>type="route"</code>):</strong></p>
+<div style="margin-bottom:12px;"><!-- mgh:MENU type="route" --></div>
+
+<p><strong>Pages in Current Group (<code>type="content"</code>):</strong></p>
+<div class="panel" style="max-width:360px;margin-bottom:12px;"><!-- mgh:MENU type="content" --></div>
+
+<p><strong>Hierarchical Group Menu (<code>type="group" level="1" expand="open"</code>):</strong></p>
+<div class="panel" style="max-width:360px;margin-bottom:12px;"><!-- mgh:MENU type="group" level="1" expand="open" --></div>
+
+<p><strong>Previous / Next Page Navigation (<code>type="page"</code>):</strong></p>
+<div style="margin-bottom:12px;"><!-- mgh:MENU type="page" --></div>
+
+<h2>4. Access Counter &amp; Rankings (<code>mgh:ACCESS</code>)</h2>
+<p>
+  <code>type="count"</code> &mdash;
+  Total: <strong><!-- mgh:ACCESS type="count" range="total" --></strong> /
+  Yesterday: <strong><!-- mgh:ACCESS type="count" range="yesterday" --></strong> /
+  Today: <strong><!-- mgh:ACCESS type="count" range="today" --></strong>
+</p>
+<p><code>type="report" days="1" top="5" view="simple" title="1" contentids="${contentid}"</code>:</p>
+<!-- mgh:ACCESS type="report" days="1" top="5" view="simple" title="1" contentids="${contentid}" -->
+
+<h2>5. Rotation Banner (<code>mgh:BANNER</code>)</h2>
+<p>Displays 1 item in rotation from <code>contents/com/banner_list.en.html</code> (between <code>mgh-st:BANNER</code> and <code>mgh-ed:BANNER</code>).</p>
+<div class="banner-strip">
+  <!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.en.html" count="1" -->
+</div>
+
+<h2>6. Built-in Site Search (<code>mgh:SEARCH</code>)</h2>
+<p>Renders a live search form when served dynamically (<code>mghserver</code> / <code>mghstudio</code>); outputs a placeholder or empty string in static mode.</p>
+<div style="max-width:420px;margin:12px 0;">
+  <!-- mgh:SEARCH type="box" placeholder="Demo search box..." button="Search" -->
+</div>
+
+<h2>7. Stateful Forms &amp; Sanitized Output (<code>mgh:FORM</code>)</h2>
+<p>Submitting values stores them in HTML5 <code>sessionStorage</code> and reflects them immediately (persisting across reloads and navigation), and <code>type="value"</code> outputs them safely with XSS sanitization. Multi-line <code>textarea</code> inputs are also supported.</p>
+<div class="panel" style="padding:16px;margin:12px 0;">
+  <form autocomplete="off" style="display:grid;gap:10px;max-width:460px;">
+    <label>Nickname (<code>type="text"</code>):
+      <!-- mgh:FORM type="text" state="demo_form" name="nick" autocomplete="off" placeholder="e.g., Alex" -->
+    </label>
+    <label>Deploy Mode (<code>type="select"</code>):
+      <!-- mgh:FORM type="select" state="demo_form" name="kind" options="static:Static Publishing,dynamic:Dynamic Publishing (mghserver)" value="dynamic" -->
+    </label>
+    <label>Notes (<code>type="textarea"</code>):<br>
+      <!-- mgh:FORM type="textarea" state="demo_form" name="memo" rows="3" cols="42" placeholder="Enter multi-line notes here" -->
+    </label>
+    <div>
+      <!-- mgh:FORM type="checkbox" state="demo_form" name="agree" value="yes" label="I agree to the demo (type='checkbox')" -->
+    </div>
+    <div>
+      <button type="submit" style="padding:6px 14px;cursor:pointer;">Save to Session</button>
+    </div>
+  </form>
+  <p style="margin-top:12px;margin-bottom:6px;">
+    Stored Values (<code>type="value"</code>):
+    Nickname=<strong><!-- mgh:FORM type="value" state="demo_form" name="nick" default="(not entered)" --></strong> /
+    Deploy Mode=<strong><!-- mgh:FORM type="value" state="demo_form" name="kind" default="(not selected)" --></strong> /
+    Agreed=<strong><!-- mgh:FORM type="value" state="demo_form" name="agree" default="(unchecked)" --></strong>
+  </p>
+  <p style="margin-top:0;margin-bottom:0;">
+    Notes (<code>multiline="true"</code>):<br>
+    <strong><!-- mgh:FORM type="value" state="demo_form" name="memo" default="(not entered)" multiline="true" --></strong>
+  </p>
+</div>
+
+<h2>8. Selector (<code>mgh:SELECTOR</code>)</h2>
+<p>Renders dropdown or button UI controls to switch the current page's <code>contentid</code> (e.g., <code>en</code> / <code>ja</code>) or <code>pageid</code>.</p>
+<div class="panel" style="padding:16px;margin:12px 0;display:grid;gap:12px;">
+  <div>
+    <strong>Content Pattern Switcher (<code>selectkey="contentid" type="button"</code>):</strong><br>
+    <!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="en:English,ja:日本語" -->
+  </div>
+  <div>
+    <strong>Content Pattern Switcher (<code>selectkey="contentid" type="dropdown"</code>):</strong><br>
+    <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="en:English,ja:日本語" -->
+  </div>
+  <div>
+    <strong>Page Switcher (<code>selectkey="pageid" type="button"</code>):</strong><br>
+    <!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:Home,ref_tags:mgh Tag Reference,demo_showcase:Live Demo" -->
+  </div>
+</div>
+
+<h2>9. Range Markers (<code>mgh-st:</code> / <code>mgh-ed:</code>) &amp; Word Replacement (<code>replaceWord</code>)</h2>
+<div class="callout tip">
+  <p class="callout-title">replaceWord Expansion Result</p>
+  <p>__MGH_REPLACE_DEMO_EN__</p>
+</div>
+<!-- mgh-st:COMMENT -->
+<p>This line is enclosed in mgh-st:COMMENT ... mgh-ed:COMMENT, so it is stripped from the rendered HTML output.</p>
+<!-- mgh-ed:COMMENT -->
+<p>
+  Note: This page uses all 3 range marker pairs: <code>mgh-st:BODY</code> / <code>mgh-ed:BODY</code> for body extraction, <code>mgh-st:COMMENT</code> / <code>mgh-ed:COMMENT</code> for stripping authoring notes, and <code>mgh-st:BANNER</code> / <code>mgh-ed:BANNER</code> for banner extraction.
+</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

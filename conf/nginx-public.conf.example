@@ -1,0 +1,58 @@
+# Include inside the nginx http context. Set the hostname and certificate paths
+# and PHP-FPM socket for the deployment. The hostname and /reference must match server.origin + site.endpoint.
+limit_req_zone $binary_remote_addr zone=mgh_per_ip:10m rate=5r/s;
+limit_req_zone $server_name zone=mgh_site:1m rate=40r/s;
+
+server {
+    listen 80 default_server;
+    server_name mgh.example.com;
+
+    if ($host != mgh.example.com) {
+        return 421;
+    }
+    return 308 https://mgh.example.com$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name mgh.example.com;
+    ssl_certificate /etc/nginx/tls/mgh/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/mgh/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    if ($host != mgh.example.com) {
+        return 421;
+    }
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    access_log /var/log/nginx/mgh-access.log combined;
+    client_max_body_size 8k;
+    client_header_timeout 5s;
+    client_body_timeout 5s;
+    large_client_header_buffers 2 8k;
+    limit_req_status 429;
+
+    root /srv/mergehtml/mghserver/public;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+    fastcgi_param MGH_SERVER_CONFIG /srv/mergehtml/conf/mghserver.json;
+    fastcgi_param HTTP_HOST $host;
+    fastcgi_param HTTP_FORWARDED "";
+    fastcgi_param HTTP_X_FORWARDED_FOR "";
+    fastcgi_param HTTP_X_FORWARDED_HOST "";
+    fastcgi_param HTTP_X_FORWARDED_PORT "";
+    fastcgi_param HTTP_X_FORWARDED_PROTO "";
+    fastcgi_request_buffering on;
+    fastcgi_connect_timeout 2s;
+    fastcgi_read_timeout 15s;
+
+    location ~ ^/reference/(contents|template)/ {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    location / {
+        limit_req zone=mgh_per_ip burst=15 nodelay;
+        limit_req zone=mgh_site burst=40 nodelay;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+}

@@ -1,0 +1,308 @@
+/* ========== Merge HTML コア既定: メニュー共通スタイル (mghmenu.css) ========== */
+/* サイト側の style.css で色・余白を上書きするか、独自 menu.css を読み込んで完全差し替えできます。 */
+
+/* ---------- メニューバー (<!-- mgh:MENU type="bar" -->) ---------- */
+.menu_bar {
+  font-family: "Yu Gothic UI", "Meiryo UI", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+}
+
+.menu_bar table.menu {
+  width: 100%;
+  height: 40px;
+  border-collapse: collapse;
+  border: 0;
+  background-color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.menu_bar th.menu {
+  width: 0;
+  padding: 0;
+  border: 0;
+  display: none;
+}
+
+.menu_bar td.menu,
+.menu_bar td.menu_active,
+.menu_bar td.menu_select {
+  height: 40px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  color: #334155;
+  /* 右区切り線の幅は HTML 側のインライン style（_2 / _3 セルの border-right-width:1px）で制御 */
+  border: 0px solid #e2e8f0;
+  padding: 0 12px;
+  background-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.menu_bar td[id$="_1"] {
+  padding-right: 4px;
+}
+
+.menu_bar td[id$="_2"] {
+  box-sizing: content-box;
+  padding: 0 4px 0 0;
+  text-align: left;
+}
+
+.menu_bar td[id$="_2"]:empty {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpolyline points='4 6 8 10 12 6' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 13px 13px;
+}
+
+.menu_bar td.menu_active {
+  color: #2563eb;
+  background-color: #eff6ff;
+  box-shadow: inset 0 -3px 0 #2563eb;
+}
+
+.menu_bar td.menu_select {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  box-shadow: inset 0 -3px 0 #10b981;
+}
+
+.menu_bar td.menu img,
+.menu_bar td.menu_active img,
+.menu_bar td.menu_select img {
+  vertical-align: middle;
+  border: 0;
+}
+
+/* ---------- ドロップダウンリスト ---------- */
+.menu_bar div.memu_item {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  z-index: 200;
+  visibility: hidden;
+  margin: 0;
+  padding: 4px 0;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.menu_bar table.menu_item {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.menu_bar td.menu_item,
+.menu_bar td.menu_item_active,
+.menu_bar td.menu_item_select {
+  padding: 8px 14px;
+  text-align: left;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu_bar td.menu_item_active,
+.menu_bar td.menu_item_select {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+/* ---------- パンくず (<!-- mgh:MENU type="route" -->) ---------- */
+.rt_menu {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.rt_menu table.menu {
+  border-collapse: collapse;
+  border: 0;
+}
+
+.rt_menu td.menu {
+  padding: 2px 4px;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.rt_menu td.menu a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.rt_menu td.menu a:hover {
+  text-decoration: underline;
+}
+
+.rt_menu th.menu {
+  padding: 2px 6px;
+  font-weight: normal;
+  color: #94a3b8;
+}
+
+.rt_menu th.menu::before {
+  content: "/";
+}
+
+/* ---------- コンテンツメニュー・グループメニュー ---------- */
+.ct_menu table.menu,
+.gr_menu table.menu {
+  width: 100%;
+  border-collapse: collapse;
+  border: 0;
+}
+
+.ct_menu td.menu,
+.ct_menu td.menu_select,
+.gr_menu td.menu,
+.gr_menu td.menu_select,
+.gr_menu td.menu_open,
+.gr_menu td.menu_open_select,
+.gr_menu td.menu_close,
+.gr_menu td.menu_close_select {
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  border-radius: 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* グループメニュー内のグループ見出し行（展開 / 折り畳み） */
+.gr_menu td.menu_open,
+.gr_menu td.menu_open_select,
+.gr_menu td.menu_close,
+.gr_menu td.menu_close_select {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+}
+
+.gr_menu td.menu_open {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpolyline points='4 6 8 10 12 6' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.gr_menu td.menu_close {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpolyline points='6 4 10 8 6 12' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 展開中の現在所属グループ: 配下の現在ページと2重選択に見えないよう、背景・左枠なしで色と太さのみで示す */
+.gr_menu td.menu_open_select {
+  font-weight: 700;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpolyline points='4 6 8 10 12 6' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 折り畳みの現在所属グループ（配下ページ非表示）: 単独で現在位置を示すため選択ハイライトを維持 */
+.gr_menu td.menu_close_select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpolyline points='6 4 10 8 6 12' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* グループメニュー内のページ行 */
+.gr_menu td.menu,
+.gr_menu td.menu_select {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 0.85rem;
+}
+
+.ct_menu td.menu a,
+.gr_menu td.menu a {
+  display: block;
+  color: #475569;
+  text-decoration: none;
+}
+
+.gr_menu td.menu_open a,
+.gr_menu td.menu_close a {
+  display: block;
+  color: #1e293b;
+  text-decoration: none;
+}
+
+.ct_menu td.menu:hover,
+.gr_menu td.menu:hover,
+.gr_menu td.menu_open:hover,
+.gr_menu td.menu_open_select:hover,
+.gr_menu td.menu_close:hover {
+  background-color: #f1f5f9;
+}
+
+.ct_menu td.menu:hover a,
+.gr_menu td.menu:hover a,
+.gr_menu td.menu_open:hover a,
+.gr_menu td.menu_close:hover a {
+  color: #2563eb;
+}
+
+.ct_menu td.menu_select,
+.gr_menu td.menu_select,
+.gr_menu td.menu_close_select {
+  background-color: #eff6ff;
+  border-left: 3px solid #2563eb;
+  font-weight: 600;
+}
+
+.ct_menu td.menu_select a,
+.gr_menu td.menu_select a,
+.gr_menu td.menu_open_select a,
+.gr_menu td.menu_close_select a {
+  display: block;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+/* ---------- 前後ページナビ (<!-- mgh:MENU type="page" -->) ---------- */
+.pg_menu table.menu {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.pg_menu td {
+  padding: 8px 6px;
+  color: #64748b;
+  vertical-align: middle;
+}
+
+.pg_menu td:nth-child(1),
+.pg_menu td:nth-child(5) {
+  width: 34%;
+}
+
+.pg_menu td:nth-child(3) {
+  width: calc(32% - 64px);
+}
+
+.pg_menu td a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pg_menu td a:hover {
+  text-decoration: underline;
+}
+
+.pg_menu td.prev {
+  width: 32px;
+  text-align: center;
+  font-size: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpolyline points='15 6 9 12 15 18' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
+}
+
+.pg_menu td.next {
+  width: 32px;
+  text-align: center;
+  font-size: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpolyline points='9 6 15 12 9 18' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
+}

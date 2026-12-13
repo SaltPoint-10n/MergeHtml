@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 464" width="880" height="464" role="img" aria-label="Left Pane (Pages Tab) and Right Pane (Page Preview) Preview">
+  <defs>
+    <style>
+      .ui { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Courier New", monospace; }
+    </style>
+  </defs>
+
+  <!-- App outer background -->
+  <rect x="0" y="0" width="880" height="464" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- ========== App Title Bar (Top Header) ========== -->
+  <path d="M 10 0 H 870 Q 880 0 880 10 V 42 H 0 V 10 Q 0 0 10 0 Z" fill="#0f172a"/>
+  <!-- Merge HTML Studio Logo (mini) -->
+  <g transform="translate(12, 9) scale(0.19)">
+    <rect x="6" y="6" width="116" height="116" rx="28" fill="#2563eb"/>
+    <rect x="22" y="31" width="68" height="76" rx="9" fill="#bae6fd"/>
+    <path d="M 41 21 H 81 L 101 41 V 90 Q 101 98 93 98 H 41 Q 33 98 33 90 V 29 Q 33 21 41 21 Z" fill="#ffffff"/>
+    <rect x="33" y="21" width="48" height="15" fill="#e2e8f0"/>
+    <circle cx="43" cy="28.5" r="3" fill="#ef4444"/>
+    <circle cx="52" cy="28.5" r="3" fill="#f59e0b"/>
+    <circle cx="61" cy="28.5" r="3" fill="#10b981"/>
+    <path d="M 81 21 L 101 41 H 88 Q 81 41 81 34 Z" fill="#10b981"/>
+    <path d="M 60 54 L 48 66 L 60 78 M 74 54 L 86 66 L 74 78" fill="none" stroke="#1d4ed8" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 94 74 C 95.8 86 98.5 89 111 91 C 98.5 93 95.8 96 94 108 C 92.2 96 89.5 93 77 91 C 89.5 89 92.2 86 94 74 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <text x="40" y="25.5" class="ui" font-size="11.5" font-weight="700" fill="#f8fafc">Merge HTML Studio</text>
+
+  <!-- Site switch, create, delete -->
+  <rect x="164" y="10" width="112" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+  <text x="172" y="24.5" class="ui" font-size="9.5" fill="#f8fafc">reference</text>
+  <text x="268" y="24.5" text-anchor="end" class="ui" font-size="9" fill="#94a3b8">▾</text>
+  <rect x="281" y="11" width="46" height="20" rx="4" fill="#2563eb"/>
+  <text x="304" y="24" text-anchor="middle" class="ui" font-size="9" font-weight="600" fill="#ffffff">+ Site</text>
+  <rect x="331" y="11" width="32" height="20" rx="4" fill="#0f172a" stroke="#7f1d1d"/>
+  <text x="347" y="24" text-anchor="middle" class="ui" font-size="9" fill="#fca5a5">Del</text>
+
+  <!-- Header nav -->
+  <rect x="378" y="10" width="96" height="22" rx="4" fill="#2563eb"/>
+  <text x="426" y="24.5" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#ffffff">Site Editor</text>
+  <rect x="479" y="10" width="62" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="510" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#e2e8f0">Settings</text>
+  <rect x="546" y="10" width="58" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="575" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#e2e8f0">Release</text>
+  <rect x="609" y="10" width="64" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="631" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#e2e8f0">Diag</text>
+  <rect x="649" y="14" width="18" height="14" rx="7" fill="#16a34a"/>
+  <text x="658" y="24" text-anchor="middle" class="ui" font-size="8.5" font-weight="700" fill="#ffffff">0</text>
+
+  <!-- Header right -->
+  <circle cx="692" cy="21" r="3.5" fill="#22c55e"/>
+  <text x="700" y="24.5" class="ui" font-size="9.5" fill="#cbd5e1">Watching</text>
+  <rect x="752" y="10" width="52" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="778" y="24.5" text-anchor="middle" class="ui" font-size="9.5" fill="#f8fafc">Reload</text>
+  <rect x="810" y="10" width="58" height="22" rx="4" fill="#1e293b" stroke="#334155"/>
+  <text x="839" y="24.5" text-anchor="middle" class="ui" font-size="9" fill="#cbd5e1">English ▾</text>
+
+  <!-- ========== Left Pane: Pages Tab ========== -->
+  <g transform="translate(0, 38)">
+    <rect x="12" y="14" width="360" height="400" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+
+    <!-- Sidebar tab bar -->
+    <path d="M 18 14 H 366 Q 372 14 372 20 V 46 H 12 V 20 Q 12 14 18 14 Z" fill="#f8fafc"/>
+    <line x1="12" y1="46" x2="372" y2="46" stroke="#e2e8f0"/>
+    <rect x="20" y="21" width="20" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="30" y="33.5" text-anchor="middle" class="ui" font-size="10" fill="#475569">◧</text>
+    <!-- Active tab: Pages -->
+    <rect x="46" y="19" width="86" height="26" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="89" y="36" text-anchor="middle" class="ui" font-size="10.5" font-weight="700" fill="#1d4ed8">Pages</text>
+    <!-- Inactive tab: Files -->
+    <text x="174" y="36" text-anchor="middle" class="ui" font-size="10.5" fill="#64748b">Files</text>
+    <text x="362" y="35" text-anchor="end" class="ui" font-size="9" fill="#64748b">Ctrl+B to toggle</text>
+
+    <!-- Top-left: Hierarchy Tree header -->
+    <rect x="12" y="46" width="360" height="30" fill="#f8fafc"/>
+    <line x1="12" y1="76" x2="372" y2="76" stroke="#e2e8f0"/>
+    <text x="22" y="65" class="ui" font-size="11" font-weight="700" fill="#0f172a">Hierarchy Tree</text>
+    <rect x="142" y="52" width="82" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="183" y="64.5" text-anchor="middle" class="ui" font-size="8.5" fill="#334155">Groups + Pages</text>
+    <rect x="229" y="52" width="62" height="18" rx="4" fill="#2563eb"/>
+    <text x="260" y="64.5" text-anchor="middle" class="ui" font-size="9" font-weight="600" fill="#ffffff">+ Group</text>
+    <rect x="296" y="52" width="68" height="18" rx="4" fill="#2563eb"/>
+    <text x="330" y="64.5" text-anchor="middle" class="ui" font-size="9" font-weight="600" fill="#ffffff">+ Content</text>
+
+    <!-- Filter search -->
+    <rect x="20" y="82" width="318" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="28" y="95.5" class="ui" font-size="9" fill="#94a3b8">Filter by group ID / content ID / caption...</text>
+    <rect x="343" y="82" width="21" height="20" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="353.5" y="95.5" text-anchor="middle" class="ui" font-size="9.5" fill="#475569">⊟</text>
+
+    <!-- Tree nodes -->
+    <text x="24" y="120" class="ui" font-size="10.5" fill="#0f172a">▼ 📁 Top <tspan class="mono" font-size="9" fill="#64748b">root</tspan></text>
+    <text x="38" y="139" class="ui" font-size="10.5" fill="#0f172a">▶ 📁 Getting Started <tspan class="mono" font-size="9" fill="#64748b">guide</tspan></text>
+    <text x="38" y="158" class="ui" font-size="10.5" fill="#0f172a">▼ 📁 mghstudio <tspan class="mono" font-size="9" fill="#64748b">studio</tspan></text>
+    <rect x="16" y="165" width="352" height="23" fill="#eff6ff"/>
+    <rect x="16" y="165" width="3.5" height="23" fill="#2563eb"/>
+    <text x="52" y="180" class="ui" font-size="10.5" font-weight="700" fill="#1e40af">📄 Tree Editing &amp; Preview <tspan class="mono" font-size="9" fill="#2563eb">studio_editing</tspan></text>
+    <text x="52" y="201" class="ui" font-size="10" fill="#334155">📄 Packaging &amp; VS Code <tspan class="mono" font-size="8.5" fill="#64748b">studio_packaging</tspan></text>
+
+    <!-- Vertical resize bar -->
+    <rect x="12" y="216" width="360" height="8" fill="#e2e8f0"/>
+    <text x="192" y="222.5" text-anchor="middle" class="ui" font-size="7.5" fill="#64748b">... Drag vertically to resize ...</text>
+
+    <!-- Bottom-left: Content details header -->
+    <rect x="12" y="224" width="360" height="28" fill="#f8fafc"/>
+    <line x1="12" y1="252" x2="372" y2="252" stroke="#e2e8f0"/>
+    <text x="22" y="242" class="ui" font-size="11" font-weight="700" fill="#0f172a">Content Details</text>
+    <rect x="246" y="229" width="19" height="17" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="255.5" y="241" text-anchor="middle" class="ui" font-size="9" fill="#334155">↑</text>
+    <rect x="269" y="229" width="19" height="17" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="278.5" y="241" text-anchor="middle" class="ui" font-size="9" fill="#334155">↓</text>
+    <rect x="292" y="229" width="35" height="17" rx="3" fill="#2563eb"/>
+    <text x="309.5" y="241" text-anchor="middle" class="ui" font-size="9" fill="#ffffff">Edit</text>
+    <rect x="331" y="229" width="33" height="17" rx="3" fill="#dc2626"/>
+    <text x="347.5" y="241" text-anchor="middle" class="ui" font-size="9" fill="#ffffff">Del</text>
+
+    <!-- Attributes + asset links -->
+    <text x="22" y="270" class="ui" font-size="9.5" font-weight="600" fill="#64748b">contentid</text>
+    <text x="88" y="270" class="mono" font-size="9.5" fill="#0f172a">studio_editing</text>
+    <line x1="20" y1="276" x2="364" y2="276" stroke="#f1f5f9"/>
+    <text x="22" y="290" class="ui" font-size="9.5" font-weight="600" fill="#64748b">caption</text>
+    <text x="88" y="290" class="ui" font-size="9.5" fill="#0f172a">Tree Editing, Preview &amp; Settings</text>
+
+    <rect x="20" y="301" width="344" height="23" rx="4" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="28" y="316" class="mono" font-size="9.5" fill="#1d4ed8" text-decoration="underline">template: template/reference/doc.html</text>
+    <rect x="20" y="329" width="344" height="23" rx="4" fill="#f0fdf4" stroke="#bbf7d0"/>
+    <text x="28" y="344" class="mono" font-size="9.5" fill="#166534" text-decoration="underline">content1: contents/studio/editing.html</text>
+    <rect x="20" y="357" width="344" height="23" rx="4" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="28" y="372" class="mono" font-size="9.5" fill="#92400e" text-decoration="underline">banner / assets (click to open source editor)</text>
+
+    <text x="22" y="399" class="ui" font-size="8.5" fill="#64748b">Note: Clicking an asset link switches the right pane to Source Editor</text>
+
+    <!-- Horizontal resize bar -->
+    <rect x="377" y="14" width="6" height="400" rx="3" fill="#cbd5e1"/>
+
+    <!-- ========== Right Pane: Page Preview ========== -->
+    <rect x="388" y="14" width="480" height="400" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+
+    <!-- Panel header -->
+    <path d="M 394 14 H 862 Q 868 14 868 20 V 46 H 388 V 20 Q 388 14 394 14 Z" fill="#f8fafc"/>
+    <line x1="388" y1="46" x2="868" y2="46" stroke="#e2e8f0"/>
+    <text x="400" y="34" class="ui" font-size="11.5" font-weight="700" fill="#0f172a">Page Preview</text>
+    <text x="486" y="34" class="mono" font-size="9.5" fill="#64748b">studio_editing</text>
+
+    <!-- Viewport toggle + buttons -->
+    <rect x="606" y="21" width="124" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="606" y="21" width="32" height="19" rx="4" fill="#2563eb"/>
+    <text x="622" y="34" text-anchor="middle" class="ui" font-size="8.5" font-weight="600" fill="#ffffff">Full</text>
+    <text x="653" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#475569">PC</text>
+    <text x="682" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#475569">Tab</text>
+    <text x="713" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#475569">SP</text>
+
+    <rect x="735" y="21" width="74" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="772" y="34" text-anchor="middle" class="ui" font-size="8.5" fill="#334155">Merged HTML</text>
+
+    <rect x="813" y="21" width="47" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="836.5" y="34" text-anchor="middle" class="ui" font-size="8" fill="#334155">New Tab ↗</text>
+
+    <!-- Target page info bar -->
+    <rect x="388" y="46" width="480" height="24" fill="#f1f5f9"/>
+    <line x1="388" y1="70" x2="868" y2="70" stroke="#e2e8f0"/>
+    <text x="400" y="61.5" class="ui" font-size="9" font-weight="600" fill="#64748b">Target:</text>
+    <text x="434" y="61.5" class="mono" font-size="8.5" fill="#0f172a">site=sites/reference group=studio content=studio_editing</text>
+    <rect x="818" y="50" width="42" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="839" y="61" text-anchor="middle" class="ui" font-size="8.5" fill="#334155">Copy</text>
+
+    <!-- Title bar -->
+    <rect x="388" y="70" width="480" height="22" fill="#ffffff"/>
+    <line x1="388" y1="92" x2="868" y2="92" stroke="#e2e8f0"/>
+    <rect x="400" y="75" width="12" height="12" rx="2.5" fill="#2563eb"/>
+    <text x="418" y="84.5" class="ui" font-size="9" font-weight="600" fill="#64748b">Title:</text>
+    <text x="448" y="84.5" class="ui" font-size="9.5" fill="#0f172a">Tree Editing, Preview &amp; Settings - Merge HTML Reference</text>
+
+    <!-- iframe merged preview area -->
+    <rect x="398" y="100" width="460" height="304" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+
+    <!-- Site header -->
+    <rect x="408" y="110" width="440" height="30" rx="4" fill="#1e293b"/>
+    <text x="420" y="129" class="ui" font-size="11" font-weight="700" fill="#f8fafc">Merge HTML Reference</text>
+    <rect x="724" y="116" width="80" height="18" rx="3" fill="#ffffff"/>
+    <text x="730" y="128" class="ui" font-size="8.5" fill="#94a3b8">Search site...</text>
+    <rect x="808" y="116" width="32" height="18" rx="3" fill="#2563eb"/>
+    <text x="824" y="128" text-anchor="middle" class="ui" font-size="8" font-weight="600" fill="#ffffff">Search</text>
+
+    <!-- Menu bar -->
+    <rect x="408" y="144" width="440" height="20" rx="3" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="420" y="157.5" class="ui" font-size="9" fill="#334155">Top  |  Getting Started ▾  |  <tspan font-weight="700" fill="#2563eb">mghstudio ▾</tspan>  |  Reference ▾  |  Deploy ▾</text>
+
+    <!-- Side menu -->
+    <rect x="408" y="170" width="126" height="224" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="418" y="188" class="ui" font-size="9.5" font-weight="700" fill="#0f172a">mghstudio</text>
+    <text x="418" y="206" class="ui" font-size="8.5" fill="#475569">- mghstudio Overview</text>
+    <rect x="414" y="212" width="114" height="18" rx="3" fill="#eff6ff"/>
+    <text x="418" y="224.5" class="ui" font-size="8.5" font-weight="700" fill="#1d4ed8">- Tree Editing &amp; Preview</text>
+    <text x="418" y="244" class="ui" font-size="8.5" fill="#475569">- Packaging &amp; Workflow</text>
+    <rect x="416" y="338" width="110" height="46" rx="4" fill="#fef3c7" stroke="#fcd34d"/>
+    <text x="471" y="358" text-anchor="middle" class="ui" font-size="8.5" font-weight="600" fill="#92400e">Banner Slot</text>
+    <text x="471" y="373" text-anchor="middle" class="mono" font-size="7.5" fill="#b45309">mgh:BANNER</text>
+
+    <!-- Body area -->
+    <rect x="540" y="170" width="308" height="224" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="554" y="194" class="ui" font-size="11.5" font-weight="700" fill="#0f172a">Tree Editing, Preview &amp; Settings</text>
+    <rect x="554" y="204" width="272" height="7" rx="2" fill="#cbd5e1"/>
+    <rect x="554" y="218" width="244" height="7" rx="2" fill="#e2e8f0"/>
+    <rect x="554" y="232" width="260" height="7" rx="2" fill="#e2e8f0"/>
+    <rect x="554" y="252" width="280" height="46" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="564" y="270" class="ui" font-size="9" font-weight="600" fill="#334155">Live merged output via mghcore</text>
+    <text x="564" y="286" class="ui" font-size="8.5" fill="#64748b">Clicking preview links syncs the left tree</text>
+
+    <!-- Sync callout -->
+    <rect x="554" y="312" width="280" height="68" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="566" y="330" class="ui" font-size="9.5" font-weight="700" fill="#1e40af">Pages Tab &amp; Right Pane Sync</text>
+    <text x="566" y="347" class="ui" font-size="8.5" fill="#334155">- Select tree node → Displays merged page preview</text>
+    <text x="566" y="362" class="ui" font-size="8.5" fill="#334155">- Click asset link in Details → Switches to Source Editor</text>
+  </g>
+</svg>

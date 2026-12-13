@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>アクセス集計（mgh:ACCESS）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:ACCESS ... --&gt;</code> は、サイト別のアクセスカウンタ（累計・昨日・本日）および日別アクセスログから集計したアクセスランキングを表示するタグです。状態ファイルの保存先や表示書式は <a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">サイト固有設定（mghsite.json）</a> の <code>counter</code> / <code>accessReport</code> で制御します。
+</p>
+
+<h2>1. アクセスカウンタ（<code>type="count"</code>）</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>既定値・許容値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"count"</code></td>
+      <td>アクセスカウンタ出力モードを指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">range</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"total"</code> / <code>"yesterday"</code> / <code>"today"</code></td>
+      <td>表示する集計区分。累計（<code>total</code>）・昨日（<code>yesterday</code>）・本日（<code>today</code>）のいずれかを指定します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>記述例</h3>
+<pre><code>&lt;span&gt;累計 &lt;!-- mgh:ACCESS type="count" range="total" --&gt;&lt;/span&gt;
+&lt;span&gt;昨日 &lt;!-- mgh:ACCESS type="count" range="yesterday" --&gt;&lt;/span&gt;
+&lt;span&gt;本日 &lt;!-- mgh:ACCESS type="count" range="today" --&gt;&lt;/span&gt;</code></pre>
+
+<ul>
+  <li><strong>書式・重複防止</strong> — ゼロ埋め桁数（<code>counter.fixedNumber</code>）、3 桁カンマ区切り（<code>counter.commaSeparate</code>）、Cookie / IP による同日重複防止（<code>counter.useCookie</code>・<code>counter.ipRestriction</code>）が適用されます。</li>
+  <li><strong>静的出力・未存在時の動作</strong> — <code>mghtool merge</code> による静的 HTML 生成時や状態ファイル未存在時は <code>0</code>（書式適用済み）が出力されます。</li>
+</ul>
+
+<h2>2. アクセスランキング（<code>type="report"</code>）</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>既定値・許容値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"report"</code></td>
+      <td>アクセスランキング出力モードを指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">days</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>1</code> 以上の整数（既定 <code>1</code>）</td>
+      <td>集計対象日数。日別ログを昨日からさかのぼって集計したランキングを表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">top</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>1</code> 以上の整数（既定 <code>1</code>）</td>
+      <td>上位何件を表示するか。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">view</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>"content_only"</code> / <code>"simple"</code> / <code>"simple2"</code> / <code>"detail"</code></td>
+      <td>表示レイアウトの種別。ページ名のみの最小表示から、順位・件数付き詳細表示まで選択できます。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">title</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>"0"</code>（ヘッダーなし） / <code>"1"</code>（列ヘッダーあり）</td>
+      <td><code>"1"</code> を指定するとランキングテーブルの見出し行を出力します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">pageids</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>"*"</code>（既定） / <code>""</code> / カンマ区切り ID（<code>${pageid}</code> 可）</td>
+      <td><code>"*"</code> はすべての <code>pageid</code> を区別、<code>""</code> は <code>pageid</code> を区別せず合算、カンマ区切り指定で対象 <code>pageid</code> を絞り込みます。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">contentids</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>""</code>（既定） / <code>"*"</code> / カンマ区切り ID（<code>${contentid}</code> 可）</td>
+      <td><code>""</code> は <code>contentid</code> を区別せず合算、<code>"*"</code> はすべての <code>contentid</code> を区別、カンマ区切り指定（例: <code>"${contentid}"</code>, <code>"en,ja"</code>）で対象 <code>contentid</code> を絞り込みます。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>記述例</h3>
+<pre><code>&lt;!-- 過去 7 日間の上位 5 ページを簡易表示（既定: contentid を合算して pageid 単位で集計） --&gt;
+&lt;!-- mgh:ACCESS type="report" days="7" top="5" view="simple" title="1" --&gt;
+
+&lt;!-- 表示中ページの contentid（en / ja 等）のみで絞り込み --&gt;
+&lt;!-- mgh:ACCESS type="report" days="7" top="5" view="simple" title="1" contentids="${contentid}" --&gt;
+
+&lt;!-- すべての (pageid, contentid) を区別してランキング表示 --&gt;
+&lt;!-- mgh:ACCESS type="report" days="7" top="5" view="detail" title="1" contentids="*" --&gt;</code></pre>
+
+<div class="callout note">
+  <p class="callout-title">集計除外と本番環境での永続データ分離</p>
+  <p>
+    トップページなど集計から除外したいページは <code>mghsite.json</code> の <code>accessReport.excludeContents</code> に <code>pageid</code>（または <code>pageid/contentid</code>）を配列指定します。本番公開時に <code>mghserver.json</code> で <code>server.dataDir</code> を設定しておくと、カウンタや集計ファイルはサイト本体と分離して永続化されます。
+  </p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

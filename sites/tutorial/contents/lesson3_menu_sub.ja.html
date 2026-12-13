@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 3-2: メニューの階層・スタイル編集</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  このページは <code>3. メニュー</code> グループ（<code>groupid="menu"</code>、<code>level=1</code>）の 2 ページ目です。階層ごとの <code>GROUP</code> 値展開と、<code>mghmenu.css</code> のスタイル編集方法を確認しましょう。
+</p>
+
+<h2>階層経路ごとの <code>GROUP</code> 値展開</h2>
+<pre><code>level="0" (ルート): &lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;
+level="1" (現在):   &lt;!-- mgh:GROUP type="value" key="caption" level="1" --&gt;
+level 省略 (現在):  &lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">ライブ展開結果</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>level="0" (root)</dt><dd><!-- mgh:GROUP type="value" key="caption" level="0" --></dd></div>
+    <div class="value-preview-item"><dt>level="1" (menu)</dt><dd><!-- mgh:GROUP type="value" key="caption" level="1" --></dd></div>
+    <div class="value-preview-item"><dt>level 省略 (subtitle)</dt><dd><!-- mgh:GROUP type="value" key="subtitle" --></dd></div>
+  </dl>
+  <p style="margin-top:14px;"><strong>このページでのパンくず（<code>&lt;!-- mgh:MENU type="route" --&gt;</code>）:</strong></p>
+  <div><!-- mgh:MENU type="route" --></div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  メニューのスタイル編集（<code>mghmenu.css</code> のカスタマイズ）
+</h2>
+<p>
+  <code>mgh:MENU</code> を含むページでは、コア既定のスタイルシート <code>./mghmenu.css</code> がテンプレート内の<strong>最初の <code>&lt;link rel="stylesheet"&gt;</code> の直前</strong>に自動挿入されます。
+  そのため、サイトのデザインに合わせて次の 2 通りの方法でスタイルを編集できます。
+</p>
+
+<h3>方法 1: サイト側の <code>style.css</code> で差分上書きする（推奨）</h3>
+<p>
+  自動挿入される <code>mghmenu.css</code> はサイト側の <code>style.css</code> より先に読み込まれるため、色・余白・フォント・選択時の強調など<strong>変えたい部分だけ <code>style.css</code> に追記</strong>して上書きできます。
+</p>
+<pre><code>/* 例: サイト側の style.css で配色と現在ページの強調色を変更する */
+.menu_bar td.menu_select {
+  color: #065f46;
+  background-color: #ecfdf5;
+  box-shadow: inset 0 -3px 0 #10b981;
+}
+
+.gr_menu td.menu_open_select a {
+  color: #047857;
+}
+
+.gr_menu td.menu_select {
+  background-color: #ecfdf5;
+  border-left: 3px solid #10b981;
+}
+
+.gr_menu td.menu_select a {
+  color: #065f46;
+}</code></pre>
+
+<h3>方法 2: 独自の <code>menu.css</code> を読み込んで完全差し替えする</h3>
+<p>
+  テンプレートの <code>&lt;head&gt;</code> 内にファイル名が <code>menu.css</code> で終わる CSS（例: <code>./template/mytheme/menu.css</code>）への <code>&lt;link&gt;</code> を記述すると、コア既定の <code>mghmenu.css</code> の自動挿入がスキップされ、ゼロから独自デザインを定義できます。
+</p>
+<pre><code>&lt;link rel="stylesheet" href="./template/mytheme/menu.css"&gt;
+&lt;link rel="stylesheet" href="./style.css"&gt;</code></pre>
+
+<h3><code>mgh:MENU</code> の主要 CSS クラス一覧</h3>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>外枠クラス</th>
+      <th>主な子要素クラス</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>bar</code></td>
+      <td><code>.menu_bar</code></td>
+      <td><code>table.menu</code>, <code>td.menu</code>, <code>td.menu_active</code>（ホバー）, <code>td.menu_select</code>（現在グループ）, <code>div.memu_item</code>（ドロップダウン）</td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td><code>.ct_menu</code></td>
+      <td><code>td.menu</code>（通常ページ）, <code>td.menu_select</code>（現在ページ）</td>
+    </tr>
+    <tr>
+      <td><code>route</code></td>
+      <td><code>.rt_menu</code></td>
+      <td><code>td.menu</code>（各階層リンク）, <code>th.menu</code>（区切り記号 <code>/</code>）</td>
+    </tr>
+    <tr>
+      <td><code>group</code></td>
+      <td><code>.gr_menu</code></td>
+      <td><code>td.menu_open</code> / <code>td.menu_open_select</code>（展開中グループ）, <code>td.menu_close</code> / <code>td.menu_close_select</code>（折り畳みグループ）, <code>td.menu</code> / <code>td.menu_select</code>（ページ行）</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>.pg_menu</code></td>
+      <td><code>td.prev</code>（前ページ矢印）, <code>td.next</code>（次ページ矢印）</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_menu' -->">&larr; Lesson 3-1 へ戻る</a>
+  <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_access' -->">Lesson 4: アクセス集計へ進む &rarr;</a>
+</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

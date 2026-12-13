@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merge HTML 2.0.0 Tutorial</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- mgh:IMPORT type="body" src="./template/tutorial/header.en.html" contentid="en" -->
+  <!-- mgh:IMPORT type="body" src="./template/tutorial/header.ja.html" contentid="ja" -->
+
+  <div class="breadcrumb-bar">
+    <div class="container">
+      <!-- mgh:MENU type="route" -->
+    </div>
+  </div>
+
+  <div class="container doc-layout">
+    <aside class="doc-sidebar" aria-label="Lesson list">
+      <div class="sidebar-box">
+        <h2 class="sidebar-title">All Lessons</h2>
+        <!-- mgh:MENU type="group" level="1" expand="open" -->
+      </div>
+    </aside>
+
+    <main class="doc-article">
+      <header class="doc-header">
+        <div>
+          <span class="lesson-badge"><!-- mgh:CONTENT type="value" key="badge" --></span>
+          <h1 class="doc-title"><!-- mgh:CONTENT type="value" key="caption" --></h1>
+        </div>
+        <span class="doc-meta">Last updated: <!-- mgh:CONTENT type="value" key="lastupd" --></span>
+      </header>
+      <div class="doc-body">
+        <!-- mgh:CONTENT type="body" key="content1" -->
+      </div>
+      <nav class="doc-pager" aria-label="Previous and next pages">
+        <!-- mgh:MENU type="page" -->
+      </nav>
+    </main>
+  </div>
+
+  <!-- mgh:IMPORT type="body" src="./template/tutorial/footer.en.html" contentid="en" -->
+  <!-- mgh:IMPORT type="body" src="./template/tutorial/footer.ja.html" contentid="ja" -->
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 7-2: 別ページ間の値共有（state &amp; type='value'）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  このページでは、<a href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">Lesson 7-1</a> と同じ <code>state="tutorial_profile"</code> を指定しています。
+  Lesson 7-1 で保存した入力値が、別ページであるこちらでもそのまま読み出され、さらにこのページから編集して Lesson 7-1 側へ反映することもできます。
+</p>
+
+<h2>記述サンプル</h2>
+<pre><code>&lt;p&gt;ようこそ、&lt;!-- mgh:FORM type="value" state="tutorial_profile" name="username" default="ゲスト" --&gt; さん！&lt;/p&gt;
+&lt;p&gt;選択トピック: &lt;!-- mgh:FORM type="value" state="tutorial_profile" name="topics" default="なし" separator=" / " --&gt;&lt;/p&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Lesson 7-1 から引き継がれた値</div>
+  <p style="font-size:1.05rem;">
+    ようこそ、<strong><!-- mgh:FORM type="value" state="tutorial_profile" name="username" default="ゲスト" --></strong> さん！
+  </p>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>メールアドレス</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="email" default="（未入力）" --></dd></div>
+    <div class="value-preview-item"><dt>経験年数</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="years" default="（未入力）" --></dd></div>
+    <div class="value-preview-item"><dt>開始日</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="start_date" default="（未入力）" --></dd></div>
+    <div class="value-preview-item"><dt>テーマカラー</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="fav_color" default="#2563eb" --></dd></div>
+    <div class="value-preview-item"><dt>興味のある機能</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="topics" default="（未選択）" separator=" / " --></dd></div>
+    <div class="value-preview-item"><dt>メモ</dt><dd><!-- mgh:FORM type="value" state="tutorial_profile" name="memo" default="（未入力）" multiline="true" --></dd></div>
+  </dl>
+</div>
+
+<h2>このページから共有値を更新する</h2>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">同じ state="tutorial_profile" を別ページから更新</div>
+  <form class="mgh-form-demo" autocomplete="off">
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="field-label">お名前を更新（<code>state="tutorial_profile"</code>）</label>
+        <!-- mgh:FORM type="text" state="tutorial_profile" name="username" autocomplete="off" placeholder="別ページから変更してみる" -->
+      </div>
+      <div class="form-field">
+        <label class="field-label">メモを更新</label>
+        <!-- mgh:FORM type="text" state="tutorial_profile" name="memo" autocomplete="off" placeholder="Lesson 7-1 にも反映されます" -->
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-submit" type="submit">共有値を更新</button>
+      <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">&larr; Lesson 7-1 に戻って反映を確認</a>
+    </div>
+  </form>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 8: Content &amp; Page Switching (SELECTOR)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  The <code>mgh:SELECTOR</code> tag automatically generates a <strong>dropdown</strong> or <strong>button group</strong> UI for switching between multiple content patterns registered on a page (e.g., <code>en</code> / <code>ja</code>) or navigating between specified <code>pageid</code> targets.
+</p>
+
+<h2>Attribute Reference</h2>
+<table>
+  <colgroup>
+    <col style="width: 112px;">
+    <col style="width: 72px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Required</th>
+      <th>Values (Default)</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkey</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"contentid"</code> / <code>"pageid"</code></td>
+      <td>Specifies the target key to switch.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkeys</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td><code>"key1:Label 1,key2:Label 2,..."</code></td>
+      <td>Comma-separated list of key and display label pairs.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">No</td>
+      <td><code>"dropdown"</code> (default) / <code>"button"</code></td>
+      <td>Chooses between a dropdown (<code>&lt;select&gt;</code>) and inline buttons (<code>&lt;a&gt;</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">class</code></td>
+      <td style="text-align: center;">No</td>
+      <td>Any class name (default <code>""</code>)</td>
+      <td>Adds a custom CSS class name to the outer <code>.mgh-selector</code> wrapper.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  1. Content Pattern Switcher (<code>selectkey="contentid"</code>)
+</h2>
+<p>
+  This page (<code>pageid: "lesson_selector"</code>) registers two patterns under <code>contents</code> in <code>mghtable.json</code>: <code>"en"</code> (default) and <code>"ja"</code>. Try switching between them with the buttons or dropdown below.
+</p>
+<pre><code>&lt;!-- Button style --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="en:English,ja:日本語" --&gt;
+
+&lt;!-- Dropdown style --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="en:English,ja:日本語" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output (Current: English / contentid="en")</div>
+  <div style="display:grid;gap:12px;">
+    <div>
+      <strong>Button style (<code>type="button"</code>):</strong><br>
+      <!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="en:English,ja:日本語" -->
+    </div>
+    <div>
+      <strong>Dropdown style (<code>type="dropdown"</code>):</strong><br>
+      <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="en:English,ja:日本語" -->
+    </div>
+  </div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/compass.svg" alt="">
+  2. Page Switcher (<code>selectkey="pageid"</code>)
+</h2>
+<p>
+  Setting <code>selectkey="pageid"</code> turns the selector into a quick jumper across pages. The item matching the currently displayed <code>pageid</code> is automatically highlighted as active, and the current <code>contentid</code> is carried over when navigating.
+</p>
+<pre><code>&lt;!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:Home,lesson_form:Lesson 7,lesson_selector:Lesson 8" --&gt;
+&lt;!-- mgh:SELECTOR selectkey="pageid" type="dropdown" selectkeys="top:Home,lesson_markers:Lesson 1,lesson_content:Lesson 2,lesson_selector:Lesson 8" --&gt;</code></pre>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <div style="display:grid;gap:12px;">
+    <div>
+      <strong>Page switcher buttons:</strong><br>
+      <!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:Home,lesson_form:Lesson 7,lesson_selector:Lesson 8" -->
+    </div>
+    <div>
+      <strong>Page switcher dropdown:</strong><br>
+      <!-- mgh:SELECTOR selectkey="pageid" type="dropdown" selectkeys="top:Home,lesson_markers:Lesson 1,lesson_content:Lesson 2,lesson_selector:Lesson 8" -->
+    </div>
+  </div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/code.svg" alt="">
+  3. Unmatched State Behavior &amp; Styling
+</h2>
+<p>
+  When the current <code>contentid</code> or <code>pageid</code> is not listed in <code>selectkeys</code>, the dropdown renders unselected and none of the buttons are highlighted.
+</p>
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output (Unmatched: No Selection)</div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+    <!-- mgh:SELECTOR selectkey="contentid" type="button" selectkeys="ja:日本語" -->
+    <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="ja:日本語" -->
+  </div>
+</div>
+<p>
+  Using <code>mgh:SELECTOR</code> automatically injects the core <code>./mghselector.css</code> (and <code>./mghselector.js</code> when a dropdown is present). You can override <code>.mgh-selector-btn</code>, <code>.mgh-selector-btn.mgh-selector-active</code>, and <code>.mgh-selector-select</code> in your site's <code>style.css</code> to customize the look.
+</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+    "configVer": "2.0.0",
+    "site": {
+        "endpoint": "/reference",
+        "topPage": "/index.html",
+        "docRoot": "..",
+        "webAssetRoot": "",
+        "tableFile": "mghtable.json",
+        "template": "./template/reference",
+        "defaultTitle": "Merge HTML 2.0.0 reference",
+        "docTypeRule": "^<!DOCTYPE html>$",
+        "writeState": true
+    },
+    "pathConvert": {
+        "img": true,
+        "background": true,
+        "href": true,
+        "url": true,
+        "absolute": false
+    },
+    "replaceWord": {
+        "__MGH_REPLACE_DEMO_EN__": "Automatically replaced by replaceWord in mghsite.json",
+        "__MGH_REPLACE_DEMO_JA__": "mghsite.json の replaceWord によって自動置換されました"
+    },
+    "counter": {
+        "file": "../runtime/data/counter.dat",
+        "useCookie": true,
+        "ipRestriction": true,
+        "commaSeparate": true,
+        "fixedNumber": 9
+    },
+    "banner": {
+        "counterFile": "../runtime/data/banner_counter.dat"
+    },
+    "accessReport": {
+        "logFile": "../runtime/data/access_%s.log",
+        "logCount": 31,
+        "reportFile": "../runtime/data/access_report.dat",
+        "sumDays": 7,
+        "excludeContents": [
+            "top"
+        ]
+    }
+}

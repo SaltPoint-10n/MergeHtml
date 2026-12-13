@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>フォーム（mgh:FORM）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:FORM ... --&gt;</code> は、入力値のセッション保持・別ページ間共有に対応した HTML フォーム要素および保持値の表示（<code>type="value"</code>）を展開するタグです。HTML5 の <strong><code>sessionStorage</code></strong>（クライアント完結・容量目安 約 5 MB）で値を保持するため、動的配信（<code>mghserver</code> / <code>mghstudio</code>）だけでなく静的 HTML 出力（<code>mghtool merge</code>）でもそのまま動作します。
+</p>
+
+<h2>共通属性（全 <code>type</code> 共通）</h2>
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th style="white-space: nowrap; text-align: center; min-width: 4em;">必須</th>
+      <th>既定値・許容値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>name</code></td>
+      <td style="text-align: center;">〇</td>
+      <td>フィールド識別子文字列</td>
+      <td>フォーム項目および保存キーを識別する名前。</td>
+    </tr>
+    <tr>
+      <td><code>state</code></td>
+      <td style="text-align: center;">－</td>
+      <td>任意の識別子（互換エイリアス: <code>key</code>、既定 <code>page:&lt;contentid&gt;</code>）</td>
+      <td>状態バケット ID。複数ページで同じ <code>state</code> を指定すると、入力値をページ間で共有できます。</td>
+    </tr>
+    <tr>
+      <td><code>id</code> / <code>class</code> / <code>disabled</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>id</code>（互換: <code>html_id</code>）、CSS クラス、真偽値</td>
+      <td><code>type="value"</code> 以外の入力コントロールに付与できます。<code>on*</code> インラインイベント属性はセキュリティ上出力されません。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><code>type</code> 別の属性一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 175px;">
+    <col style="width: 108px;">
+    <col style="width: 29%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th style="white-space: nowrap; text-align: center;">必須属性</th>
+      <th>主な固有属性（既定値）</th>
+      <th>展開内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;input&gt;</code> 各種:<br><code>text</code>（既定）, <code>number</code>, <code>email</code>, <code>url</code>, <code>tel</code>, <code>date</code>, <code>time</code>, <code>month</code>, <code>week</code>, <code>datetime-local</code>, <code>color</code>, <code>range</code>, <code>search</code>, <code>hidden</code>, <code>password</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code>（<code>""</code>）, <code>placeholder</code>, <code>maxlength</code>, <code>minlength</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>size</code>, <code>pattern</code>, <code>autocomplete</code>, <code>required</code>, <code>readonly</code></td>
+      <td>状態保持付きの <code>&lt;input&gt;</code> 要素を出力します。</td>
+    </tr>
+    <tr>
+      <td><code>checkbox</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code>（<code>"1"</code>）, <code>checked</code>（<code>false</code>）, <code>label</code>（<code>""</code>）, <code>required</code></td>
+      <td><code>label</code> 指定時は <code>&lt;label class="mgh-checkbox-label"&gt;</code> でラップします。チェック解除状態も送信時に明示保存されます。</td>
+    </tr>
+    <tr>
+      <td><code>radio</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code>（<code>""</code>）, <code>checked</code>（<code>false</code>）, <code>label</code>（<code>""</code>）, <code>required</code></td>
+      <td><code>label</code> 指定時は <code>&lt;label class="mgh-radio-label"&gt;</code> でラップします。</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>options</code>（<code>"v1:表示1,v2:表示2"</code> または JSON 配列／オブジェクト）, <code>value</code>, <code>multiple</code>（<code>false</code>）, <code>size</code>, <code>required</code></td>
+      <td><code>&lt;select&gt;</code> 要素を出力します（<code>multiple="true"</code> で複数選択可）。</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>options</code>（<code>select</code> と同形式）, <code>value</code>（カンマ区切り既定選択）, <code>size</code>（<code>4</code>）, <code>required</code></td>
+      <td>複数選択リストボックス（<code>&lt;select multiple&gt;</code>）を出力します。</td>
+    </tr>
+    <tr>
+      <td><code>textarea</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>value</code>（<code>""</code>）, <code>rows</code>, <code>cols</code>, <code>placeholder</code>, <code>maxlength</code>, <code>required</code>, <code>readonly</code></td>
+      <td>HTML エスケープ済みの <code>&lt;textarea&gt;</code> 要素を出力します。</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code>, <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">name</code></td>
+      <td><code>default</code>（互換: <code>value</code>、既定 <code>""</code>）, <code>separator</code>（<code>", "</code>）, <code>multiline</code>（<code>false</code>）</td>
+      <td><code>&lt;span data-mgh-value="1"&gt;</code> を出力し、<code>mghform.js</code> が <strong><code>textContent</code>（XSS 安全）</strong> で保持値を反映します。配列値は <code>separator</code> で結合し、<code>multiline="true"</code> 指定時は <code>textarea</code> 等の複数行テキストを改行付き（<code>white-space: pre-wrap</code>）で表示します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;form&gt;
+  &lt;p&gt;お名前: &lt;!-- mgh:FORM type="text" state="profile" name="user" placeholder="山田 太郎" required="true" --&gt;&lt;/p&gt;
+  &lt;p&gt;プラン: &lt;!-- mgh:FORM type="select" state="profile" name="plan" options="free:Free,pro:Pro" value="free" --&gt;&lt;/p&gt;
+  &lt;p&gt;メモ:&lt;br&gt;&lt;!-- mgh:FORM type="textarea" state="profile" name="memo" rows="3" cols="40" placeholder="複数行メモ" --&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;!-- mgh:FORM type="checkbox" state="profile" name="agree" value="yes" label="規約に同意する" --&gt;&lt;/p&gt;
+  &lt;button type="submit"&gt;保存&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- 保存済み値の表示（別ページでも同じ state="profile" で参照可能） --&gt;
+&lt;p&gt;現在の登録名: &lt;!-- mgh:FORM type="value" state="profile" name="user" default="未入力" --&gt;&lt;/p&gt;
+&lt;p&gt;メモ: &lt;!-- mgh:FORM type="value" state="profile" name="memo" default="（なし）" multiline="true" --&gt;&lt;/p&gt;</code></pre>
+
+<h2><code>sessionStorage</code> 永続化・動作・セキュリティ仕様</h2>
+<ul>
+  <li><strong>クライアント完結のセッション保持（Cookie・サーバー保存不要）</strong> — <code>mgh:FORM</code>（コントロールまたは <code>type="value"</code>）を含むページにはコア組み込みの <code>./mghform.js</code> が <code>&lt;/body&gt;</code> 直前に自動挿入されます。入力値はブラウザーの <strong><code>sessionStorage</code></strong>（サイト単位のキー、容量目安 約 5 MB）へ保存され、同一タブ内のページ遷移をまたいで共有され、タブを閉じると自動消去されます。</li>
+  <li><strong>送信時の動作</strong> — 同一ページ（または <code>action</code> 省略）での送信時はページリロードなしで画面内の <code>type="value"</code> を即時更新します。別ページを <code>action</code> に指定している場合は保存後にその URL へ遷移し、遷移先で自動復元されます。</li>
+  <li><strong>静的 HTML 出力でも動作</strong> — <code>mghtool merge</code> 時にも <code>./mghform.js</code> が自動で出力先へコピーされるため、サーバーなしで同じフォーム保持・画面間共有が機能します。</li>
+  <li><strong>セキュリティ配慮</strong> — <code>type="value"</code> への反映は <code>textContent</code> のみで行うため XSS 安全です。また <code>type="password"</code> の値は <code>sessionStorage</code> への保存・復元対象から除外されます。</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

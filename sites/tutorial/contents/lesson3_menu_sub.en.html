@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 3-2: Menu Hierarchy &amp; Styling</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  This is the second page in the <code>3. Menu</code> group (<code>groupid="menu"</code>, <code>level=1</code>). Here we inspect how <code>GROUP</code> resolves values across hierarchy levels and how to customize <code>mghmenu.css</code>.
+</p>
+
+<h2>Expanding <code>GROUP</code> Values Along the Hierarchy Path</h2>
+<pre><code>level="0" (root):    &lt;!-- mgh:GROUP type="value" key="caption" level="0" --&gt;
+level="1" (current): &lt;!-- mgh:GROUP type="value" key="caption" level="1" --&gt;
+no level (current):  &lt;!-- mgh:GROUP type="value" key="subtitle" --&gt;</code></pre>
+
+<div class="demo-box">
+  <div class="demo-box-label"><img src="../template/tutorial/images/icons/sparkles.svg" alt="">Live Output</div>
+  <dl class="value-preview-card">
+    <div class="value-preview-item"><dt>level="0" (root)</dt><dd><!-- mgh:GROUP type="value" key="caption" level="0" --></dd></div>
+    <div class="value-preview-item"><dt>level="1" (menu)</dt><dd><!-- mgh:GROUP type="value" key="caption" level="1" --></dd></div>
+    <div class="value-preview-item"><dt>omitted level (subtitle)</dt><dd><!-- mgh:GROUP type="value" key="subtitle" --></dd></div>
+  </dl>
+  <p style="margin-top:14px;"><strong>Breadcrumb on this page (<code>&lt;!-- mgh:MENU type="route" --&gt;</code>):</strong></p>
+  <div><!-- mgh:MENU type="route" --></div>
+</div>
+
+<h2 class="section-heading-icon">
+  <img src="../template/tutorial/images/icons/sliders.svg" alt="">
+  Customizing Menu Styles (<code>mghmenu.css</code>)
+</h2>
+<p>
+  On any page containing <code>mgh:MENU</code>, the built-in stylesheet <code>./mghmenu.css</code> is automatically injected <strong>just before the first <code>&lt;link rel="stylesheet"&gt;</code></strong> in the template.
+  You can customize its look in two ways:
+</p>
+
+<h3>Method 1: Override Selectors in Your Site's <code>style.css</code> (Recommended)</h3>
+<p>
+  Because the auto-injected <code>mghmenu.css</code> loads before your site's <code>style.css</code>, you only need to <strong>append overrides for the colors, spacing, fonts, or active states you want to change</strong> in <code>style.css</code>.
+</p>
+<pre><code>/* Example: customize active group and current page highlights in style.css */
+.menu_bar td.menu_select {
+  color: #065f46;
+  background-color: #ecfdf5;
+  box-shadow: inset 0 -3px 0 #10b981;
+}
+
+.gr_menu td.menu_open_select a {
+  color: #047857;
+}
+
+.gr_menu td.menu_select {
+  background-color: #ecfdf5;
+  border-left: 3px solid #10b981;
+}
+
+.gr_menu td.menu_select a {
+  color: #065f46;
+}</code></pre>
+
+<h3>Method 2: Replace Completely with a Custom <code>menu.css</code></h3>
+<p>
+  If you add a <code>&lt;link&gt;</code> in <code>&lt;head&gt;</code> whose filename ends with <code>menu.css</code> (e.g., <code>./template/mytheme/menu.css</code>), Merge HTML skips auto-injecting the default <code>mghmenu.css</code> so you can style menus from scratch.
+</p>
+<pre><code>&lt;link rel="stylesheet" href="./template/mytheme/menu.css"&gt;
+&lt;link rel="stylesheet" href="./style.css"&gt;</code></pre>
+
+<h3>Key CSS Classes for <code>mgh:MENU</code></h3>
+<table>
+  <thead>
+    <tr>
+      <th><code>type</code></th>
+      <th>Wrapper Class</th>
+      <th>Main Child Classes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>bar</code></td>
+      <td><code>.menu_bar</code></td>
+      <td><code>table.menu</code>, <code>td.menu</code>, <code>td.menu_active</code> (hover), <code>td.menu_select</code> (current group), <code>div.memu_item</code> (dropdown)</td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td><code>.ct_menu</code></td>
+      <td><code>td.menu</code> (normal page), <code>td.menu_select</code> (current page)</td>
+    </tr>
+    <tr>
+      <td><code>route</code></td>
+      <td><code>.rt_menu</code></td>
+      <td><code>td.menu</code> (hierarchy links), <code>th.menu</code> (separator <code>/</code>)</td>
+    </tr>
+    <tr>
+      <td><code>group</code></td>
+      <td><code>.gr_menu</code></td>
+      <td><code>td.menu_open</code> / <code>td.menu_open_select</code> (expanded group), <code>td.menu_close</code> / <code>td.menu_close_select</code> (collapsed group), <code>td.menu</code> / <code>td.menu_select</code> (page rows)</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>.pg_menu</code></td>
+      <td><code>td.prev</code> (previous arrow), <code>td.next</code> (next arrow)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_menu' -->">&larr; Back to Lesson 3-1</a>
+  <a class="btn-link-secondary" href="<!-- mgh:CONTENT type='url' target='lesson_access' -->">Proceed to Lesson 4: Access Counter &amp; Report &rarr;</a>
+</p>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

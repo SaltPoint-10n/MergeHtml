@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="右ペイン：設定管理パネルの画面イメージ">
+  <defs>
+    <style>
+      .ui { font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Courier New", monospace; }
+    </style>
+    <filter id="sh-cfg" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="340" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g filter="url(#sh-cfg)">
+    <rect x="18" y="16" width="844" height="308" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+
+    <!-- パネルヘッダー -->
+    <path d="M 26 16 H 854 Q 862 16 862 24 V 52 H 18 V 24 Q 18 16 26 16 Z" fill="#f8fafc"/>
+    <line x1="18" y1="52" x2="862" y2="52" stroke="#e2e8f0"/>
+    <text x="32" y="38" class="ui" font-size="12.5" font-weight="700" fill="#0f172a">設定管理</text>
+    <text x="98" y="38" class="mono" font-size="10.5" fill="#64748b">sites/reference/conf/mghsite.json</text>
+
+    <rect x="676" y="24" width="82" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="717" y="38" text-anchor="middle" class="ui" font-size="9.5" fill="#334155">変更を破棄</text>
+    <rect x="764" y="24" width="86" height="21" rx="4" fill="#2563eb"/>
+    <text x="807" y="38" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#ffffff">設定を保存</text>
+
+    <!-- スコープタブ -->
+    <rect x="18" y="52" width="844" height="34" fill="#f8fafc"/>
+    <line x1="18" y1="86" x2="862" y2="86" stroke="#e2e8f0"/>
+    <rect x="30" y="58" width="184" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="122" y="76" text-anchor="middle" class="ui" font-size="10.5" font-weight="700" fill="#1d4ed8">サイト固有 (mghsite.json)</text>
+    <rect x="222" y="58" width="194" height="28" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="319" y="76" text-anchor="middle" class="ui" font-size="10.5" fill="#475569">mghstudio (mghstudio.json)</text>
+    <text x="850" y="76" text-anchor="end" class="ui" font-size="9.5" fill="#64748b">※ 本番用 mghserver.json は「リリース」画面で管理</text>
+
+    <!-- フォームエリア（2 カラムカード） -->
+    <!-- 左カード: サイト基本設定 -->
+    <rect x="30" y="100" width="402" height="210" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="44" y="122" class="ui" font-size="11" font-weight="700" fill="#0f172a">サイト基本設定 (site)</text>
+
+    <text x="44" y="146" class="mono" font-size="10" fill="#475569">endpoint</text>
+    <rect x="132" y="132" width="284" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="142" y="147" class="mono" font-size="10" fill="#0f172a">/reference</text>
+
+    <text x="44" y="178" class="mono" font-size="10" fill="#475569">docRoot</text>
+    <rect x="132" y="164" width="174" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="142" y="179" class="mono" font-size="10" fill="#0f172a">..</text>
+    <rect x="312" y="165" width="104" height="20" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="364" y="179" text-anchor="middle" class="ui" font-size="9.5" font-weight="600" fill="#166534">✓ 解決先存在</text>
+
+    <text x="44" y="210" class="mono" font-size="10" fill="#475569">template</text>
+    <rect x="132" y="196" width="284" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="142" y="211" class="mono" font-size="10" fill="#0f172a">./template/reference</text>
+
+    <text x="44" y="242" class="mono" font-size="10" fill="#475569">defaultTitle</text>
+    <rect x="132" y="228" width="284" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="142" y="243" class="ui" font-size="10" fill="#0f172a">Merge HTML リファレンス</text>
+
+    <text x="44" y="274" class="mono" font-size="10" fill="#475569">configVer</text>
+    <rect x="132" y="260" width="90" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="142" y="275" class="mono" font-size="10" fill="#475569">2.0.0</text>
+    <text x="232" y="275" class="ui" font-size="9.5" fill="#64748b">保存時にスキーマ検証を実施</text>
+
+    <!-- 右カード: パス変換・置換ルール -->
+    <rect x="448" y="100" width="402" height="210" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="462" y="122" class="ui" font-size="11" font-weight="700" fill="#0f172a">パス変換 (pathConvert) / 置換・カウンタ</text>
+
+    <rect x="462" y="134" width="374" height="28" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="474" y="152" class="mono" font-size="10" fill="#0f172a">img / href / url / background</text>
+    <text x="824" y="152" text-anchor="end" class="ui" font-size="9.5" font-weight="600" fill="#2563eb">☑ 真偽値トグル</text>
+
+    <rect x="462" y="170" width="374" height="28" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="474" y="188" class="mono" font-size="10" fill="#0f172a">replaceWord</text>
+    <text x="824" y="188" text-anchor="end" class="ui" font-size="9.5" fill="#475569">キー・置換後文字列テーブル編集</text>
+
+    <rect x="462" y="206" width="374" height="28" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="474" y="224" class="mono" font-size="10" fill="#0f172a">counter / banner / accessReport</text>
+    <text x="824" y="224" text-anchor="end" class="ui" font-size="9.5" fill="#475569">ランタイム出力先・集計設定</text>
+
+    <rect x="462" y="246" width="374" height="50" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="474" y="266" class="ui" font-size="10" font-weight="700" fill="#1e40af">mghstudio タブ (mghstudio.json)</text>
+    <text x="474" y="284" class="ui" font-size="9.5" fill="#334155">待受ホスト・ポート（既定 5173）・監視間隔・自動ポート切替を編集</text>
+  </g>
+</svg>

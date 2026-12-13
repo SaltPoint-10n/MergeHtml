@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>静的 HTML による公開</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML は、PHP が利用できない静的ホスティング（GitHub Pages、Cloudflare Pages、オブジェクトストレージなど）向けに、全ページを静的 HTML として書き出して公開することができます。
+</p>
+
+<h2>生成手順（バッチ / シェル起動）</h2>
+<ol class="step-list">
+  <li>
+    <strong>管理テーブルと参照ファイルをチェックする</strong>
+    <pre><code># Windows
+.\bin\mghtool.bat check -gcr --site=.\sites\reference
+
+# macOS
+./bin/mghtool check -gcr --site=./sites/reference</code></pre>
+  </li>
+  <li>
+    <strong>全ページを静的 HTML に出力する</strong>
+    <code>-a</code>（全ページ）・<code>-p</code>（関連画像・CSS 収集）・<code>-c</code>（出力先クリア）・<code>-f</code>（確認省略）を組み合わせて、出力先（<code>--output</code>、省略時はカレント直下の <code>./html</code>）へ生成します。
+    <pre><code># Windows
+.\bin\mghtool.bat merge -apcf --site=.\sites\reference --output=.\dist\static-reference
+
+# macOS
+./bin/mghtool merge -apcf --site=./sites/reference --output=./dist/static-reference</code></pre>
+  </li>
+  <li>
+    <strong>生成フォルダをアップロードする</strong>
+    <code>--output</code> に生成された <code>*.html</code> および収集済みの素材（<code>image/</code> 等）を Web 公開領域へ配置します。トップページは <code>top.html</code>（必要に応じて <code>index.html</code> へコピーまたはリダイレクト設定）として公開します。
+  </li>
+</ol>
+
+<h2>静的公開時の注意点</h2>
+<ul>
+  <li><strong>内部リンクの自動変換</strong> — <code>&lt;!-- mgh:CONTENT type='url' target='...' --&gt;</code> は自動的に <code>./&lt;contentid&gt;.html</code> 形式へ変換されます。</li>
+  <li><strong>動的機能の扱い</strong> — <code>&lt;!-- mgh:SEARCH type="box" --&gt;</code> は見た目を維持したダミー検索ボックスとして出力され、検索ボタン押下時に静的 HTML では利用できない旨のメッセージを表示します（<code>mghsearch.js</code> / <code>mghsearch.css</code> も自動コピー）。<code>&lt;!-- mgh:ACCESS type="count" ... --&gt;</code> は設定書式で <code>0</code> 表示になります。サイト内検索・カウンタ・状態保持フォーム（<code>mgh:FORM</code>）を活用したい場合は <a href="<!-- mgh:CONTENT type='url' target='deploy_server' -->">mghserver での動的公開</a> をご利用ください。</li>
+  <li><strong>関連ファイルの収集（<code>-p</code>）</strong> — 特定ページだけ切り出して配布したい場合は <code>.\bin\mghtool.bat merge -pf &lt;contentid&gt; --site=.\sites\reference</code> を使うと、参照している画像・CSS もあわせて収集できます。</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

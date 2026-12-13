@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>check コマンド</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>check</code> コマンドは、対象サイトの <code>mghsite.json</code> および <code>mghtable.json</code> の整合性・参照ファイル存在・グループ親子階層の並び順を検証します。サイト編集後や公開前には <code>-gcr</code> での一括チェックを推奨します。
+</p>
+
+<h2>書式とオプション</h2>
+<pre><code>.\bin\mghtool.bat check [オプション] [--site=&lt;dir&gt;] [--lang=&lt;code&gt;]</code></pre>
+
+<table>
+  <colgroup>
+    <col style="width: 175px;">
+    <col style="width: 187px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">オプション</th>
+      <th style="white-space: nowrap;">必須 / 任意</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-g</code></td>
+      <td>任意<br>（いずれか 1 つ以上指定）</td>
+      <td><code>groups[]</code> の必須項目・重複 <code>groupid</code>・<code>parent</code> 参照先・<code>root</code> 定義を検証します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-c</code></td>
+      <td>任意</td>
+      <td><code>contents[]</code> の必須項目・重複 <code>contentid</code>・テンプレートおよび <code>.htm</code> を含む参照 HTML ファイルの存在を検証します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-r</code></td>
+      <td>任意</td>
+      <td><code>groups[]</code> の深さ優先前順（親の直後に子孫が並ぶか、<code>level</code> 増分が <code>+1</code> 以内か）を検証します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--site=&lt;dir&gt;</code></td>
+      <td>任意</td>
+      <td>対象サイトディレクトリ（例: <code>./sites/reference</code>）。省略時は <code>conf/mghserver.json</code> または既定サイトを使用します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--lang=&lt;code&gt;</code> / <code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">-l</code></td>
+      <td>任意</td>
+      <td>出力メッセージの言語（既定 <code>en</code>、日本語は <code>ja</code>）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>実行例</h2>
+<pre><code># グループ・コンテンツ・ルート階層を一括チェック（日本語表示）
+.\bin\mghtool.bat check -gcr --site=.\sites\reference --lang=ja
+
+# 開発リポジトリ（PHP 直接実行）
+php mghtool/index.php check -gcr --site=./sites/reference --lang=ja</code></pre>
+
+<h2>エラー・警告コード一覧</h2>
+
+<h3>グループ検証（<code>-g</code>）</h3>
+<table>
+  <colgroup>
+    <col style="width: 76px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">コード</th>
+      <th>原因</th>
+      <th>対処方法</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E001</code></td><td><code>level</code> が未設定または空</td><td>整数 <code>level</code>（<code>root</code> は <code>0</code>、その他は <code>1</code> 以上）を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E002</code></td><td><code>root</code> 以外で <code>parent</code> が未設定</td><td>親グループの <code>groupid</code> を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E003</code></td><td><code>groupid</code> が未設定または空</td><td>一意の半角英数字 <code>groupid</code> を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E004</code></td><td><code>root</code> グループが複数定義されている</td><td><code>groupid: "root"</code> は先頭 1 件のみにする。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E005</code></td><td><code>root</code> の <code>level</code> が <code>0</code> でない</td><td><code>root</code> に <code>"level": 0</code> を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E006</code></td><td><code>groupid</code> と <code>parent</code> が同一（自己参照）</td><td>正しい親グループの <code>groupid</code> に修正する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E007</code></td><td><code>parent</code> が存在しない <code>groupid</code> を参照</td><td>スペルミスを修正するか親グループを追加する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E008</code></td><td><code>groupid</code> が重複している</td><td>すべての <code>groupid</code> を一意にする。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E009</code></td><td>この行より前に <code>root</code> が未定義</td><td><code>root</code> を <code>groups[]</code> の先頭（インデックス 0）に配置する。</td></tr>
+  </tbody>
+</table>
+
+<h3>コンテンツ検証（<code>-c</code>）</h3>
+<table>
+  <colgroup>
+    <col style="width: 76px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">コード</th>
+      <th>原因</th>
+      <th>対処方法</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E101</code></td><td><code>groupid</code> が未設定または空</td><td>所属する <code>groupid</code> を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E102</code></td><td><code>contentid</code> が未設定または空</td><td>一意でファイル名安全な <code>contentid</code> を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E103</code></td><td><code>template</code> が未設定または空</td><td>テンプレートパス（例: <code>"${template}/doc.html"</code>）を設定する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E104</code></td><td><code>groupid</code> が <code>groups[]</code> に存在しない</td><td><code>groupid</code> を修正するかグループ定義を追加する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E105</code></td><td>テンプレートファイルが存在しない</td><td>ファイルを作成するかパスを修正する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E106</code></td><td><code>contentid</code> が重複している</td><td>すべての <code>contentid</code> を一意にする。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">W107</code></td><td>参照 HTML ファイル（値に <code>.htm</code> を含むキー）が存在しない</td><td>不足ファイルを作成するかパスを修正する（<code>check -c</code> のエラー数に加算されます）。</td></tr>
+  </tbody>
+</table>
+
+<h3>階層ルート検証（<code>-r</code>）</h3>
+<table>
+  <colgroup>
+    <col style="width: 76px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">コード</th>
+      <th>原因</th>
+      <th>対処方法</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E201</code></td><td>先頭グループの <code>level</code> が <code>0</code> でない</td><td><code>level: 0</code> の <code>root</code> を配列先頭へ移動する。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E202</code></td><td>先頭グループの <code>groupid</code> が <code>"root"</code> でない</td><td>配列先頭を <code>groupid: "root"</code> にする。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E203</code></td><td>配列順上で <code>parent</code> が直近の <code>level - 1</code> 祖先と一致しない</td><td>親の直後に子孫が並ぶ深さ優先前順に並べ替える。</td></tr>
+    <tr><td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">E204</code></td><td>前の行から <code>level</code> が <code>+2</code> 以上飛んでいる</td><td>中間の親グループを追加するか <code>level</code> を修正する。</td></tr>
+  </tbody>
+</table>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

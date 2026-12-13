@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>セレクター（mgh:SELECTOR）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:SELECTOR ... --&gt;</code> は、現在表示中のページの <code>pageid</code> または <code>contentid</code>（例: <code>ja</code> / <code>en</code> の言語・パターン切替）をドロップダウンまたは横並びボタンで切り替えるナビゲーション UI を出力するタグです。必要なスタイルシート（<code>./mghselector.css</code>）およびドロップダウン用スクリプト（<code>./mghselector.js</code>）はコア組み込みアセットから自動供給されます。
+</p>
+
+<h2>属性一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 108px;">
+    <col style="width: 56px;">
+    <col style="width: 36%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>指定値（既定値）</th>
+      <th>動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkey</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"pageid"</code> / <code>"contentid"</code></td>
+      <td>切り替え対象のキーを指定します。<code>contentid</code> なら現在ページ内のコンテンツパターンを切り替え、<code>pageid</code> なら別ページへ遷移します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">selectkeys</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>"key1:名称1,key2:名称2,..."</code></td>
+      <td>選択肢のキーと表示名のペアをカンマ区切りで指定します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"dropdown"</code>（既定） / <code>"button"</code></td>
+      <td><code>dropdown</code> は <code>&lt;select&gt;</code> 形式、<code>button</code> は横並びボタン（<code>&lt;a&gt;</code> リンク）形式で表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">class</code></td>
+      <td style="text-align: center;">—</td>
+      <td>任意のクラス名（<code>""</code>）</td>
+      <td>外枠 <code>.mgh-selector</code> 要素に追加する CSS クラス名です。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>一致判定と遷移ルール</h2>
+<ul>
+  <li><strong>現在ページとの一致時</strong> — <code>dropdown</code> では該当項目が選択状態（<code>selected</code>）になり、<code>button</code> では該当ボタンに <code>.mgh-selector-active</code> クラスが付与されて色が変わります。</li>
+  <li><strong>一致するキーがない場合</strong> — <code>dropdown</code> は未選択状態、<code>button</code> はすべてのボタンが通常色のままになります。</li>
+  <li><strong>遷移先 URL</strong> — <code>selectkey="contentid"</code> の場合は現在ページの <code>contentid</code> を候補キーに置き換えたページ（<code>&lt;pageid&gt;/&lt;contentid&gt;</code>）へ遷移します。<code>selectkey="pageid"</code> の場合は <code>pageid</code> を候補キーに置き換え、現在の明示 <code>contentid</code> が遷移先に存在すれば引き継ぎます。</li>
+</ul>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- 言語・コンテンツパターン切替（ボタン型） --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="button" class="lang-switch" selectkeys="ja:日本語,en:English" --&gt;
+
+&lt;!-- 言語・コンテンツパターン切替（ドロップダウン型） --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" type="dropdown" selectkeys="ja:日本語,en:English" --&gt;
+
+&lt;!-- ページ切替（ボタン型） --&gt;
+&lt;!-- mgh:SELECTOR selectkey="pageid" type="button" selectkeys="top:トップ,guide_overview:はじめに" --&gt;</code></pre>
+
+<h2>CSS カスタマイズ</h2>
+<ul>
+  <li><strong>自動挿入</strong> — <code>./mghselector.css</code> がテンプレートの最初の <code>&lt;link rel="stylesheet"&gt;</code> 直前に自動挿入されます（独自 <code>selector.css</code> をリンクしている場合はスキップ）。</li>
+  <li><strong>主なセレクタ</strong> — <code>.mgh-selector</code>, <code>.mgh-selector-dropdown</code>, <code>.mgh-selector-select</code>, <code>.mgh-selector-buttons</code>, <code>.mgh-selector-btn</code>, <code>.mgh-selector-btn.mgh-selector-active</code></li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

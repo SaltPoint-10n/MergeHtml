@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Built-in Site Search (mgh:SEARCH)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:SEARCH ... --&gt;</code> expands a <strong>built-in site search box</strong> that performs full-text search across all pages in your site without requiring an external search service or database. In dynamic serving (<code>mghserver</code> / <code>mghstudio</code> preview), it runs full-text search via the <code>./search</code> endpoint; in static builds (<code>mghtool merge</code>), it outputs a visually identical dummy search box.
+</p>
+
+<h2>Attributes</h2>
+<table>
+  <colgroup>
+    <col style="width: 136px;">
+    <col style="width: 56px;">
+    <col style="width: 36%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Default / Allowed Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">—</td>
+      <td><code>"box"</code> (default <code>"box"</code>)</td>
+      <td>Selects the search box output mode.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">placeholder</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Default: <code>"サイト内検索..."</code></td>
+      <td>Placeholder text shown inside the search input field.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">button</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Default: <code>"検索"</code></td>
+      <td>Label text for the submit button.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">class</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Default: <code>""</code></td>
+      <td>Additional CSS class name(s) added to the wrapper <code>&lt;div class="mgh-search-box ..."&gt;</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">static_message</code></td>
+      <td style="text-align: center;">—</td>
+      <td>Default: <code>"静的 HTML 版ではサイト内検索は利用できません。"</code></td>
+      <td>Dialog message displayed by <code>./mghsearch.js</code> when the form is submitted in a static HTML build (<code>mghtool merge</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Minimal form (all defaults) --&gt;
+&lt;!-- mgh:SEARCH type="box" --&gt;
+
+&lt;!-- Custom placeholder, button label, class, and static-mode message --&gt;
+&lt;!-- mgh:SEARCH type="box" placeholder="Search reference..." button="Search" class="header-search" static_message="Site search is not available in the static HTML build." --&gt;</code></pre>
+
+<h2>Dynamic Serving vs. Static Output Behavior</h2>
+<ul>
+  <li><strong>Dynamic serving (<code>mghserver</code> / <code>mghstudio</code>)</strong> — Outputs a search form with <code>action="./search"</code>. Supports space-delimited (ASCII and full-width spaces) <strong>multi-keyword AND search</strong> across registered page titles, group paths, and body content (<code>mgh-st:BODY</code> to <code>mgh-ed:BODY</code>), highlighting matching snippets in results.</li>
+  <li><strong>Static HTML generation (<code>mghtool merge</code>)</strong> — Outputs a dummy form (<code>data-mgh-static-search="1"</code>) that preserves layout consistency along with <code>&lt;script src="./mghsearch.js" defer&gt;</code>, displaying <code>static_message</code> on submit without navigating away. <code>mghsearch.css</code> and <code>mghsearch.js</code> are automatically copied to the output directory.</li>
+</ul>
+
+<h2>Built-in Core CSS and Styling Customization</h2>
+<ul>
+  <li><strong>Automatic injection rule</strong> — When <code>mgh:SEARCH</code> is expanded, the built-in <code>./mghsearch.css</code> (with an embedded magnifying-glass SVG Data URI icon) is automatically injected right before the first <code>&lt;link rel="stylesheet"&gt;</code> in the template.</li>
+  <li><strong>Override via cascade (recommended)</strong> — Customize the appearance in your site's <code>style.css</code> by overriding <code>.mgh-search-box</code>, <code>.mgh-search-box-form</code>, <code>.mgh-search-box-form::before</code>, <code>.mgh-search-box-input</code>, and <code>.mgh-search-box-button</code>.</li>
+  <li><strong>Full replacement</strong> — If your template explicitly links a stylesheet whose filename contains <code>search.css</code>, automatic injection of the default <code>./mghsearch.css</code> is skipped.</li>
+</ul>
+
+<div class="callout tip">
+  <p class="callout-title">Try It Right Now</p>
+  <p>If you are viewing this page through <code>mghserver</code> or <code>mghstudio</code> preview, try typing "<code>mghstudio</code>" or "<code>mgh:SEARCH</code>" into the search box at the top right of this page.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>serve Command</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  The <code>serve</code> command starts <code>mghserver</code> (using the PHP built-in web server) for local preview and prints the list of accessible URLs for the served sites. In addition to a single site, it can automatically detect and serve multiple sites stored under a parent directory simultaneously.
+</p>
+
+<h2>Syntax and Options</h2>
+<pre><code>.\bin\mghtool.bat serve [--site=&lt;dir&gt;] [--host=&lt;host&gt;] [--port=&lt;port&gt;] [--dry-run]</code></pre>
+
+<table>
+  <colgroup>
+    <col style="width: 132px;">
+    <col style="width: 92px;">
+    <col style="width: 34%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Option</th>
+      <th style="white-space: nowrap;">Required / Optional</th>
+      <th>Default / Accepted Values</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--site=&lt;dir&gt;</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Defaults to <code>server.siteDir</code> in <code>conf/mghserver.json</code></td>
+      <td>Specifies either a single site directory (with <code>conf/mghsite.json</code> directly inside) or a parent folder containing multiple sites.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--host=&lt;host&gt;</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Defaults to the host of <code>server.origin</code> in <code>conf/mghserver.json</code> (default <code>127.0.0.1</code>)</td>
+      <td>Host address to bind.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--port=&lt;port&gt;</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Defaults to the port of <code>server.origin</code> in <code>conf/mghserver.json</code> (default <code>5000</code>)</td>
+      <td>Listening port number.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">--dry-run</code></td>
+      <td style="white-space: nowrap;">Optional</td>
+      <td>Enabled when flag is passed</td>
+      <td>Prints the resolved target sites and access URLs and exits without starting the server. Useful for verifying routing.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Single-Site / Multi-Site Auto-Detection</h2>
+<ul>
+  <li>When <code>conf/mghsite.json</code> exists directly under the specified <code>--site</code> directory: serves it as a <strong>single site</strong>.</li>
+  <li>When <code>conf/mghsite.json</code> does not exist directly under <code>--site</code>, but child directories contain <code>&lt;child&gt;/conf/mghsite.json</code>: automatically detects <strong>all sites underneath</strong> and serves them simultaneously at their respective <code>site.endpoint</code> paths (e.g., <code>/reference</code>, <code>/surasura</code>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code># Preview all sites under sites/ locally (port 5080)
+.\bin\mghtool.bat serve --site=.\sites --port=5080
+
+# Preview a single site locally
+.\bin\mghtool.bat serve --site=.\sites\reference
+
+# Check the resolved URLs without starting the server
+.\bin\mghtool.bat serve --site=.\sites --dry-run</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

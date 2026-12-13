@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Merge HTML 2.0.0 タグチュートリアル</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-badge">Interactive Hands-on Tutorial &bull; All mgh Tags</span>
+        <h1 class="hero-title">ソースと実動結果で学ぶ<br>Merge HTML 2.0.0 全タグチュートリアル</h1>
+        <p class="hero-lead">
+          Merge HTML のすべてのコメントタグ（<strong>範囲マーカー 3 組</strong>＋<strong>置換・出力 9 タグ</strong>）を、
+          「属性仕様・ソースコード例・ライブ展開結果」の 3 ステップで体験しながら学べます。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="<!-- mgh:CONTENT type='url' target='lesson_markers' -->">Lesson 1 から始める</a>
+          <a class="btn btn-ghost" href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">状態保持フォームを試す</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <p class="hero-card-title">Tag Syntax Quick Map</p>
+        <pre><code>&lt;!-- 範囲マーカー (3 組) --&gt;
+&lt;!-- mgh-st:COMMENT / BODY / BANNER --&gt;
+&lt;!-- mgh-ed:COMMENT / BODY / BANNER --&gt;
+
+&lt;!-- 置換・出力タグ (9 タグ) --&gt;
+&lt;!-- mgh:CONTENT  type="body" key="content1" --&gt;
+&lt;!-- mgh:IMPORT   type="body" src="com/part.html" --&gt;
+&lt;!-- mgh:GROUP    type="value" key="caption" --&gt;
+&lt;!-- mgh:MENU     type="group" level="1" --&gt;
+&lt;!-- mgh:ACCESS   type="count" range="total" --&gt;
+&lt;!-- mgh:BANNER   type="rotation" src="..." --&gt;
+&lt;!-- mgh:SEARCH   type="box" --&gt;
+&lt;!-- mgh:FORM     type="text" name="user" --&gt;
+&lt;!-- mgh:SELECTOR selectkey="contentid" ... --&gt;</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="main-content">
+  <div class="container">
+    <section class="section-block">
+      <div class="tag-chip-list">
+        <span class="tag-chip marker">mgh-st:COMMENT / BODY / BANNER</span>
+        <span class="tag-chip output">mgh:CONTENT</span>
+        <span class="tag-chip output">mgh:IMPORT</span>
+        <span class="tag-chip output">mgh:GROUP</span>
+        <span class="tag-chip output">mgh:MENU</span>
+        <span class="tag-chip output">mgh:ACCESS</span>
+        <span class="tag-chip output">mgh:BANNER</span>
+        <span class="tag-chip output">mgh:SEARCH</span>
+        <span class="tag-chip output">mgh:FORM</span>
+        <span class="tag-chip output">mgh:SELECTOR</span>
+      </div>
+
+      <div class="section-heading">
+        <h2 class="section-title">
+          <span class="section-heading-icon">
+            <img src="../template/tutorial/images/icons/book.svg" alt="">
+            レッスン一覧（全 8 章・10 ページ）
+          </span>
+        </h2>
+      </div>
+      <p class="section-lead">
+        各レッスンページでは、このサイト自身で実際に動いているタグの記述と展開結果を見比べられます。<code>mghstudio</code> の分割表示でソースを開きながら読み進めるのがおすすめです。
+      </p>
+
+      <div class="card-grid">
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/code.svg" alt=""></span>
+            <span class="card-tag">Lesson 1</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_markers' -->">範囲マーカー（mgh-st: / mgh-ed:）</a></h3>
+          <p>画面出力に置換されない 3 組の境界マーカー（<code>COMMENT</code>・<code>BODY</code>・<code>BANNER</code>）の使い方を学びます。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/layers.svg" alt=""></span>
+            <span class="card-tag">Lesson 2</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_content' -->">本文・取込・値・URL（CONTENT / IMPORT / GROUP）</a></h3>
+          <p>複数スロットの本文取り込み、共通部品の直接インポート、テーブル値出力、内部リンク自動生成を体験します。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/compass.svg" alt=""></span>
+            <span class="card-tag">Lesson 3</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_menu' -->">ナビゲーション（MENU 全 5 種）</a></h3>
+          <p><code>bar</code>・<code>content</code>・<code>route</code>・<code>group</code>・<code>page</code> の全メニューと、スタイル編集（<a href="<!-- mgh:CONTENT type='url' target='lesson_menu_sub' -->">Lesson 3-2</a>）を確認します。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/trophy.svg" alt=""></span>
+            <span class="card-tag">Lesson 4</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_access' -->">アクセス集計（ACCESS）</a></h3>
+          <p>累計・昨日・当日のアクセスカウンタ（<code>type="count"</code>）とランキング表（<code>type="report"</code>）の表示形式を比較します。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/bell.svg" alt=""></span>
+            <span class="card-tag">Lesson 5</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_banner' -->">ローテーションバナー（BANNER）</a></h3>
+          <p>ローテーションバナーの 3 種類の表示形式（既定 / <code>list</code> / <code>table</code>）とアクセスごとの自動切り替えを体験します。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/search.svg" alt=""></span>
+            <span class="card-tag">Lesson 6</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_search' -->">サイト内検索とスタイル編集（SEARCH）</a></h3>
+          <p>組み込みサイト内検索フォームの配置方法と、<code>mghsearch.css</code> の差分上書き・独自 CSS 差し替えを学びます。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/sliders.svg" alt=""></span>
+            <span class="card-tag">Lesson 7</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_form' -->">状態保持フォーム＆別ページ共有（FORM）</a></h3>
+          <p>全フォームコントロールの入力・保存・復元（Lesson 7-1）と、<a href="<!-- mgh:CONTENT type='url' target='lesson_form_share' -->">Lesson 7-2</a> への画面間 <code>state</code> 共有・XSS 安全な <code>type="value"</code> 出力を試します。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/layers.svg" alt=""></span>
+            <span class="card-tag">Lesson 8</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_selector' -->">セレクターによる切替（SELECTOR）</a></h3>
+          <p>1 ページ内の複数コンテンツパターン（<code>ja</code> / <code>en</code>）や <code>pageid</code> をドロップダウン・ボタンで切り替える方法を体験します。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="callout tip">
+        <p class="callout-title">共通構文ルール（これだけ覚えれば OK）</p>
+        <ul>
+          <li><strong>2 種類のプレフィックス</strong>：範囲指定は <code>&lt;!-- mgh-st:... --&gt;</code> 〜 <code>&lt;!-- mgh-ed:... --&gt;</code>、画面置換・出力は <code>&lt;!-- mgh:... --&gt;</code>。</li>
+          <li><strong>大文字・小文字は自由</strong>：<code>mgh:MENU type="group"</code> も <code>MGH:menu TYPE="GROUP"</code> も同じ結果になります。</li>
+          <li><strong>引用符は <code>"</code> と <code>'</code> 両対応</strong>：HTML の二重引用符属性内（例：<code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code>）では <code>'</code> を使うとエディタの構文エラーを防げます。</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

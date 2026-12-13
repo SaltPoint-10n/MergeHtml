@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>メニュー（mgh:MENU）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:MENU ... --&gt;</code> は、<code>mghtable.json</code> の <code>groups[]</code> と <code>contents[]</code> から 5 種類のナビゲーション UI を自動生成するタグです。必要な JavaScript（<code>./mghmenu.js</code>）と既定スタイルシート（<code>./mghmenu.css</code>）はコア組み込みアセットから自動供給されるため、サイト側でスクリプトを複製する必要はありません。
+</p>
+
+<h2><code>type</code> 別の構文・属性一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 88px;">
+    <col style="width: 136px;">
+    <col style="width: 161px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></th>
+      <th style="white-space: nowrap;">必須属性</th>
+      <th style="white-space: nowrap;">任意属性（既定値）</th>
+      <th>出力クラス・動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">bar</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="bar"</code></td>
+      <td><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groupid</code>（省略時はレベル 0 配下）</td>
+      <td><code>.menu_bar</code> — 指定した <code>groupid</code>（省略時はレベル 0）直下の子グループを横並びのメニューバーとして出力します。<code>./mghmenu.js</code> と配下グループ・ページの <code>setMenuData(...)</code> を自動出力し、<code>option.menuDropdown</code>・<code>option.menuBarPages</code>・<code>width</code> に従ってドロップダウンを展開します。同一ページ内への複数配置にも対応し、存在しない <code>groupid</code> 指定時は空文字になります。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">content</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="content"</code></td>
+      <td>なし</td>
+      <td><code>.ct_menu</code> — 現在ページが所属するグループ内の表示対象ページを <code>mghtable.json</code> 順に表示します（<code>option.hideInMenu: true</code> のページは除外）。現在ページには <code>menu_select</code> クラスが付与されます。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">route</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="route"</code></td>
+      <td>なし</td>
+      <td><code>.rt_menu</code> — <code>root</code> から現在グループ・現在ページまでのパンくずリストを出力します（リンクのターゲットは常に <code>_top</code>）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">group</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="group"</code></td>
+      <td><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">level</code>（既定 <code>1</code>）<br><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">expand</code>（既定 <code>""</code> / <code>"open"</code>）</td>
+      <td><code>.gr_menu</code> — 現在の経路上の <code>level</code> を起点に階層グループメニューを出力します。<code>expand="open"</code> ですべての枝を展開し、各グループの <code>option.groupMenuPages: true</code> で所属ページもツリー表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">page</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type="page"</code></td>
+      <td>なし</td>
+      <td><code>.pg_menu</code> — 現在グループ内の <code>contents[]</code> 順に従って「前のページ / 現在ページ / 次のページ」リンクを出力します（<code>option.hideInMenu: true</code> のページも前後順に含まれます）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- グローバルメニューバー（レベル 0 配下から展開） --&gt;
+&lt;nav&gt;&lt;!-- mgh:MENU type="bar" --&gt;&lt;/nav&gt;
+
+&lt;!-- 特定グループ配下のサブメニューバー（例: reference グループ配下から展開） --&gt;
+&lt;nav&gt;&lt;!-- mgh:MENU type="bar" groupid="reference" --&gt;&lt;/nav&gt;
+
+&lt;!-- パンくずリスト --&gt;
+&lt;div class="breadcrumb"&gt;&lt;!-- mgh:MENU type="route" --&gt;&lt;/div&gt;
+
+&lt;!-- サイドバー: 同一グループ内のページ一覧 --&gt;
+&lt;!-- mgh:MENU type="content" --&gt;
+
+&lt;!-- サイドバー: level 2 以下のグループと所属ページをすべてツリー展開 --&gt;
+&lt;!-- mgh:MENU type="group" level="2" expand="open" --&gt;
+
+&lt;!-- 記事下部の前後ページナビゲーション --&gt;
+&lt;!-- mgh:MENU type="page" --&gt;</code></pre>
+
+<h2><code>mghtable.json</code> の <code>option</code> との連動</h2>
+<table>
+  <colgroup>
+    <col style="width: 158px;">
+    <col style="width: 165px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">対象</th>
+      <th style="white-space: nowrap;">フラグ（真偽値のみ）</th>
+      <th>連動するメニューと動作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groups[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">menuDropdown</code></td>
+      <td><code>type="bar"</code> の <code>level: 1</code> グループでドロップダウン矢印とクリック展開を有効にします。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groups[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">menuBarPages</code></td>
+      <td><code>type="bar"</code> のドロップダウン内に、そのグループ直属のページも表示します（<code>false</code> にするとグループ階層のみ表示）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groups[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">groupMenuPages</code></td>
+      <td><code>type="group"</code> のツリー内に、そのグループ直属のページを展開表示します。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">contents[].option</code></td>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">hideInMenu</code></td>
+      <td><code>true</code> にすると <code>content</code> / <code>group</code> / <code>bar</code> の一覧から除外します（直接 URL アクセスと <code>type="page"</code> の前後移動には残ります）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>コア組み込みアセットとデザインのカスタマイズ</h2>
+<ul>
+  <li><strong>自動挿入ルール</strong> — いずれかの <code>mgh:MENU</code> タグが展開されると、テンプレート内の最初の <code>&lt;link rel="stylesheet"&gt;</code> の直前に <code>./mghmenu.css</code> が自動挿入されます（<code>type="bar"</code> では <code>./mghmenu.js</code> も参照）。静的生成（<code>mghtool merge</code>）時は自動的に出力先へコピーされます。</li>
+  <li><strong>差分上書き（推奨）</strong> — サイトの <code>style.css</code> は <code>./mghmenu.css</code> より後に読み込まれるため、色・余白・枠線などを CSS カスケードで上書きできます。</li>
+  <li><strong>完全差し替え</strong> — テンプレートで <code>menu.css</code> を含むスタイルシートを明示リンクすると、コア既定 <code>./mghmenu.css</code> の自動挿入はスキップされます。</li>
+</ul>
+
+<h3>主な CSS セレクタ</h3>
+<ul>
+  <li><strong>メニューバー</strong>: <code>.menu_bar</code>, <code>.menu_bar td.menu</code>, <code>td.menu_active</code>, <code>td.menu_select</code>, <code>.menu_bar div.memu_item</code>, <code>td.menu_item</code></li>
+  <li><strong>コンテンツ／グループメニュー</strong>: <code>.ct_menu</code>, <code>.gr_menu</code>, <code>td.menu_open</code>, <code>td.menu_open_select</code>, <code>td.menu_close</code>, <code>td.menu_close_select</code>, <code>td.menu</code>, <code>td.menu_select</code></li>
+  <li><strong>パンくず／前後ページ</strong>: <code>.rt_menu</code>, <code>.pg_menu</code>, <code>.pg_menu td.prev</code>, <code>.pg_menu td.next</code></li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

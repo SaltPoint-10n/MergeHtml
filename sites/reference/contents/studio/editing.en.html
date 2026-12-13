@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tree Editing, Preview &amp; Configuration</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  In <code>mghstudio</code>, you can visually inspect and edit the management table (<code>mghtable.json</code>) as well as HTML, CSS, and configuration JSON files directly from the browser panels.
+</p>
+
+<h2>Left Pane: Hierarchy Tree, Details Panel &amp; File Browser</h2>
+<p>
+  The top tabs of the left pane switch between <strong>Pages</strong> and <strong>Files</strong> (you can also toggle the entire sidebar with <code>Ctrl+B</code> or the collapse button at the top left). Selections in the left pane update the right pane in real time.
+</p>
+
+<h3>Pages Tab (Hierarchy Tree + Content Details)</h3>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-left-pages.en.svg" alt="Linked view of the Left Pane (Pages tab) and Right Pane (Page Preview)">
+  <p class="diagram-caption">In the Pages tab, selecting a page in the top-left hierarchy tree renders its live merged preview in the right pane, while the bottom-left details panel provides direct links to source assets</p>
+</div>
+<ul>
+  <li><strong>Hierarchy Tree (top left)</strong> — Displays <code>groups</code> and <code>contents</code> from <code>mghtable.json</code> as a parent-child tree. You can toggle view modes (<code>Groups + Pages</code>), add nodes (<code>+ Group</code>, <code>+ Content</code>), and filter by ID or display name. Selecting a page shows its merged preview in the right pane.</li>
+  <li><strong>Content Details (bottom left)</strong> — Inspect attributes (such as <code>contentid</code> and <code>caption</code>) of the selected node, reorder items (<code>↑</code> / <code>↓</code>), edit, or delete them. Clicking source links at the bottom—such as <code>template</code>, <code>content1</code>, or referenced banners—switches the right pane to the Source Editor panel.</li>
+</ul>
+
+<h3>Files Tab (Site Files + References)</h3>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-left-files.en.svg" alt="Linked view of the Left Pane (Files tab) and Right Pane (Source Editor / File Viewer)">
+  <p class="diagram-caption">In the Files tab, selecting a file under the site directory opens it directly in the right pane for editing or viewing, while the bottom-left panel lists all pages that reference that file</p>
+</div>
+<ul>
+  <li><strong>Site Files (top left)</strong> — Displays files under <code>contents/</code>, <code>template/</code>, and other site folders in a directory tree, with support for creating and deleting files. Selecting HTML, CSS, or JSON opens the Source Editor in the right pane; selecting an image (SVG, PNG, JPG, etc.) opens an image preview.</li>
+  <li><strong>Unreferenced Filter &amp; References List (bottom left)</strong> — Use the <code>Unreferenced only</code> filter and <code>Select all unreferenced</code> action to find and clean up unused files not referenced by any page or template. Selecting any file lists all referencing pages in the bottom-left panel, where clicking a page jumps straight to its preview.</li>
+</ul>
+
+<h2>Right Pane (1): Page Preview Panel</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-preview.en.svg" alt="Right Pane: Page Preview panel">
+  <p class="diagram-caption">Verify the live page merged by <code>mghcore</code> with responsive viewport switching and merged HTML inspection</p>
+</div>
+<ul>
+  <li><strong>Live Merged Preview &amp; Viewport Controls</strong> — Selecting a page in the tree renders the live <code>mghcore</code> output. From the top toolbar, you can switch widths (<code>Full / PC / Tablet / Mobile</code>), inspect the <code>Merged HTML</code>, open in a <code>New Tab</code>, and copy the target IDs (<code>site=... group=... content=...</code>).</li>
+  <li><strong>Testing Navigation, Search &amp; State Updates</strong> — Menu navigation and built-in site search (<code>/search</code>) work natively inside the preview. Local state updates for counters, access logs, access rankings, and banner rotation are also active, letting you verify <code>ACCESS_COUNT_*</code>, <code>ACCESS_REPORT</code>, and <code>ROTATION_BANNER</code> behavior before deploying to production.</li>
+</ul>
+
+<h2>Right Pane (2): Source Editor Panel</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-editor.en.svg" alt="Right Pane: Source Editor panel">
+  <p class="diagram-caption">Edit side by side with a standalone preview and UTF-8 code editor, with automatic integrity checks on save</p>
+</div>
+<ul>
+  <li><strong>Three View Modes</strong> — When opening HTML, CSS, or banner lists from asset links or the file browser, you can switch between <code>Preview</code>, <code>Source</code>, and <code>Split</code> modes. Split mode supports synchronized scrolling, <code>Show mgh tags</code> (visual markers for comment tag positions), and visible whitespace/newline/tab indicators.</li>
+  <li><strong>Automatic Diagnostics on Save</strong> — Pressing <code>Save (Ctrl+S)</code> automatically runs integrity checks (including <code>docTypeRule</code> and reference validation), surfacing any issues in the top banner and the header's Diagnostics panel.</li>
+</ul>
+
+<h2>Right Pane (3): Configuration Panel</h2>
+<div class="diagram-box">
+  <img src="./images/mghstudio-panel-config.en.svg" alt="Right Pane: Configuration panel">
+  <p class="diagram-caption">Switch between site-specific settings and mghstudio settings via tabs, and edit safely using structured forms</p>
+</div>
+<ul>
+  <li><strong>Two Configuration Tabs</strong> — From "Config" in the header, switch tabs to edit site-specific settings (<code>mghsite.json</code>) and GUI settings (<code>mghstudio.json</code>). Form helpers prevent configuration mistakes, including <code>docRoot</code> path existence checks, <code>pathConvert</code> toggles, and table editing for <code>replaceWord</code>.</li>
+  <li><strong>Separation of Production Server Config</strong> — Production <code>mghserver.json</code> settings and deployment targets are managed separately per release config set from the "Release" view in the header.</li>
+</ul>
+
+<div class="callout">
+  <p class="callout-title">Site Switching, Creation &amp; Deletion</p>
+  <p>Switch between sites under <code>sites/</code> without restarting using the header site selector. You can also create a new site (equivalent to <code>init</code>) or delete a site with a confirmation prompt directly from the UI.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

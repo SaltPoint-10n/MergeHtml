@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>State Files, Rankings, and File Locking</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML does not require a database. Access counters, daily access logs, access rankings, rotation banner positions, and diagnostic logs are all stored as plain-text state files under <code>runtime/</code> (or <code>~/mergehtml/data/&lt;site&gt;/</code> in the 5-area production layout).
+</p>
+
+<h2>State File List and Formats</h2>
+<table>
+  <colgroup>
+    <col style="width: 160px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Config Key</th>
+      <th>Purpose and File Format</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">accessCounter</code></td>
+      <td>Stores 5 lines prefixed with <code>#</code> (in order: <code>YYYY/MM/DD</code>, total count, yesterday's count, today's count, and up to 50 recent IPs). Uses a cookie (<code>mgh_counter_key</code>, 24-hour TTL) and IP checks to prevent duplicate same-day increments.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">accessLogFile</code></td>
+      <td>Appends <code>;# YYYY/MM/DD HH:MM:SS,IP,route,contentid</code> to daily files where <code>%s</code> expands to <code>YYYYMMDD</code>. Retains <code>accessLogCount</code> days of logs and automatically purges older files.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">accessReportFile</code></td>
+      <td>Aggregates access logs from yesterday back <code>accessReportSumDays</code> days and stores results in descending order. IDs listed in <code>accessReportNotSumContent</code> (default <code>top</code>) are excluded from the ranking.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">bannerCounterFile</code></td>
+      <td>Stores one entry per line as <code>#resolved-banner-list-path,next-index</code> to track the display order of <code>ROTATION_BANNER</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">logFile</code></td>
+      <td>Appends diagnostic logs. When the file size exceeds <code>logFileMaxSize</code> (in bytes), it automatically rotates with a <code>.old</code> suffix.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Concurrency Control (Locking Mechanism)</h2>
+<p>
+  To prevent file corruption under concurrent requests, state file updates create per-purpose lock files (<code>accesscounter.lock</code>, <code>accesslog.lock</code>, <code>accessreport.lock</code>, <code>bannercounter.lock</code>, <code>writelog.lock</code>) under <code>lockFilePath</code> (e.g., <code>runtime/locks/</code>) and perform exclusive locking with <code>flock()</code>.
+</p>
+<ul>
+  <li>If a lock is already held, the process waits <code>lockWaitTime</code> seconds and retries within <code>lockRetryCount</code> attempts and <code>lockTimeOut</code> seconds.</li>
+  <li>Counter, report, and banner position updates are written to a temporary file in the same directory and atomically swapped in, ensuring readers never see partially written or corrupted data.</li>
+</ul>
+
+<h2>Controlling Automatic State Updates (<code>site.writeState</code>)</h2>
+<p>
+  On regular page <code>GET</code> requests served by <code>mghserver</code>, access counters, rotation banner positions, daily access logs, and daily ranking aggregations are automatically updated when <code>site.writeState</code> in <code>mghsite.json</code> is <code>true</code> (default). <code>HEAD</code> requests and <code>/search</code> never mutate state.
+</p>
+<ul>
+  <li>To disable all state file writes for a site, set <code>site.writeState</code> to <code>false</code> (access counter increments and ranking aggregation will be skipped, showing saved data read-only).</li>
+  <li>To prevent disk exhaustion, daily access logs stop appending for the day once the file size reaches <code>log.maxSize</code> (default 1,024,000 bytes).</li>
+</ul>
+
+<div class="callout">
+  <p class="callout-title">Consistent Timezone Configuration</p>
+  <p>To ensure daily rollovers (today/yesterday counters and daily access logs) work accurately, configure the same <code>date.timezone</code> value (e.g., <code>Asia/Tokyo</code> or your target timezone) for both the web server PHP and CLI PHP environments.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

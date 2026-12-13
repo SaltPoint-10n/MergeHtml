@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Import (mgh:IMPORT)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:IMPORT ... --&gt;</code> directly imports the title or body of an HTML file specified by a path relative to <code>docRoot</code>, without going through the management table. It is ideal for reusing shared components across all pages such as headers, footers, sidebar widgets, and announcement blocks.
+</p>
+
+<h2>Attributes and Modes</h2>
+<p>
+  Specify the mode with the required <code>type</code> attribute (<code>title</code> or <code>body</code>), and specify the file path with <code>src</code>.
+</p>
+<table>
+  <colgroup>
+    <col style="width: 155px;">
+    <col style="width: 240px;">
+    <col style="width: 56px;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Mode</th>
+      <th style="white-space: nowrap;">Attribute</th>
+      <th style="white-space: nowrap; text-align: center;">Req.</th>
+      <th>Expansion &amp; Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;">Title Import</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="title" src="&lt;path&gt;"</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Extracts and expands <code>&lt;title&gt;...&lt;/title&gt;</code> from the HTML file specified by a path relative to <code>docRoot</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Body Import</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">type="body" src="&lt;path&gt;"</code></td>
+      <td style="text-align: center;">Yes</td>
+      <td>Extracts the body (<code>mgh-st:BODY</code> to <code>mgh-ed:BODY</code>, or <code>&lt;body&gt;</code> to <code>&lt;/body&gt;</code>) from the HTML file specified by a path relative to <code>docRoot</code>, and automatically rewrites relative paths.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Page Filter</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">pageid="&lt;id&gt;"</code></td>
+      <td style="text-align: center;">No</td>
+      <td>Expands the import only when the current page's <code>pageid</code> matches; outputs nothing when it does not match.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Content Filter</td>
+      <td><code style="word-break: normal; overflow-wrap: break-word;">contentid="&lt;id&gt;"</code></td>
+      <td style="text-align: center;">No</td>
+      <td>Expands the import only when the current page's <code>contentid</code> matches (e.g., <code>en</code> / <code>ja</code>); outputs nothing when it does not match. Can be combined with <code>pageid</code> (AND condition).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Examples</h2>
+<pre><code>&lt;!-- Conditional import per language (contentid) --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./template/reference/header.en.html" contentid="en" --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./template/reference/header.ja.html" contentid="ja" --&gt;
+
+&lt;!-- Import shared sidebar links component --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.en.html" contentid="en" --&gt;
+&lt;!-- mgh:IMPORT type="body" src="./contents/com/sidebar_links.ja.html" contentid="ja" --&gt;</code></pre>
+
+<h2>Behavior and Notes</h2>
+<ul>
+  <li><strong>Nested expansion supported</strong> — Even if an imported partial HTML file itself contains <code>mgh:MENU</code>, <code>mgh:SEARCH</code>, <code>mgh:CONTENT type="url"</code>, or another <code>mgh:IMPORT</code>, they are expanded recursively (up to 100 passes).</li>
+  <li><strong>Automatic relative path resolution</strong> — Relative paths in <code>src</code>, <code>href</code>, and CSS <code>url(...)</code> within the imported file are automatically rewritten relative to the imported file's directory to match the output location.</li>
+  <li><strong>Validation rules and error behavior</strong> — Just like <code>mgh:CONTENT</code>, <code>site.docTypeRule</code> and <code>upperLevelAccess</code> validation apply. A missing file replaces the entire page with <code>content is not found.</code>, while a rule violation inserts <code>content is not found.</code> at the tag's position.</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

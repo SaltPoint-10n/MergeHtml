@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>制作から公開までの流れ</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML では、手元の PC 上でサイトパッケージを制作・検証してから Web サーバーへ公開します。Web サーバーをローカルに別途構築しなくても、同梱の <code>mghstudio</code> と <code>mghtool</code> だけで制作から検証まで完結できます。
+</p>
+
+<div class="diagram-box">
+  <img src="./images/workflow.ja.svg" alt="Step1 編集 → Step2 プレビュー → Step3 検証 → Step4 生成 → Step5 公開のワークフロー図">
+  <p class="diagram-caption">Merge HTML サイト制作の標準 5 ステップ</p>
+</div>
+
+<h2>基本の 5 ステップ</h2>
+<ol class="step-list">
+  <li>
+    <strong>STEP 1: テンプレート・本文・管理テーブルを編集する</strong>
+    <code>site/&lt;サイト名&gt;/</code> 配下で、テンプレート HTML・本文 HTML・<code>conf/mghtable.json</code> を作成・編集します。VS Code や好みのテキストエディタ、あるいは <code>mghstudio</code> の内蔵エディタが使えます。
+  </li>
+  <li>
+    <strong>STEP 2: mghstudio でリアルタイムプレビューする</strong>
+    <code>php mghstudio/index.php serve site/&lt;サイト名&gt;</code> を起動すると、ローカル GUI で実際の表示を確認できます。外部エディタでファイルを保存すると自動検知してプレビューがリフレッシュされます。
+  </li>
+  <li>
+    <strong>STEP 3: mghtool check で整合性を確認する</strong>
+    <code>php mghtool/index.php check -gcr</code> を実行し、グループの親子関係（<code>-g</code>・<code>-r</code>）や全ページの参照ファイル（<code>-c</code>）に不備がないかを確認します。
+  </li>
+  <li>
+    <strong>STEP 4: 公開形式に合わせて出力・配布一式を作成する</strong>
+    PHP の使えない静的ホスティングへ公開する場合は <code>php mghtool/index.php merge -a</code> で全ページを静的 HTML に書き出します。PHP サーバーで動的配信する場合は <code>php mghtool/index.php dist-server</code> で本番用の 5 領域分離配布一式を生成します。
+  </li>
+  <li>
+    <strong>STEP 5: Web サーバーへ配置して公開する</strong>
+    生成した静的 HTML または <code>dist/mghserver/</code> をサーバーへアップロードして公開します。5 領域分離構成では、新世代のサイトパッケージを配置して <code>conf/mghserver.json</code> の <code>siteDir</code> を 1 行切り替えるだけで無停止更新・即時ロールバックが可能です。
+  </li>
+</ol>
+
+<h2>公開方式の選び方</h2>
+<table>
+  <colgroup>
+    <col style="width: 30%;">
+    <col style="width: 35%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>公開方式</th>
+      <th>向いている用途</th>
+      <th>利用できる主な機能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>動的配信（<code>mghserver</code>）</strong></td>
+      <td>検索・カウンタ・ランキング・ローテーションバナーを活かしたいサイト、複数サイトの世代管理運用</td>
+      <td>全 <code>mgh</code> タグ、<code>/search</code> 全文検索、アクセスログ・ランキング、無停止切替</td>
+    </tr>
+    <tr>
+      <td><strong>静的公開（<code>mghtool merge</code>）</strong></td>
+      <td>GitHub Pages やシンプルな静的ホスティングで運用したいサイト</td>
+      <td>テンプレート合成、メニュー・パンくず・前後ページ、相対パス変換（※検索・リアルタイムカウンタは対象外）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <p class="callout-title">サイトパッケージの持ち運び（pack / unpack）</p>
+  <p><code>php mghstudio/index.php pack site/reference</code> でサイト全体を 1 つの ZIP ファイルにまとめ、別の環境へ <code>unpack</code> で展開できます。バックアップや配布用サンプルの共有に便利です。</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

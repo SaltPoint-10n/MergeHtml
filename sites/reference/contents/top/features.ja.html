@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>特徴とセクション案内</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<section class="section-block" id="section-guide">
+  <h2 class="section-heading"><span class="section-heading-text">Merge HTML の主な特徴</span></h2>
+  <div class="card-grid">
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/code.svg" alt=""></span>
+        <span class="card-tag">DB 不要・高可視性</span>
+      </div>
+      <h3>HTML と JSON だけで完結</h3>
+      <p>データベースを使わず、普段使い慣れたエディタで作成した HTML 文書と UTF-8 JSON の管理テーブルでサイト全体を見通しよく管理できます。</p>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/layers.svg" alt=""></span>
+        <span class="card-tag">動的 &amp; 静的の両対応</span>
+      </div>
+      <h3>同じ素材から 2 通りの公開</h3>
+      <p><code>mghserver</code> による動的 Web 配信と、<code>mghtool merge</code> による静的 HTML 書き出しを、同じテンプレートと本文から切り替えられます。</p>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon accent"><img src="../../template/reference/images/icons/layout.svg" alt=""></span>
+        <span class="card-tag accent">ローカル GUI 同梱</span>
+      </div>
+      <h3>mghstudio で即プレビュー</h3>
+      <p>独立パッケージ <code>mghstudio</code> により、ツリー編集・ソース編集・設定管理・リアルタイムプレビュー・ZIP パッケージ化をローカルで完結できます。</p>
+    </article>
+  </div>
+</section>
+
+<section class="section-block" id="section-architecture">
+  <h2 class="section-heading"><span class="section-heading-text">Merge HTML の仕組み</span></h2>
+  <div class="diagram-box">
+    <img src="./images/merge-diagram.ja.svg" alt="HTML テンプレート・本文 HTML・設定 JSON を Merge HTML が合成し、動的 Web 配信・静的 HTML 生成・ローカル GUI 編集へ展開する仕組み図">
+    <p class="diagram-caption">テンプレート・本文 HTML・設定 JSON の 3 要素を合成し、用途に応じて動的配信・静的生成・ローカル編集を切り替えられます。</p>
+  </div>
+</section>
+
+<section class="section-block" id="section-reference">
+  <h2 class="section-heading"><span class="section-heading-text">リファレンス構成ガイド</span></h2>
+  <div class="card-grid">
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/book.svg" alt=""></span>
+        <span class="card-tag">1. はじめに</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">仕組み・インストール・最初の 1 ページ</a></h3>
+      <p>Merge HTML のマージ方式の仕組み、PHP 8.3 環境のセットアップ、サイト制作から公開までのワークフローを解説します。</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='guide_overview' -->">Merge HTML とは？（仕組みと旧版との違い）</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='guide_quickstart' -->">インストール &amp; 1 ページ作る</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='guide_workflow' -->">制作から公開までの流れ</a></li>
+      </ul>
+    </article>
+    <article class="card" id="section-studio">
+      <div class="card-head">
+        <span class="card-icon accent"><img src="../../template/reference/images/icons/layout.svg" alt=""></span>
+        <span class="card-tag accent">2. mghstudio</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='studio_overview' -->">ローカル GUI 確認・編集ツール</a></h3>
+      <p>マルチサイト切替、グループ／ページ階層の操作、外部エディタや VS Code 連携による自動リフレッシュ、<code>pack</code> / <code>unpack</code> を紹介します。</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='studio_overview' -->">mghstudio 概要と画面レイアウト</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='studio_editing' -->">ツリー編集・プレビュー・設定管理</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='studio_packaging' -->">パッケージ化と VS Code 連携</a></li>
+      </ul>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/terminal.svg" alt=""></span>
+        <span class="card-tag">3. リファレンス</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='ref_config' -->">設定・サイト構成・mgh タグ・CLI</a></h3>
+      <p>v2.0.0 設定 JSON、サイト構成ファイル（<code>mghsite.json</code> / <code>mghtable.json</code>）、全 <code>mgh</code> タグ構文、<code>mghtool</code> コマンド、組み込みサイト内検索（<code>/search</code>）を網羅します。</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='ref_config' -->">設定ファイル</a> / <a href="<!-- mgh:CONTENT type='url' target='ref_site' -->">サイト構成ファイル</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='ref_tags' -->">mgh タグ概要</a> / <a href="<!-- mgh:CONTENT type='url' target='ref_cli' -->">CLI ツール</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='ref_search' -->">組み込みサイト内検索（mgh:SEARCH）</a></li>
+      </ul>
+    </article>
+    <article class="card" id="section-deploy">
+      <div class="card-head">
+        <span class="card-icon"><img src="../../template/reference/images/icons/rocket.svg" alt=""></span>
+        <span class="card-tag">4. 公開・運用</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='deploy_static' -->">静的公開 &amp; 5 領域分離デプロイ</a></h3>
+      <p>静的 HTML 公開から、Apache / Nginx / さくらのレンタルサーバ向けの 5 領域分離・世代管理構成（<code>dist-server</code>）までを解説します。</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='deploy_static' -->">静的 HTML による公開</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='deploy_server' -->">mghserver 動的公開（5 領域分離）</a></li>
+        <li><a href="<!-- mgh:CONTENT type='url' target='deploy_state' -->">状態ファイル・ランキング・排他制御</a></li>
+      </ul>
+    </article>
+    <article class="card" id="section-demo">
+      <div class="card-head">
+        <span class="card-icon accent"><img src="../../template/reference/images/icons/sparkles.svg" alt=""></span>
+        <span class="card-tag accent">5. 機能デモ</span>
+      </div>
+      <h3><a href="<!-- mgh:CONTENT type='url' target='demo_showcase' -->">このサイト自体が動くサンプル</a></h3>
+      <p>ヘッダーの検索ボックス、アクセスカウンタ、メニューバー、ランキング、ローテーションバナーはすべて本物の <code>mgh</code> タグで動作しています。</p>
+      <ul class="card-list">
+        <li><a href="<!-- mgh:CONTENT type='url' target='demo_showcase' -->">全 mgh タグ実動ショーケースを見る</a></li>
+        <li><code>IMPORT_BODY</code> による共通パーツ化</li>
+        <li><code>replaceWord</code> による自動文字列置換</li>
+      </ul>
+    </article>
+  </div>
+</section>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

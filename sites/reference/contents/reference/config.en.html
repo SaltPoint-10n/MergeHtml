@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Configuration Files Overview</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  Merge HTML 2.0.0 manages configuration according to responsibility and operational scope using <strong>3 core types + release config sets (4 types of UTF-8 JSON files in total)</strong> and a per-site management table (<code>mghtable.json</code>).
+</p>
+
+<ul>
+  <li>Every configuration JSON file MUST begin with <code>"configVer": "2.0.0"</code> (files where it is missing or mismatched are rejected on load).</li>
+  <li>All key names and placeholders (<code>${docRoot}</code>, <code>${webRoot}</code>, <code>${dataDir}</code>, <code>${template}</code>) are standardized in <code>camelCase</code>.</li>
+  <li>The legacy <code>conf/mghsystem.json</code> and <code>conf/mghtool.json</code> files have been removed. The version is defined as a core constant, and the CLI (<code>mghtool</code>) operates solely with launch parameters and built-in defaults.</li>
+</ul>
+
+<h2>Directory Structure</h2>
+<p>
+  Configuration files and site package files are arranged across the project as follows:
+</p>
+<pre><code>MergeHtml/
+├─ conf/
+│  ├─ mghserver.json          # Local preview mghserver config (self-contained)
+│  └─ nginx-public.conf.example
+├─ mghstudio/
+│  └─ conf/
+│     ├─ mghstudio.json       # mghstudio core config (built-in server, watch, sitesDir, dedicated log/lock)
+│     └─ releases/            # Per-target release config sets (multiple allowed)
+│        └─ &lt;name&gt;.json
+├─ mghtool/                   # No config file (CLI parameters only)
+└─ sites/
+   └─ &lt;site-name&gt;/
+      └─ conf/
+         ├─ mghsite.json      # Site-specific config (endpoint / topPage / template / path conversion, etc.)
+         └─ mghtable.json     # Management table (group hierarchy &amp; page list)</code></pre>
+
+<h2>Configuration Files List</h2>
+<table>
+  <colgroup>
+    <col style="width: 21%;">
+    <col style="width: 38%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Default Location</th>
+      <th>Primary Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_server' -->"><code>mghserver</code> Configuration</a></td>
+      <td><code>conf/mghserver.json</code><br>(Production: <code>&lt;MGH_HOME&gt;/conf/mghserver.json</code>)</td>
+      <td>Self-contained server configuration for launching <code>mghserver</code> (origin, deployed site references, persistent data, logs, and exclusive locks)</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_studio' -->"><code>mghstudio</code> Configuration</a></td>
+      <td><code>mghstudio/conf/mghstudio.json</code></td>
+      <td>Local GUI built-in server, file watch interval, workspace sites directory, dedicated log, and exclusive locks (completely independent)</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_release' -->">Release Config Set</a></td>
+      <td><code>mghstudio/conf/releases/&lt;name&gt;.json</code></td>
+      <td>Per-target deployment settings managed in <code>mghstudio</code>. Passed to <code>mghtool release</code> to generate a self-contained single-folder release package</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">Site-Specific Configuration</a></td>
+      <td><code>sites/&lt;site-name&gt;/conf/mghsite.json</code></td>
+      <td>Host- and port-agnostic site settings (<code>endpoint</code>, <code>topPage</code>, template, path conversion, string replacement, counter, banner, ranking)</td>
+    </tr>
+    <tr>
+      <td><a href="<!-- mgh:CONTENT type='url' target='ref_table' -->">Management Table</a></td>
+      <td><code>sites/&lt;site-name&gt;/conf/mghtable.json</code></td>
+      <td>Defines the site menu hierarchy (<code>groups</code>) and page definitions (<code>contents</code>) (see <a href="<!-- mgh:CONTENT type='url' target='ref_site' -->">Site Structure Overview</a>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Load Order, <code>siteDir</code> Auto-Detection, and <code>dataDir</code> Separation</h2>
+<ul>
+  <li><strong>Layered Loading</strong> — <code>loadConfig()</code> in <code>mghcore/config.php</code> loads the server configuration (<code>mghserver.json</code>) and the target site's <code>conf/mghsite.json</code>, then normalizes them into internal settings for the rendering engine.</li>
+  <li><strong>Single vs. Parent-Folder <code>siteDir</code> Auto-Detection</strong> — For <code>server.siteDir</code> in <code>mghserver.json</code> and <code>mghtool serve --site=&lt;dir&gt;</code>, if <code>conf/mghsite.json</code> exists directly inside the directory, it is served as a single site; otherwise, if child directories contain <code>&lt;child&gt;/conf/mghsite.json</code>, all sites under the parent folder are automatically detected and served simultaneously.</li>
+  <li><strong>Automatic Public URL (<code>webRoot</code>) Construction</strong> — Each site's public URL is automatically built from <code>origin</code> + <code>site.endpoint</code> in <code>mghsite.json</code> (overridden only when <code>endpoint</code> is explicitly specified in the extended <code>sites[]</code> format).</li>
+  <li><strong>Relative Paths &amp; Placeholder Expansion</strong> — Relative paths are resolved relative to the directory containing each configuration JSON file (<code>${docRoot}</code> and <code>${dataDir}</code> are expanded first).</li>
+  <li><strong>Persistent Data Separation (<code>dataDir</code>)</strong> — When <code>dataDir</code> is specified, default runtime state paths inside the site (<code>runtime/data/...</code>, <code>locks</code>, <code>log/...</code>) are automatically remapped under <code>dataDir</code>. When serving a parent folder of multiple sites, <code>&lt;dataDir&gt;/&lt;site-name&gt;</code> is assigned automatically.</li>
+</ul>
+
+<h2>Environment Variable Overrides</h2>
+<p>
+  In production or during test runs, you can override individual configuration files or base directories using the following environment variables:
+</p>
+<ul>
+  <li><code>MGH_HOME</code> — Base search directory for <code>conf/mghserver.json</code> in production environments</li>
+  <li><code>MGH_SERVER_CONFIG</code> — Explicitly specifies the path to <code>mghserver.json</code></li>
+  <li><code>MGH_SERVER_ORIGIN</code> — Overrides the public origin (<code>server.origin</code>)</li>
+  <li><code>MGH_SITE_DIR</code> — Switches the target site directory (e.g., <code>sites/reference</code>)</li>
+  <li><code>MGH_SITE_CONFIG</code> — Explicitly specifies the target site's <code>mghsite.json</code></li>
+  <li><code>MGH_DOC_ROOT</code> — Overrides the resolved path for <code>docRoot</code></li>
+  <li><code>MGH_DATA_DIR</code> — Overrides the persistent data root (<code>dataDir</code>)</li>
+  <li><code>MGH_CONFIG</code> — Used for compatibility mode with a single unified configuration JSON</li>
+</ul>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

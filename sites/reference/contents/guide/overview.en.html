@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>What is Merge HTML?</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <strong>Merge HTML</strong> is a lightweight PHP application (for PHP 8.3) that builds websites by combining HTML templates with content HTML files. Without requiring a database or a complex CMS, it delivers transparent, maintainable site operations using plain HTML files written in your favorite editor and a UTF-8 JSON management table.
+</p>
+
+<h2>How It Works (The Merge Model)</h2>
+<p>
+  Every page in Merge HTML consists of three elements: a <strong>template HTML</strong>, <strong>content HTML</strong>, and <strong>configuration &amp; management tables (JSON)</strong>. By placing <code>&lt;!-- mgh:... --&gt;</code> comment tags in your templates, Merge HTML automatically injects page content, generates navigation menus, breadcrumbs, previous/next links, search boxes, counters, and rankings, and rewrites relative paths for images and CSS.
+</p>
+
+<div class="diagram-box">
+  <img src="../top/images/merge-diagram.en.svg" alt="Architecture diagram showing how Merge HTML combines HTML templates, content HTML, and JSON configuration">
+  <p class="diagram-caption">From the same site package, you can switch between dynamic serving (mghserver), static generation (mghtool), and local GUI editing (mghstudio).</p>
+</div>
+
+<h2>Key Features</h2>
+<ul>
+  <li><strong>No database &amp; high visibility</strong> — Because every page structure and setting is stored in UTF-8 JSON and HTML files, Git diff tracking, bulk search, and backups are effortless.</li>
+  <li><strong>Both dynamic web serving and static HTML generation</strong> — Choose between dynamic serving with <code>mghserver</code> and static HTML export with <code>mghtool merge</code> from the exact same source files to fit your hosting environment.</li>
+  <li><strong>Bundled standalone local GUI tool (mghstudio)</strong> — Edit the hierarchy tree, edit source code, manage configurations, preview changes in real time, and package sites as ZIP archives right in your browser or VS Code's Simple Browser.</li>
+  <li><strong>Built-in site search and access analytics</strong> — Includes full-text search (<code>/search</code>) via <code>&lt;!-- mgh:SEARCH type="box" --&gt;</code>, as well as access counters, access rankings, and rotating banners out of the box.</li>
+  <li><strong>Role-based configuration and multi-site architecture</strong> — Separates settings into three core UTF-8 JSON files (server, GUI, and site) plus release config sets, enabling safe production operations with single-folder release packages and persistent <code>dataDir</code> isolation.</li>
+</ul>
+
+<h2>Key Changes from v1.0.0 (Perl Edition)</h2>
+<table>
+  <colgroup>
+    <col style="width: 156px;">
+    <col style="width: 28%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Area</th>
+      <th>Legacy Perl Edition (early v1.x)</th>
+      <th>Current PHP Edition (v1.3.0 / Config v2.0.0)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;">Runtime</td>
+      <td>Perl 5.8 CGI</td>
+      <td>PHP 8.3 + Composer (with HTML5 parser support)</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Configuration</td>
+      <td>Single plain-text config file</td>
+      <td>Three core UTF-8 JSON files + release config sets (<code>configVer: "2.0.0"</code>, camelCase)</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Local Editing &amp; Preview</td>
+      <td>Manual editing + CLI verification</td>
+      <td><code>mghstudio</code> GUI + automatic refresh via file watching</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Site Search</td>
+      <td>Relied on external search services</td>
+      <td>Built-in full-text search (<code>/search</code>, <code>mgh:SEARCH</code>)</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">New Tags</td>
+      <td>Basic tags only</td>
+      <td>Added <code>mgh:SEARCH</code>, <code>mgh:FORM</code> (stateful forms), and <code>mgh:SELECTOR</code> (page/content switching)</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;">Production Deploy</td>
+      <td>Manual upload</td>
+      <td>5-area separated distribution generation via <code>mghtool dist-server</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+  <p class="callout-title">Next Step</p>
+  <p>For environment setup and creating your first page, see <a href="<!-- mgh:CONTENT type='url' target='guide_quickstart' -->">Install &amp; Build Your First Page</a>.</p>
+</div>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

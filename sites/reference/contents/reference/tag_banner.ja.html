@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>バナー（mgh:BANNER）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <code>&lt;!-- mgh:BANNER ... --&gt;</code> は、バナー一覧 HTML ファイル内に定義された複数のバナー項目を、ページ表示のたびに順番にローテーション表示するタグです。次回表示位置は <a href="<!-- mgh:CONTENT type='url' target='ref_config_site' -->">mghsite.json</a> の <code>banner.counterFile</code> に保存されます。
+</p>
+
+<h2>属性一覧</h2>
+<table>
+  <colgroup>
+    <col style="width: 96px;">
+    <col style="width: 56px;">
+    <col style="width: 42%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">属性</th>
+      <th style="white-space: nowrap; text-align: center;">必須</th>
+      <th>既定値・許容値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">src</code></td>
+      <td style="text-align: center;">〇</td>
+      <td><code>docRoot</code> 基準の相対パス（互換エイリアス: <code>file</code>）</td>
+      <td>バナー一覧 HTML ファイルのパス（例: <code>"./contents/com/banner_list.html"</code>）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">type</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>"rotation"</code>（既定 <code>"rotation"</code>）</td>
+      <td>バナーの表示方式。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">count</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>1</code> 以上の整数（既定 <code>1</code>）</td>
+      <td>1 回の描画で表示するバナー件数。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code style="white-space: nowrap; word-break: normal; overflow-wrap: normal;">view</code></td>
+      <td style="text-align: center;">－</td>
+      <td><code>""</code>（<code>&lt;BR&gt;</code> 区切り、既定） / <code>"list"</code>（<code>&lt;ul&gt;&lt;li&gt;</code>） / <code>"table"</code>（<code>&lt;table&gt;</code>）</td>
+      <td>複数件表示時の出力 HTML 形式。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>記述例</h2>
+<pre><code>&lt;!-- バナーを 1 件ずつリスト形式でローテーション表示 --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.html" count="1" view="list" --&gt;
+
+&lt;!-- バナーを 2 件ずつテーブル形式で表示 --&gt;
+&lt;!-- mgh:BANNER type="rotation" src="./contents/com/banner_list.html" count="2" view="table" --&gt;</code></pre>
+
+<h2>バナー一覧 HTML ファイルの書式</h2>
+<p>
+  <code>src</code> で指定する HTML ファイルでは、<code>&lt;!-- mgh-st:BANNER --&gt;</code> と <code>&lt;!-- mgh-ed:BANNER --&gt;</code> を単独行に置き、その中に各バナー項目を <code>&lt;BR&gt;</code> 区切りで記述します。
+</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;body&gt;
+&lt;!-- mgh-st:BANNER --&gt;
+&lt;a href="https://example.com/a"&gt;バナー A&lt;/a&gt;
+&lt;BR&gt;
+&lt;a href="https://example.com/b"&gt;バナー B&lt;/a&gt;
+&lt;BR&gt;
+&lt;a href="https://example.com/c"&gt;バナー C&lt;/a&gt;
+&lt;!-- mgh-ed:BANNER --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>
