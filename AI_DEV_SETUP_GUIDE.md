@@ -47,7 +47,7 @@ Unlike portable distribution ZIPs (which bundle a self-contained PHP runtime and
 
 | Path | Role | Purpose |
 | --- | --- | --- |
-| `mghcore/` | Core Engine | Rendering engine, config loader (`MGH_SYSTEM_VER = '2.0.0'`, `MGH_CONFIG_VER = '2.0.0'`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`, `logo.svg`). |
+| `mghcore/` | Core Engine | Rendering engine, config loader (`MGH_SYSTEM_VER = '2.0.1'`, `MGH_CONFIG_VER = '2.0.0'`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`, `logo.svg`). |
 | `mghserver/` | Web Server | HTTP web server for local preview and production hosting (clean URLs `/<endpoint>/<pageid>[/<contentid>]`, `/<endpoint>/search`, `/<endpoint>/stylesw`, static assets, and `GET`-only counter/banner/access-report state updates). |
 | `mghtool/` | CLI Tool | 7-language CLI (`version`, `check`, `merge`, `serve`, `release`; `--lang`: `en` default, `ja`, `zh-CN`, `es`, `fr`, `de`, `pt`). Has no config file of its own; controlled via CLI flags. |
 | `mghstudio/` | Local GUI | Independent local 7-language GUI editor & live preview server (`127.0.0.1:5173`) with page/file browser tabs, Ace Editor source editing, 2-tab settings UI, and 1-folder release package builder. Excluded from production uploads. |
@@ -142,6 +142,13 @@ Below are the core operational areas for developing and operating Merge HTML. Or
   # macOS / Linux
   ./build/build-all.sh --target all --clean-staging
   ```
+- **System version bump checklist (`MGH_SYSTEM_VER`)**:
+  1. Update `MGH_SYSTEM_VER` in `mghcore/config.php` (keep `MGH_CONFIG_VER` unchanged unless JSON config schema compatibility breaks).
+  2. Update the `MGH_SYSTEM_VER` assertion in `tests/run.php`.
+  3. Add a new dated `## [<version>] - YYYY-MM-DD` section to `CHANGELOG.md`.
+  4. Sync `MGH_SYSTEM_VER` references in `doc/config-spec.ja.md`, `doc/program-spec.ja.md`, `build/ai/AI_SETUP_GUIDE.md`, `AI_DEV_SETUP_GUIDE.md`, and local `AGENTS.md`.
+  5. Verify with `php mghtool/index.php version`, `php tests/run.php`, and `php mghstudio/tests/run.php`.
+  6. When building portable ZIPs, `build/build-all.ps1` / `build/build-all.sh` auto-detects `MGH_SYSTEM_VER` from `mghcore/config.php` if `-Version` / `--version` is omitted.
 - **Documentation sync checklist**:
   - Spec changes -> update `doc/*.md`, `build/ai/AI_SETUP_GUIDE.md`, and `AI_DEV_SETUP_GUIDE.md`.
   - Never leave stale `configVer` or legacy tag syntax in sample sites or guides.
