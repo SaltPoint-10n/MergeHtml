@@ -1873,7 +1873,10 @@ final class SiteStore
                     if (preg_match_all('~\b(href|src|background|poster|data)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))~i', $lineText, $attrMatches, PREG_SET_ORDER)) {
                         foreach ($attrMatches as $m) {
                             $attrName = strtolower($m[1]);
-                            $rawRef = $m[2] !== '' ? $m[2] : ($m[3] !== '' ? $m[3] : ($m[4] ?? ''));
+                            $rawRef = ($m[2] ?? '') !== '' ? $m[2] : (($m[3] ?? '') !== '' ? $m[3] : ($m[4] ?? ''));
+                            if ($rawRef === '') {
+                                continue;
+                            }
                             $target = $resolvePathCandidate($rawRef, $baseDir);
                             if ($target !== null) {
                                 $addRef($target, [
@@ -1889,7 +1892,10 @@ final class SiteStore
                     // インライン CSS url(...)
                     if (preg_match_all('~url\(\s*(?:"([^"]*)"|\'([^\']*)\'|([^)\s]+))\s*\)~i', $lineText, $urlMatches, PREG_SET_ORDER)) {
                         foreach ($urlMatches as $m) {
-                            $rawRef = $m[1] !== '' ? $m[1] : ($m[2] !== '' ? $m[2] : ($m[3] ?? ''));
+                            $rawRef = ($m[1] ?? '') !== '' ? $m[1] : (($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? ''));
+                            if ($rawRef === '') {
+                                continue;
+                            }
                             $target = $resolvePathCandidate($rawRef, $baseDir);
                             if ($target !== null) {
                                 $addRef($target, [
@@ -1922,7 +1928,10 @@ final class SiteStore
                     $lineNo = $lineIdx + 1;
                     if (preg_match_all('~url\(\s*(?:"([^"]*)"|\'([^\']*)\'|([^)\s]+))\s*\)~i', $lineText, $urlMatches, PREG_SET_ORDER)) {
                         foreach ($urlMatches as $m) {
-                            $rawRef = $m[1] !== '' ? $m[1] : ($m[2] !== '' ? $m[2] : ($m[3] ?? ''));
+                            $rawRef = ($m[1] ?? '') !== '' ? $m[1] : (($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? ''));
+                            if ($rawRef === '') {
+                                continue;
+                            }
                             $target = $resolvePathCandidate($rawRef, $baseDir) ?? $resolvePathCandidate($rawRef, $docRoot);
                             if ($target !== null) {
                                 $addRef($target, [
@@ -1937,7 +1946,10 @@ final class SiteStore
                     }
                     if (preg_match_all('~@import\s+(?:"([^"]+)"|\'([^\']+)\')~i', $lineText, $impMatches, PREG_SET_ORDER)) {
                         foreach ($impMatches as $m) {
-                            $rawRef = $m[1] !== '' ? $m[1] : ($m[2] ?? '');
+                            $rawRef = ($m[1] ?? '') !== '' ? $m[1] : ($m[2] ?? '');
+                            if ($rawRef === '') {
+                                continue;
+                            }
                             $target = $resolvePathCandidate($rawRef, $baseDir) ?? $resolvePathCandidate($rawRef, $docRoot);
                             if ($target !== null) {
                                 $addRef($target, [
