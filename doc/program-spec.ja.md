@@ -69,7 +69,7 @@ Web ではリクエストごとに `loadConfig()` で設定と管理テーブル
 
 ### 3.1 設定の読み込み（基本 3 種類＋リリースコンフィグセット・`configVer` 厳密検証）
 
-設定は目的に応じて以下の基本 3 種類＋公開先別のリリースコンフィグセットに分離する（`conf/mghsystem.json`・`conf/mghtool.json` は廃止）。すべての設定 JSON は `"configVer": "2.0.0"`（PHP 定数 `MGH_CONFIG_VER`）を必須とし、不一致または未記載の場合はサポート外バージョンエラーを送出する。システムバージョンは `MGH_SYSTEM_VER = '2.0.0'` 定数として `mghcore/config.php` に定義する。
+設定は目的に応じて以下の基本 3 種類＋公開先別のリリースコンフィグセットに分離する（`conf/mghsystem.json`・`conf/mghtool.json` は廃止）。すべての設定 JSON は `"configVer": "2.0.0"`（PHP 定数 `MGH_CONFIG_VER`）を必須とし、不一致または未記載の場合はサポート外バージョンエラーを送出する。システムバージョンは `MGH_SYSTEM_VER = '2.0.1'` 定数として `mghcore/config.php` に定義する。
 
 | 種別 | 配置場所 | 上書き指定 | 主な設定内容 |
 | --- | --- | --- | --- |

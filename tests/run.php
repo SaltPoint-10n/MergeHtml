@@ -368,7 +368,7 @@ function testState(string $project, string $fixture): void
     putenv('MGH_CONFIG');
     putenv('MGH_SERVER_CONFIG');
     [$separatedConfig] = loadConfig(siteDir: "$project/sites/reference");
-    expect(MGH_SYSTEM_VER === '2.0.0' && MGH_CONFIG_VER === '2.0.0'
+    expect(MGH_SYSTEM_VER === '2.0.1' && MGH_CONFIG_VER === '2.0.0'
         && $separatedConfig['mghConfigVer'] === '2.0.0'
         && $separatedConfig['cmdToolEncode'] === 'UTF-8'
         && str_ends_with($separatedConfig['docRoot'], '/sites/reference')

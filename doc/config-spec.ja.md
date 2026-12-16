@@ -3,7 +3,7 @@
 Merge HTML の設定は、目的に応じて以下の **基本 3 種類＋リリースコンフィグセット（計 4 種類の UTF-8 JSON ファイル）** にて管理します。
 
 - `conf/mghsystem.json` および `conf/mghtool.json` は廃止しました。
-  - システムバージョン・設定フォーマットバージョンは [mghcore/config.php](../mghcore/config.php) の PHP 定数（`MGH_SYSTEM_VER = '2.0.0'`, `MGH_CONFIG_VER = '2.0.0'`）で管理します。
+  - システムバージョン・設定フォーマットバージョンは [mghcore/config.php](../mghcore/config.php) の PHP 定数（`MGH_SYSTEM_VER = '2.0.1'`, `MGH_CONFIG_VER = '2.0.0'`）で管理します。
   - `mghtool` は設定ファイルを持たず、起動パラメータ（`--site`・`--output`/`-o`・`--encode`/`-e`・`--lang`/`-l`）と既定値（出力先: カレント `./html`、文字コード: `UTF-8`、表示言語: `en`）で完結します。
 - **すべての設定 JSON には、先頭に `"configVer": "2.0.0"` を必須記載**します。`MGH_CONFIG_VER` と一致しない場合（未記載含む）はサポート外バージョンエラーとして読み込みを拒否します。
 - 設定キーおよび設定値内のプレースホルダー（`${docRoot}`・`${webRoot}`・`${dataDir}`・`${template}`）はすべて **camelCase** に統一しています。
