@@ -886,6 +886,15 @@ body.resizing-row .resizer-asset-split { background: var(--primary); }
 .ace-editor-host.hide-inv-tab .ace_invisible_tab {
   color: transparent !important;
 }
+/* High-visibility blue highlight for search hits and text selection */
+.ace-editor-host .ace_marker-layer .ace_selection {
+  background: rgba(37, 99, 235, 0.58) !important;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.85) !important;
+}
+.ace-editor-host .ace_marker-layer .ace_selected-word {
+  background: rgba(37, 99, 235, 0.30) !important;
+  border: 1px solid rgba(96, 165, 250, 0.75) !important;
+}
 
 .invisibles-group {
   display: inline-flex;
