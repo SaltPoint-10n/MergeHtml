@@ -2,6 +2,11 @@
 
 Merge HTML の主な変更履歴です。バージョン番号は [セマンティックバージョニング](https://semver.org/lang/ja/) に従います。
 
+## [2.0.2] - 2026-12-17
+
+### Added
+- **mghcore / mghtool / mghstudio**：複数サイトを登録したリリースコンフィグおよび `mghserver.json` で、同一ホストにつき最大 1 つの既定サイト（`sites[].default: true`、なしも選択可）を指定し、`server.origin` のルート（`/`）アクセス時にそのサイトの `/<endpoint>/top` へ `302` リダイレクトする機能を追加
+
 ## [2.0.1] - 2026-12-17
 
 ### Fixed

@@ -37,7 +37,7 @@ Never assume a global `php` binary exists on `PATH`. Always invoke:
 
 ### Components
 
-- **`mghcore/`**: Core rendering engine, config loader (`MGH_SYSTEM_VER = 2.0.0`, `MGH_CONFIG_VER = 2.0.0`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and core built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `logo.svg`).
+- **`mghcore/`**: Core rendering engine, config loader (`MGH_SYSTEM_VER = 2.0.2`, `MGH_CONFIG_VER = 2.0.0`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and core built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `logo.svg`).
 - **`mghserver/`**: HTTP web server for local preview and production hosting (clean URLs `/<endpoint>/<contentid>`, `/<endpoint>/search`, `/<endpoint>/stylesw`, static assets, and `GET`-only counter/banner/access-report state updates).
 - **`mghtool/`**: 7-language CLI (`version`, `check`, `merge`, `serve`, `release`; `--lang`: `en` default, `ja`, `zh-CN`, `es`, `fr`, `de`, `pt`). Has no config file of its own; controlled via CLI flags.
 - **`mghstudio/`**: Local 7-language GUI editor & live preview server (`127.0.0.1:5173`) with page/file browser tabs, Ace Editor source editing, 2-tab settings UI, and 1-folder release package builder. Excluded from production uploads.

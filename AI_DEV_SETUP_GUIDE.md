@@ -47,7 +47,7 @@ Unlike portable distribution ZIPs (which bundle a self-contained PHP runtime and
 
 | Path | Role | Purpose |
 | --- | --- | --- |
-| `mghcore/` | Core Engine | Rendering engine, config loader (`MGH_SYSTEM_VER = '2.0.1'`, `MGH_CONFIG_VER = '2.0.0'`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`, `logo.svg`). |
+| `mghcore/` | Core Engine | Rendering engine, config loader (`MGH_SYSTEM_VER = '2.0.2'`, `MGH_CONFIG_VER = '2.0.0'`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`, `logo.svg`). |
 | `mghserver/` | Web Server | HTTP web server for local preview and production hosting (clean URLs `/<endpoint>/<pageid>[/<contentid>]`, `/<endpoint>/search`, `/<endpoint>/stylesw`, static assets, and `GET`-only counter/banner/access-report state updates). |
 | `mghtool/` | CLI Tool | 7-language CLI (`version`, `check`, `merge`, `serve`, `release`; `--lang`: `en` default, `ja`, `zh-CN`, `es`, `fr`, `de`, `pt`). Has no config file of its own; controlled via CLI flags. |
 | `mghstudio/` | Local GUI | Independent local 7-language GUI editor & live preview server (`127.0.0.1:5173`) with page/file browser tabs, Ace Editor source editing, 2-tab settings UI, and 1-folder release package builder. Excluded from production uploads. |

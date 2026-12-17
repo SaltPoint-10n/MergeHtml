@@ -6,7 +6,7 @@ namespace MergeHtml\Core;
 
 use RuntimeException;
 
-const MGH_SYSTEM_VER = '2.0.1';
+const MGH_SYSTEM_VER = '2.0.2';
 const MGH_CONFIG_VER = '2.0.0';
 
 const BOOLEAN_CONFIG_KEYS = [
