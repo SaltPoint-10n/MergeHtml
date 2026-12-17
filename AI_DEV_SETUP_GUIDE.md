@@ -526,7 +526,7 @@ All 4 files require `"configVer": "2.0.0"`, camelCase keys/placeholders (`${docR
 #### 1. `conf/mghserver.json` (Server Config)
 - `configVer`: `"2.0.0"`
 - `server`: `origin` (e.g. `"http://127.0.0.1:5000"`), `siteDir` (`"../sites"` — single site or parent folder), `dataDir` (optional, e.g. `"../data"`), `upperLevelAccess` (`false`).
-- `sites[]` (optional extended format for multi-domain / per-site overrides / maintenance): array of `{ siteDir, enabled, endpoint?, origin? }` (`enabled: false` returns HTTP 503 with `Retry-After: 300`).
+- `sites[]` (optional extended format for multi-domain / per-site overrides / maintenance): array of `{ siteDir, enabled, default?, endpoint?, origin? }` (`enabled: false` returns HTTP 503 with `Retry-After: 300`; at most one `default: true` per host redirects root `/` to that site's `/<endpoint>/top`).
 - `log`: `file` (`""` disables), `maxSize` (`1024000`).
 - `lock`: `dir` (`"${docRoot}/runtime/locks"` or `"${dataDir}/locks"`), `retryCount` (`50`), `waitTime` (`0.2`), `timeOut` (`10`).
 
@@ -551,7 +551,7 @@ All 4 files require `"configVer": "2.0.0"`, camelCase keys/placeholders (`${docR
 - `configVer`: `"2.0.0"`
 - `release`: `name`, `description`, `outputDir` (e.g. `"../../../dist/prod-site"`), `httpsRedirect` (`true`).
 - `server`: `origin` (`"https://example.com"`), `dataDir` (`"../data"`), `upperLevelAccess` (`false`).
-- `sites[]`: array of `{ siteDir, enabled, endpoint?, origin? }`.
+- `sites[]`: array of `{ siteDir, enabled, default?, endpoint?, origin? }` (optional `default: true`, at most one per host, to redirect `server.origin` root `/` to that site; omit for no default site).
 - `log`: `file` (`"../logs/mghserver.log"`), `maxSize` (`1024000`).
 - `lock`: `dir` (`"${dataDir}/locks"`), `retryCount` (`50`), `waitTime` (`0.2`), `timeOut` (`10`).
 

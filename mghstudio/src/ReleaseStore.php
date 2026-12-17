@@ -155,6 +155,7 @@ final class ReleaseStore
         }
 
         $normalizedSites = [];
+        $defaultHosts = [];
         foreach ($sitesSec as $idx => $entry) {
             if (!is_array($entry)) {
                 throw new InvalidArgumentException("sites[$idx] の形式が不正です。");
@@ -171,6 +172,10 @@ final class ReleaseStore
                 'siteDir' => $siteDir,
                 'enabled' => array_key_exists('enabled', $entry) ? (bool) $entry['enabled'] : true,
             ];
+            $isDefault = array_key_exists('default', $entry) ? (bool) $entry['default'] : false;
+            if ($isDefault) {
+                $row['default'] = true;
+            }
             if (array_key_exists('endpoint', $entry) && $entry['endpoint'] !== null) {
                 $ep = trim((string) $entry['endpoint']);
                 if ($ep !== '' && !str_starts_with($ep, '/')) {
@@ -178,6 +183,7 @@ final class ReleaseStore
                 }
                 $row['endpoint'] = $ep;
             }
+            $effectiveOrigin = $origin;
             if (isset($entry['origin']) && is_string($entry['origin']) && trim($entry['origin']) !== '') {
                 $rowOrigin = rtrim(trim($entry['origin']), '/');
                 $op = parse_url($rowOrigin);
@@ -185,8 +191,16 @@ final class ReleaseStore
                     throw new InvalidArgumentException("sites[$idx].origin は有効な HTTP(S) URL で指定してください。");
                 }
                 $row['origin'] = $rowOrigin;
+                $effectiveOrigin = $rowOrigin;
             } elseif ($origin === '') {
                 throw new InvalidArgumentException("server.origin または sites[$idx].origin を指定してください。");
+            }
+            if ($isDefault) {
+                $defaultHost = strtolower((string) (parse_url($effectiveOrigin, PHP_URL_HOST) ?? ''));
+                if (isset($defaultHosts[$defaultHost])) {
+                    throw new InvalidArgumentException("同一ホストに対して既定サイト（default: true）は 1 つまでしか指定できません: $defaultHost");
+                }
+                $defaultHosts[$defaultHost] = true;
             }
             $normalizedSites[] = $row;
         }

@@ -473,9 +473,14 @@ body.resizing-row .resizer-asset-split { background: var(--primary); }
   flex: 1;
   min-width: 0;
 }
+.release-default-none-row {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  background: var(--bg-soft, #f8fafc);
+}
 .release-site-row {
   display: grid;
-  grid-template-columns: 1fr 120px 180px;
+  grid-template-columns: 1fr 100px 110px 180px;
   gap: 8px;
   align-items: center;
   padding: 8px 12px;

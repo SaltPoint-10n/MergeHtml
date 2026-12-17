@@ -99,6 +99,7 @@ function releasePackage(Console $console, array $args): int
 
     $resolvedSites = [];
     $seenIds = [];
+    $defaultHosts = [];
     $needsExtendedFormat = false;
 
     foreach ($rawSites as $idx => $entry) {
@@ -123,6 +124,7 @@ function releasePackage(Console $console, array $args): int
         $seenIds[$siteId] = true;
 
         $enabled = array_key_exists('enabled', $entry) ? parseConfigBool("sites[$idx].enabled", $entry['enabled']) : true;
+        $isDefault = array_key_exists('default', $entry) ? parseConfigBool("sites[$idx].default", $entry['default']) : false;
         $entryOrigin = isset($entry['origin']) && is_string($entry['origin']) && trim($entry['origin']) !== ''
             ? rtrim(trim($entry['origin']), '/')
             : $defaultOrigin;
@@ -130,10 +132,17 @@ function releasePackage(Console $console, array $args): int
             throw new InvalidArgumentException(t('release.originRequired', ['idx' => $idx]));
         }
         assertValidOriginUrl($entryOrigin, "sites[$idx].origin");
+        if ($isDefault) {
+            $defaultHost = strtolower((string) (parse_url($entryOrigin, PHP_URL_HOST) ?? ''));
+            if (isset($defaultHosts[$defaultHost])) {
+                throw new InvalidArgumentException(t('release.duplicateDefaultSite', ['host' => $defaultHost]));
+            }
+            $defaultHosts[$defaultHost] = true;
+        }
 
         $hasEndpointOverride = array_key_exists('endpoint', $entry) && $entry['endpoint'] !== null;
         $endpointOverride = $hasEndpointOverride ? normalizeEndpoint((string) $entry['endpoint']) : null;
-        if (!$enabled || $hasEndpointOverride || ($defaultOrigin !== '' && $entryOrigin !== $defaultOrigin)) {
+        if (!$enabled || $isDefault || $hasEndpointOverride || ($defaultOrigin !== '' && $entryOrigin !== $defaultOrigin)) {
             $needsExtendedFormat = true;
         }
 
@@ -143,6 +152,7 @@ function releasePackage(Console $console, array $args): int
             'srcSiteDir' => $srcSiteDir,
             'docRoot' => $docRoot,
             'enabled' => $enabled,
+            'default' => $isDefault,
             'origin' => $entryOrigin,
             'endpointOverride' => $endpointOverride,
             'siteEndpoint' => $siteFlat['endpoint'],
@@ -249,6 +259,9 @@ function releasePackage(Console $console, array $args): int
             ];
             if ($site['endpointOverride'] !== null) {
                 $row['endpoint'] = $site['endpointOverride'];
+            }
+            if (!empty($site['default'])) {
+                $row['default'] = true;
             }
             $serverSitesJson[] = $row;
         }

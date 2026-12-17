@@ -368,7 +368,7 @@ function testState(string $project, string $fixture): void
     putenv('MGH_CONFIG');
     putenv('MGH_SERVER_CONFIG');
     [$separatedConfig] = loadConfig(siteDir: "$project/sites/reference");
-    expect(MGH_SYSTEM_VER === '2.0.1' && MGH_CONFIG_VER === '2.0.0'
+    expect(MGH_SYSTEM_VER === '2.0.2' && MGH_CONFIG_VER === '2.0.0'
         && $separatedConfig['mghConfigVer'] === '2.0.0'
         && $separatedConfig['cmdToolEncode'] === 'UTF-8'
         && str_ends_with($separatedConfig['docRoot'], '/sites/reference')
@@ -1090,6 +1090,27 @@ function testMultiSiteDeployment(string $project, string $fixture): void
         writeText("$unrelatedDir/keep.txt", "do-not-delete\n");
         [$badRelExit] = command([$cli, 'release', '-f', "--config=$releaseCfgPath", "--output=$unrelatedDir"], $project);
         expect($badRelExit !== 0 && is_file("$unrelatedDir/keep.txt"), 'release refuses to clear non-release directory even with -f');
+
+        // 同一ホストで default: true が重複しているリリース設定は拒否されること
+        $dupDefaultCfg = $releaseConfig;
+        $dupDefaultCfg['sites'][0]['default'] = true;
+        $dupDefaultCfg['sites'][1]['default'] = true;
+        $dupDefaultCfgPath = "$fixture/release-dup-default.json";
+        writeText($dupDefaultCfgPath, json_encode($dupDefaultCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        [$dupDefExit] = command([$cli, 'release', '-f', "--config=$dupDefaultCfgPath", "--output=$fixture/deploy-dup-default"], $project);
+        expect($dupDefExit !== 0, 'release rejects duplicate default: true for the same host');
+
+        // default: true 指定時に生成される conf/mghserver.json へ引き継がれること
+        $defReleaseCfg = $releaseConfig;
+        $defReleaseCfg['sites'][0]['default'] = true;
+        $defReleaseCfg['release']['outputDir'] = "$fixture/deploy-with-default";
+        $defReleaseCfgPath = "$fixture/release-with-default.json";
+        writeText($defReleaseCfgPath, json_encode($defReleaseCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        [$defRelExit, , $defRelErr] = command([$cli, 'release', '-f', "--config=$defReleaseCfgPath"], $project);
+        expect($defRelExit === 0, "release with default: true succeeded\n$defRelErr");
+        $defServerJson = json_decode((string) file_get_contents("$fixture/deploy-with-default/conf/mghserver.json"), true, flags: JSON_THROW_ON_ERROR);
+        expect(($defServerJson['sites'][0]['default'] ?? false) === true && !array_key_exists('default', $defServerJson['sites'][1]),
+            'release writes default: true only for the selected default site in conf/mghserver.json');
     } finally {
         if ($savedCfg !== false) {
             putenv("MGH_CONFIG=$savedCfg");
@@ -1175,8 +1196,9 @@ function testMultiSiteDeployment(string $project, string $fixture): void
         [$maintStatus, , $maintHeaders] = request($address, '/top', headers: ['Host' => 'maint.example']);
         expect($maintStatus === 503 && ($maintHeaders['retry-after'] ?? '') === '300', 'Disabled site returns HTTP 503');
 
-        // 6. 未登録ホスト 400 / 既知ホストの未登録パス 404 / フォールバック SVG の sandbox CSP
+        // 6. 未登録ホスト 400 / 既知ホストの未登録パス 404 / 複数サイト既定なし時のルート 404 / フォールバック SVG の sandbox CSP
         expect(request($address, '/top', headers: ['Host' => 'unknown.example'])[0] === 400, 'Unknown host returns 400');
+        expect(request($address, '/', headers: ['Host' => 'alpha.example'])[0] === 404, 'Multi-site root without default site returns 404');
         [$favStatus, , $favHeaders] = request($address, '/alpha/favicon.svg', headers: ['Host' => 'alpha.example']);
         expect($favStatus === 200 && str_contains($favHeaders['content-security-policy'] ?? '', 'sandbox'),
             'Fallback favicon SVG sets sandbox CSP');
@@ -1198,6 +1220,36 @@ function testMultiSiteDeployment(string $project, string $fixture): void
         [$v2Status, $v2Body] = request($address, '/alpha/top', headers: ['Host' => 'alpha.example']);
         expect($v2Status === 200 && str_contains($v2Body, 'ALPHA-REV-2') && str_contains($v2Body, 'Visits: 000,000,100'),
             'Switching siteDir updates revision immediately while preserving dataDir state');
+
+        // 8. 既定サイト（default: true）設定時のルート / リダイレクト・/favicon.ico・無効時 503・重複エラー検証
+        $serverJson['sites'][0]['default'] = true;
+        writeText("$deployDir/conf/mghserver.json", json_encode($serverJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        [$rootDefStatus, , $rootDefHeaders] = request($address, '/', headers: ['Host' => 'alpha.example']);
+        expect($rootDefStatus === 302 && ($rootDefHeaders['location'] ?? '') === '/alpha/top',
+            'Multi-site root / redirects to default site top page');
+        [$rootFavStatus] = request($address, '/favicon.ico', headers: ['Host' => 'alpha.example']);
+        expect($rootFavStatus === 200, 'Multi-site /favicon.ico resolves from default site');
+        expect(request($address, '/alpha/blog/top', headers: ['Host' => 'alpha.example'])[0] === 200,
+            'Non-default site under same host still routes normally');
+
+        $serverJson['sites'][0]['enabled'] = false;
+        writeText("$deployDir/conf/mghserver.json", json_encode($serverJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        [$defMaintStatus, , $defMaintHeaders] = request($address, '/', headers: ['Host' => 'alpha.example']);
+        expect($defMaintStatus === 503 && ($defMaintHeaders['retry-after'] ?? '') === '300',
+            'Disabled default site returns HTTP 503 on root /');
+
+        $serverJson['sites'][0]['enabled'] = true;
+        writeText("$deployDir/conf/mghserver.json", json_encode($serverJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+
+        $dupCheckConfig = $serverJson;
+        $dupCheckConfig['sites'][1]['default'] = true;
+        $dupThrew = false;
+        try {
+            \MergeHtml\Core\selectServerSite($dupCheckConfig, "$deployDir/conf", 'alpha.example', '/');
+        } catch (\RuntimeException) {
+            $dupThrew = true;
+        }
+        expect($dupThrew, 'selectServerSite throws RuntimeException when multiple default sites exist for the same host');
 
         // 8. site.writeState = false に設定したサイトでは GET でも状態更新・Set-Cookie を行わないこと
         $alphaV2CfgPath = "$deployDir/sites/alpha-v2/conf/mghsite.json";

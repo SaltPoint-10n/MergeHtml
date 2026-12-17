@@ -264,6 +264,7 @@ function discoverSitesFromDir(string $dir, ?string $baseDataDir = null): array
  * @return list<array{
  *     id: string,
  *     enabled: bool,
+ *     default: bool,
  *     origin: string,
  *     endpoint: string,
  *     endpointOverride: ?string,
@@ -310,7 +311,8 @@ function resolveServerSites(
         string $siteDir,
         string $configPath,
         ?string $dataDir,
-        ?string $endpointOverride
+        ?string $endpointOverride,
+        bool $default = false
     ) use ($dir, $runtimeControl): array {
         $siteRaw = loadConfigJson($configPath);
         $siteFlat = flattenSiteConfig($siteRaw, $configPath);
@@ -319,6 +321,7 @@ function resolveServerSites(
         return [
             'id' => $id,
             'enabled' => $enabled,
+            'default' => $default,
             'origin' => rtrim(trim($origin), '/'),
             'endpoint' => $endpoint,
             'endpointOverride' => $endpointOverride !== null ? normalizeEndpoint($endpointOverride) : null,
@@ -366,13 +369,22 @@ function resolveServerSites(
             throw new RuntimeException('Expected an array for sites in mghserver.json');
         }
         $results = [];
+        $defaultHosts = [];
         foreach ($serverConfig['sites'] as $idx => $entry) {
             if (!is_array($entry) || empty($entry['siteDir']) || !is_string($entry['siteDir'])) {
                 throw new RuntimeException("Invalid site entry at sites[$idx]: siteDir is required");
             }
             $enabled = array_key_exists('enabled', $entry) ? parseConfigBool('enabled', $entry['enabled']) : true;
+            $isDefault = array_key_exists('default', $entry) ? parseConfigBool("sites[$idx].default", $entry['default']) : false;
             $entryOrigin = $effectiveOriginOverride
                 ?? (isset($entry['origin']) && is_string($entry['origin']) && $entry['origin'] !== '' ? $entry['origin'] : $defaultOrigin);
+            if ($isDefault) {
+                $defaultHost = strtolower((string) (parse_url($entryOrigin, PHP_URL_HOST) ?? ''));
+                if (isset($defaultHosts[$defaultHost])) {
+                    throw new RuntimeException("Duplicate default site for host '$defaultHost' at sites[$idx]");
+                }
+                $defaultHosts[$defaultHost] = true;
+            }
             $entrySiteDir = canonicalPath(absolutePath($dir, $entry['siteDir']));
             $entryConfigPath = canonicalPath("$entrySiteDir/conf/mghsite.json");
             $entryId = isset($entry['id']) && is_string($entry['id']) && $entry['id'] !== ''
@@ -392,7 +404,8 @@ function resolveServerSites(
                 $entrySiteDir,
                 $entryConfigPath,
                 $entryDataDir,
-                $endpointOverride
+                $endpointOverride,
+                $isDefault
             );
         }
         return $results;
@@ -477,9 +490,18 @@ function selectServerSite(
         return ['status' => 'host_mismatch', 'entry' => null, 'siteDir' => null, 'serverDir' => $dir, 'multiSite' => $multiSite];
     }
 
-    // 同一ホストに 1 サイトのみ登録されている場合、ルート / および /favicon.ico へのアクセスを互換フォールバックする。
-    if ($best === null && count($hostMatches) === 1 && in_array($requestPath, ['/', '/favicon.ico'], true)) {
-        $best = $hostMatches[0];
+    // ルート / および /favicon.ico へのアクセス時、既定サイト（default: true）があれば優先し、
+    // なければ同一ホストに 1 サイトのみ登録されている場合の互換フォールバックを適用する。
+    if ($best === null && in_array($requestPath, ['/', '/favicon.ico'], true)) {
+        foreach ($hostMatches as $candidate) {
+            if (!empty($candidate['default'])) {
+                $best = $candidate;
+                break;
+            }
+        }
+        if ($best === null && count($hostMatches) === 1) {
+            $best = $hostMatches[0];
+        }
     }
 
     if ($best === null) {

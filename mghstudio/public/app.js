@@ -3063,14 +3063,25 @@
     const log = cfg.log || {};
     const lock = cfg.lock || {};
     const selectedMap = new Map();
+    let defaultSiteDir = '';
     for (const s of (cfg.sites || [])) {
-      if (s && s.siteDir) selectedMap.set(s.siteDir, s);
+      if (s && s.siteDir) {
+        selectedMap.set(s.siteDir, s);
+        if (s.default === true && defaultSiteDir === '') {
+          defaultSiteDir = s.siteDir;
+        }
+      }
+    }
+    const availableDirs = new Set((state.releaseAvailableSites || []).map(site => site.siteDir));
+    if (defaultSiteDir !== '' && !availableDirs.has(defaultSiteDir)) {
+      defaultSiteDir = '';
     }
 
     const siteRows = (state.releaseAvailableSites || []).map(site => {
       const existing = selectedMap.get(site.siteDir);
       const checked = existing ? 'checked' : '';
       const enabled = existing ? (existing.enabled !== false) : true;
+      const isDefault = Boolean(existing) && defaultSiteDir === site.siteDir;
       const hasOverride = existing && ('endpoint' in existing) && existing.endpoint !== null;
       const epVal = hasOverride ? existing.endpoint : '';
       return `<div class="release-site-row" data-rel-site-dir="${esc(site.siteDir)}">
@@ -3081,6 +3092,10 @@
         <label class="checkbox-inline">
           <input type="checkbox" data-rel-site-enabled ${enabled ? 'checked' : ''}>
           <span>公開有効</span>
+        </label>
+        <label class="checkbox-inline" title="server.origin ルート (/) アクセス時のリダイレクト先">
+          <input type="radio" name="rel-default-site" value="${esc(site.siteDir)}" data-rel-site-default ${isDefault ? 'checked' : ''} ${existing ? '' : 'disabled'}>
+          <span>既定サイト</span>
         </label>
         <input class="input input-sm" type="text" data-rel-site-endpoint value="${esc(epVal)}" placeholder="上書き endpoint (任意)" data-has-override="${hasOverride ? '1' : '0'}">
       </div>`;
@@ -3125,6 +3140,12 @@
 
       <section class="config-card">
         <div class="config-card-header">3. 公開対象サイト (sites)</div>
+        <div class="release-default-none-row">
+          <label class="checkbox-inline">
+            <input type="radio" name="rel-default-site" value="" ${defaultSiteDir === '' ? 'checked' : ''}>
+            <span>既定サイトなし <span class="sub-label">（server.origin のルート / アクセス時はリダイレクトせず 404）</span></span>
+          </label>
+        </div>
         ${siteRows || '<div class="empty-state" style="padding:12px">利用可能なサイトが見つかりません。</div>'}
       </section>
 
@@ -3153,10 +3174,31 @@
       </section>
     `;
 
+    const syncDefaultRadios = (target) => {
+      if (target?.matches('[data-rel-site-include]')) {
+        const row = target.closest('.release-site-row');
+        const radio = row?.querySelector('[data-rel-site-default]');
+        if (radio) {
+          radio.disabled = !target.checked;
+          if (!target.checked && radio.checked) {
+            radio.checked = false;
+            const noneRadio = el.releaseFormContainer.querySelector('input[name="rel-default-site"][value=""]');
+            if (noneRadio) noneRadio.checked = true;
+          }
+        }
+      }
+    };
+
     el.releaseFormContainer.oninput = (ev) => {
       if (ev.target?.matches('[data-rel-site-endpoint]')) {
         ev.target.dataset.hasOverride = ev.target.value !== '' ? '1' : '0';
       }
+      syncDefaultRadios(ev.target);
+      state.releaseDirty = true;
+      el.releaseDirty.classList.remove('hidden');
+    };
+    el.releaseFormContainer.onchange = (ev) => {
+      syncDefaultRadios(ev.target);
       state.releaseDirty = true;
       el.releaseDirty.classList.remove('hidden');
     };
@@ -3164,6 +3206,8 @@
 
   function collectReleasePayload() {
     const sites = [];
+    const defaultRadio = el.releaseFormContainer.querySelector('input[name="rel-default-site"]:checked');
+    const defaultSiteDir = defaultRadio ? defaultRadio.value : '';
     el.releaseFormContainer.querySelectorAll('.release-site-row').forEach(row => {
       const include = row.querySelector('[data-rel-site-include]')?.checked;
       if (!include) return;
@@ -3171,6 +3215,9 @@
         siteDir: row.dataset.relSiteDir,
         enabled: Boolean(row.querySelector('[data-rel-site-enabled]')?.checked),
       };
+      if (defaultSiteDir !== '' && row.dataset.relSiteDir === defaultSiteDir) {
+        entry.default = true;
+      }
       const epInput = row.querySelector('[data-rel-site-endpoint]');
       if (epInput && (epInput.value.trim() !== '' || epInput.dataset.hasOverride === '1')) {
         entry.endpoint = epInput.value.trim();

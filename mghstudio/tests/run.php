@@ -388,12 +388,31 @@ try {
                     'configVer' => '2.0.0',
                     'release' => ['name' => $relName, 'description' => '自動テスト用', 'outputDir' => $relOut, 'httpsRedirect' => true],
                     'server' => ['origin' => 'https://example.sakura.ne.jp', 'dataDir' => '../data', 'upperLevelAccess' => false],
-                    'sites' => [['siteDir' => str_replace('\\', '/', (string) realpath($siteB)), 'enabled' => true]],
+                    'sites' => [['siteDir' => str_replace('\\', '/', (string) realpath($siteB)), 'enabled' => true, 'default' => true]],
                     'log' => ['file' => '../logs/mghserver.log', 'maxSize' => 1024000],
                     'lock' => ['dir' => '${dataDir}/locks', 'retryCount' => 50, 'waitTime' => 0.2, 'timeOut' => 10],
                 ],
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
             expect($relSaveStatus === 200, "PUT /api/releases 失敗: $relSaveRaw");
+            $relSaveJson = json_decode($relSaveRaw, true, flags: JSON_THROW_ON_ERROR);
+            expect(($relSaveJson['saved']['config']['sites'][0]['default'] ?? false) === true,
+                '既定サイト（default: true）がリリース設定へ保存されること');
+
+            // 同一ホストで default: true が重複している場合は 400 エラーになること
+            [$relDupStatus] = httpCall($port, '/api/releases', 'PUT', $authHeaders, json_encode([
+                'config' => [
+                    'configVer' => '2.0.0',
+                    'release' => ['name' => $relName, 'description' => '重複テスト', 'outputDir' => $relOut, 'httpsRedirect' => true],
+                    'server' => ['origin' => 'https://example.sakura.ne.jp', 'dataDir' => '../data', 'upperLevelAccess' => false],
+                    'sites' => [
+                        ['siteDir' => str_replace('\\', '/', (string) realpath($siteB)), 'enabled' => true, 'default' => true],
+                        ['siteDir' => str_replace('\\', '/', (string) realpath($siteA)), 'enabled' => true, 'default' => true],
+                    ],
+                    'log' => ['file' => '../logs/mghserver.log', 'maxSize' => 1024000],
+                    'lock' => ['dir' => '${dataDir}/locks', 'retryCount' => 50, 'waitTime' => 0.2, 'timeOut' => 10],
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            expect($relDupStatus === 400, "同一ホストの既定サイト重複が 400 で拒否されること (got $relDupStatus)");
 
             [$relBuildStatus, $relBuildRaw] = httpCall($port, '/api/releases/build', 'POST', $authHeaders, json_encode([
                 'name' => $relName,
@@ -403,9 +422,28 @@ try {
             ], JSON_THROW_ON_ERROR));
             expect($relBuildStatus === 200, "POST /api/releases/build 失敗: $relBuildRaw");
             $relBuildJson = json_decode($relBuildRaw, true, flags: JSON_THROW_ON_ERROR);
+            $builtServerJson = json_decode((string) file_get_contents("$relOut/conf/mghserver.json"), true, flags: JSON_THROW_ON_ERROR);
             expect(($relBuildJson['ok'] ?? false) === true && is_file("$relOut/public/index.php") && is_file("$relOut/conf/mghserver.json")
+                && ($builtServerJson['sites'][0]['default'] ?? false) === true
                 && str_contains((string) ($relBuildJson['log'] ?? ''), '処理が完了しました'),
-                'GUI API 経由（lang=ja）で 1 フォルダ完結の公開パッケージと日本語ログが生成されること');
+                'GUI API 経由（lang=ja）で 1 フォルダ完結の公開パッケージと default: true・日本語ログが生成されること');
+
+            // 既定サイトなし（default 省略）で保存・更新できること
+            [$relNoDefStatus, $relNoDefRaw] = httpCall($port, '/api/releases', 'PUT', $authHeaders, json_encode([
+                'originalName' => $relName,
+                'config' => [
+                    'configVer' => '2.0.0',
+                    'release' => ['name' => $relName, 'description' => '既定なしテスト', 'outputDir' => $relOut, 'httpsRedirect' => true],
+                    'server' => ['origin' => 'https://example.sakura.ne.jp', 'dataDir' => '../data', 'upperLevelAccess' => false],
+                    'sites' => [['siteDir' => str_replace('\\', '/', (string) realpath($siteB)), 'enabled' => true]],
+                    'log' => ['file' => '../logs/mghserver.log', 'maxSize' => 1024000],
+                    'lock' => ['dir' => '${dataDir}/locks', 'retryCount' => 50, 'waitTime' => 0.2, 'timeOut' => 10],
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            expect($relNoDefStatus === 200, "既定サイトなし保存に失敗: $relNoDefRaw");
+            $relNoDefJson = json_decode($relNoDefRaw, true, flags: JSON_THROW_ON_ERROR);
+            expect(!array_key_exists('default', $relNoDefJson['saved']['config']['sites'][0]),
+                '既定サイトなしのとき default キーが省略されること');
 
             [$relBuildEnStatus, $relBuildEnRaw] = httpCall($port, '/api/releases/build', 'POST', $authHeaders, json_encode([
                 'name' => $relName,

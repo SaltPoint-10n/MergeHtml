@@ -3,7 +3,7 @@
 Merge HTML の設定は、目的に応じて以下の **基本 3 種類＋リリースコンフィグセット（計 4 種類の UTF-8 JSON ファイル）** にて管理します。
 
 - `conf/mghsystem.json` および `conf/mghtool.json` は廃止しました。
-  - システムバージョン・設定フォーマットバージョンは [mghcore/config.php](../mghcore/config.php) の PHP 定数（`MGH_SYSTEM_VER = '2.0.1'`, `MGH_CONFIG_VER = '2.0.0'`）で管理します。
+  - システムバージョン・設定フォーマットバージョンは [mghcore/config.php](../mghcore/config.php) の PHP 定数（`MGH_SYSTEM_VER = '2.0.2'`, `MGH_CONFIG_VER = '2.0.0'`）で管理します。
   - `mghtool` は設定ファイルを持たず、起動パラメータ（`--site`・`--output`/`-o`・`--encode`/`-e`・`--lang`/`-l`）と既定値（出力先: カレント `./html`、文字コード: `UTF-8`、表示言語: `en`）で完結します。
 - **すべての設定 JSON には、先頭に `"configVer": "2.0.0"` を必須記載**します。`MGH_CONFIG_VER` と一致しない場合（未記載含む）はサポート外バージョンエラーとして読み込みを拒否します。
 - 設定キーおよび設定値内のプレースホルダー（`${docRoot}`・`${webRoot}`・`${dataDir}`・`${template}`）はすべて **camelCase** に統一しています。
@@ -145,7 +145,7 @@ MergeHtml/
 
 ### 拡張形式（`sites` 配列：複数ドメイン・`endpoint` 上書き・メンテナンス停止）
 
-`sites` 配列を記述すると、サイト単位で `id`（任意：省略時は `siteDir` の末尾ディレクトリ名）・`enabled`（`false` で HTTP 503）・`origin`・`siteDir`（必須）・`dataDir`・任意 `endpoint` 上書きを指定できます。拡張形式でも `server.origin`・`server.dataDir` を共通既定値として定義でき、`sites[]` 側で省略時は `server.origin` や `<server.dataDir>/<id>` へフォールバック継承されます。各サイトの詳細設定は常に `siteDir/conf/mghsite.json` を直接参照します。
+`sites` 配列を記述すると、サイト単位で `id`（任意：省略時は `siteDir` の末尾ディレクトリ名）・`enabled`（`false` で HTTP 503）・`default`（任意：同一ホストにつき最大 1 サイト。`true` のサイトはルート `/` および `/favicon.ico` へのアクセス時に既定サイトとして選択され、`/<endpoint>/top` へ `302` リダイレクト）・`origin`・`siteDir`（必須）・`dataDir`・任意 `endpoint` 上書きを指定できます。拡張形式でも `server.origin`・`server.dataDir` を共通既定値として定義でき、`sites[]` 側で省略時は `server.origin` や `<server.dataDir>/<id>` へフォールバック継承されます。各サイトの詳細設定は常に `siteDir/conf/mghsite.json` を直接参照します。
 
 ```json
 {
@@ -318,13 +318,13 @@ MergeHtml/
 | ルート | `configVer` | string / 必須 | `"2.0.0"` | 設定スキーマバージョン。 |
 | `release` | `name` / `description` / `outputDir` / `httpsRedirect` | string（GUI 必須・CLI 任意） / string（任意） / string（任意） / boolean（任意） | `"sakura-prod"`, `"../../../dist/sakura-prod"`, `true` | コンフィグセット名（`[A-Za-z0-9._-]+`、CLI 省略時はファイル名）・メモ・既定出力先（省略時は `dist/<name>`）・`.htaccess` HTTPS 転送有無（CLI 省略時 `false`、Studio 保存時既定 `true`）。 |
 | `server` | `origin` / `dataDir` / `upperLevelAccess` | string（条件付き必須） / string（任意） / boolean（任意） | `"https://example.sakura.ne.jp"`, `"../data"`, `false` | 公開先オリジン（全 `sites[]` に個別 `origin` がない場合は必須）・永続データルート（既定 `"../data"`）・上位階層アクセス制御（既定 `false`）。 |
-| `sites[]` | `siteDir` / `enabled` / `id`（任意） / `endpoint`（任意） / `origin`（任意） | string（必須） / boolean（任意） / string（任意） / string（任意） / string（任意） | `"../../../sites/tutorial"`, `true`, `""` | 公開対象サイト一覧。`enabled` 省略時は `true`、`id`（CLI 対応・`[A-Za-z0-9._-]+`）省略時は `siteDir` 末尾名、`endpoint` 省略時は各サイトの `mghsite.json` を参照。 |
+| `sites[]` | `siteDir` / `enabled` / `default`（任意） / `id`（任意） / `endpoint`（任意） / `origin`（任意） | string（必須） / boolean（任意） / boolean（任意） / string（任意） / string（任意） / string（任意） | `"../../../sites/tutorial"`, `true`, `true`, `""` | 公開対象サイト一覧。`enabled` 省略時は `true`、`default` は同一ホストにつき最大 1 サイトまで `true` 指定可（ルート `/` アクセス時にそのサイトへリダイレクト、省略時・既定なし時は 404）、`id`（CLI 対応・`[A-Za-z0-9._-]+`）省略時は `siteDir` 末尾名、`endpoint` 省略時は各サイトの `mghsite.json` を参照。 |
 | `log` | `file` / `maxSize` | string（任意） / integer（任意） | `"../logs/mghserver.log"` / `1024000` | 公開用 `mghserver.json` へ出力する診断ログ設定（既定 `"../logs/mghserver.log"` / `1024000`、Studio 保存時は `1024` 以上）。 |
 | `lock` | `dir` / `retryCount` / `waitTime` / `timeOut` | string / int / num / num（すべて任意） | `"${dataDir}/locks"` 等 | 公開用 `mghserver.json` へ出力する排他ロック設定（既定 `"${dataDir}/locks"` / `50` / `0.2` / `10`）。 |
 
 > [!NOTE]
 > - `sites[]` 内の `endpoint` を省略した場合は対象サイトの `conf/mghsite.json` の `site.endpoint` がそのまま使われ、明示指定した場合（例：`""` でドメインルート公開）はその値で公開用 `mghserver.json` 側の上書き設定を出力します。
-> - `mghtool release` が生成する `conf/mghserver.json` は、全サイトが `enabled: true`・`endpoint` 上書きなし・`origin` 同一の場合は**基本形式**、それ以外は**拡張形式（`sites[]`）**を自動選択して出力します。
+> - `mghtool release` が生成する `conf/mghserver.json` は、全サイトが `enabled: true`・`default` 指定なし・`endpoint` 上書きなし・`origin` 同一の場合は**基本形式**、それ以外は**拡張形式（`sites[]`）**を自動選択して出力します。
 
 #### 記述例（`mghstudio/conf/releases/sakura-prod.json`）
 
