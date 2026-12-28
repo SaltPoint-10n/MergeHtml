@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 9: Responsive Support (PC / Tablet / Mobile)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <strong>Merge HTML 2.1.0</strong> introduces built-in responsive support for <code>pc</code>, <code>tablet</code>, and <code>mobile</code> devices.
+  This <code>sites/tutorial</code> site itself runs with three dedicated templates: <code>template/tutorial</code> (PC), <code>template/tutorial_tablet</code> (Tablet), and <code>template/tutorial_mobile</code> (Mobile).
+  Try switching between <strong>PC / Tablet / Mobile</strong> in the <code>mghstudio</code> preview toolbar to see how the layout adapts.
+</p>
+
+<h2>1. Responsive Settings in <code>mghsite.json</code></h2>
+<p>
+  With <code>configVer: "2.1.0"</code> in <code>mghsite.json</code>, you can configure device-specific template directories and CSS breakpoints (legacy <code>"2.0.0"</code> remains readable for backward compatibility).
+</p>
+<pre><code>{
+  "configVer": "2.1.0",
+  "site": {
+    "template": "./template/tutorial",
+    "templateTablet": "./template/tutorial_tablet",
+    "templateMobile": "./template/tutorial_mobile"
+  },
+  "responsive": {
+    "enabled": true,
+    "tabletMaxWidth": 1024,
+    "mobileMaxWidth": 767
+  }
+}</code></pre>
+
+<h2>2. Per-Page Template Overrides in <code>mghtable.json</code></h2>
+<p>
+  To assign or override templates per page, set <code>templateTablet</code> and <code>templateMobile</code> on each entry in <code>pages[]</code> (priority: per-page override &rarr; <code>site.templateTablet</code> / <code>site.templateMobile</code> &rarr; PC <code>template</code>).
+</p>
+<pre><code>{
+  "groupid": "responsive",
+  "pageid": "lesson_responsive",
+  "template": "${template}/page.html",
+  "templateTablet": "./template/tutorial_tablet/page.html",
+  "templateMobile": "./template/tutorial_mobile/page.html",
+  "contents": { ... }
+}</code></pre>
+
+<h2>3. Common <code>device</code> / <code>hide</code> Attributes &amp; Live Demo</h2>
+<p>
+  All 9 output tags support <code>device="all|pc|tablet|mobile"</code> (comma-separated) and <code>hide="pc|tablet|mobile"</code>.
+  The output below switches automatically based on the active viewport width configured in <code>responsive</code>.
+</p>
+
+<div class="callout tip">
+  <p class="callout-title">Live Viewport Switching Demo</p>
+  <p>
+    <!-- mgh:GROUP type="value" key="caption" device="pc" -->
+    <!-- mgh:CONTENT type="value" key="badge" device="tablet" -->
+    <!-- mgh:CONTENT type="value" key="lastupd" device="mobile" -->
+  </p>
+  <ul>
+    <li>PC (<code>&gt; 1024px</code>): displays group caption via <code>device="pc"</code> (<code>9. Responsive</code>)</li>
+    <li>Tablet (<code>768px&ndash;1024px</code>): displays badge via <code>device="tablet"</code> (<code>Lesson 9 (v2.1.0)</code>)</li>
+    <li>Mobile (<code>&lt;= 767px</code>): displays last updated date via <code>device="mobile"</code> (<code>2026/12/26</code>)</li>
+  </ul>
+</div>
+
+<h2>4. Key Tag-Specific Responsive Attributes</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tag</th>
+      <th>Responsive Attributes</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:MENU type="bar"</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code> (<code>bar</code> / <code>hamburger</code> / <code>scroll</code> / <code>hidden</code>), <code>hamburger_pos</code> (<code>right</code> / <code>left</code>), <code>hamburger_label</code></td>
+      <td>In <code>hamburger</code> mode, keeps the top link on the left of the bar and opens a slide-in side drawer from the hamburger icon on the right.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:MENU type="group|content"</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code> (<code>list</code> / <code>expander</code> / <code>hidden</code>), <code>expander_default</code>, <code>expander_label</code></td>
+      <td>In <code>expander</code> mode, collapses the menu behind an expandable toggle bar.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:MENU type="route|page"</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code> (<code>normal</code> / <code>scroll</code> / <code>compact</code> / <code>hidden</code>)</td>
+      <td>Enables horizontal scrolling for breadcrumbs and compact styling for previous/next links.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:SELECTOR</code></td>
+      <td><code>tablet_type</code> / <code>mobile_type</code> (<code>dropdown</code> / <code>button</code> / <code>hidden</code>)</td>
+      <td>Switches UI between buttons on PC and dropdown on mobile.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:SEARCH</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code> (<code>normal</code> / <code>compact</code> / <code>toggle</code> / <code>hidden</code>)</td>
+      <td>Supports compact width or collapsible toggle button (<code>toggle</code>) on narrow viewports.</td>
+    </tr>
+    <tr>
+      <td><code>mgh:FORM</code></td>
+      <td><code>mobile_fullwidth="true"</code>, <code>mobile_size</code>, <code>mobile_rows</code>, <code>mobile_cols</code></td>
+      <td>Expands inputs to 100% width or adjusts dimensions on mobile devices.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. Static HTML Export per Device (CLI)</h2>
+<p>Use the <code>--device</code> option with <code>mghtool merge</code> to generate static HTML tailored for a specific device.</p>
+<pre><code>.\bin\mghtool.bat merge -apcf --device=mobile --site=.\sites\tutorial --output=.\dist\tutorial-mobile</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

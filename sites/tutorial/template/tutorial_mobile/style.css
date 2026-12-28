@@ -1,0 +1,220 @@
+/* ========== Merge HTML チュートリアル モバイル専用スタイルシート ========== */
+body {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.container {
+  padding: 0 14px;
+}
+
+.site-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-nav {
+  border-top: 0;
+  border-bottom: 1px solid var(--mgh-border);
+}
+
+.header-nav .container {
+  padding: 0;
+}
+
+.header-nav .mgh-menu-wrap {
+  padding: 0;
+}
+
+.header-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "counter counter"
+    "brand lang"
+    "search search";
+  align-items: center;
+  gap: 10px 10px;
+  padding: 10px 0 12px;
+}
+
+.header-counter {
+  grid-area: counter;
+  justify-content: center;
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+.brand {
+  grid-area: brand;
+  min-width: 0;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+}
+
+.header-lang {
+  grid-area: lang;
+  justify-self: end;
+}
+
+.header-lang select {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--mgh-border-strong);
+  background-color: var(--mgh-surface);
+  color: var(--mgh-text);
+}
+
+.header-search {
+  grid-area: search;
+  width: 100%;
+  min-width: 0;
+}
+
+.header-search .mgh-search-wrap,
+.header-search .mgh-search-box,
+.header-search .mgh-search-box-form {
+  width: 100%;
+}
+
+.header-search .mgh-search-box-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.header-search .mgh-search-box-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.mgh-expander-btn {
+  border-color: var(--mgh-border-strong);
+  color: var(--mgh-text);
+  background-color: var(--mgh-surface);
+}
+
+.mgh-expander-btn:hover {
+  border-color: var(--mgh-primary);
+  color: var(--mgh-primary-dark);
+  background-color: var(--mgh-primary-soft);
+}
+
+.hero-section {
+  padding: 32px 0 30px;
+}
+
+.hero-inner,
+.doc-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero-inner > *,
+.doc-layout > * {
+  min-width: 0;
+}
+
+.hero-inner {
+  gap: 24px;
+}
+
+.hero-title {
+  font-size: 1.45rem;
+}
+
+.hero-lead {
+  font-size: 0.92rem;
+  margin-bottom: 18px;
+}
+
+.hero-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.hero-actions .btn {
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+}
+
+.hero-card {
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px 16px;
+}
+
+.hero-card pre {
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.78rem;
+}
+
+.main-content {
+  padding: 24px 0 36px;
+}
+
+.section-block {
+  margin-bottom: 28px;
+}
+
+.card-grid {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.card {
+  padding: 16px;
+}
+
+.doc-layout {
+  gap: 16px;
+  padding: 16px 0 36px;
+}
+
+.doc-sidebar {
+  order: 0;
+  gap: 12px;
+}
+
+.doc-article {
+  padding: 18px 14px;
+}
+
+.doc-title {
+  font-size: 1.32rem;
+}
+
+.doc-body table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.doc-body pre {
+  padding: 12px;
+  font-size: 0.78rem;
+}
+
+.footer-inner {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8rem;
+}

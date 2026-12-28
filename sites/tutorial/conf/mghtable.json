@@ -1,5 +1,5 @@
 {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "groups": [
         {
             "level": 0,
@@ -229,6 +229,30 @@
                     "width": 120
                 }
             }
+        },
+        {
+            "level": 1,
+            "parent": "root",
+            "groupid": "responsive",
+            "option": {
+                "menuDropdown": false,
+                "menuBarPages": false,
+                "groupMenuPages": true
+            },
+            "url": "<!-- mgh:CONTENT type='url' target='lesson_responsive' -->",
+            "target": "_top",
+            "contents": {
+                "en": {
+                    "caption": "9. Responsive",
+                    "subtitle": "PC / Tablet / Mobile Responsive Design (v2.1.0)",
+                    "width": 130
+                },
+                "ja": {
+                    "caption": "9. レスポンシブ",
+                    "subtitle": "PC / Tablet / Mobile レスポンシブ対応（v2.1.0）",
+                    "width": 135
+                }
+            }
         }
     ],
     "pages": [
@@ -236,16 +260,18 @@
             "groupid": "start",
             "pageid": "top",
             "template": "${template}/top.html",
+            "templateTablet": "./template/tutorial_tablet/top.html",
+            "templateMobile": "./template/tutorial_mobile/top.html",
             "contents": {
                 "en": {
-                    "caption": "Merge HTML 2.0.0 Tag Tutorial",
+                    "caption": "Merge HTML 2.1.0 Tag Tutorial",
                     "default": true,
                     "content1": "contents/top.en.html",
                     "badge": "All Tags",
                     "lastupd": "2026/12/11"
                 },
                 "ja": {
-                    "caption": "Merge HTML 2.0.0 タグチュートリアル",
+                    "caption": "Merge HTML 2.1.0 タグチュートリアル",
                     "content1": "contents/top.ja.html",
                     "badge": "All Tags",
                     "lastupd": "2026/12/11"
@@ -256,6 +282,8 @@
             "groupid": "markers",
             "pageid": "lesson_markers",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 1: Range Markers (mgh-st: / mgh-ed:)",
@@ -278,6 +306,8 @@
             "groupid": "content",
             "pageid": "lesson_content",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 2: Content, Import, Values & URLs (CONTENT / IMPORT / GROUP)",
@@ -304,6 +334,8 @@
             "groupid": "menu",
             "pageid": "lesson_menu",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 3-1: Navigation (All 5 MENU Types)",
@@ -326,6 +358,8 @@
             "groupid": "menu",
             "pageid": "lesson_menu_sub",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 3-2: Menu Hierarchy & Styling",
@@ -348,6 +382,8 @@
             "groupid": "access",
             "pageid": "lesson_access",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 4: Access Counter & Report (ACCESS)",
@@ -370,6 +406,8 @@
             "groupid": "banner",
             "pageid": "lesson_banner",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 5: Rotating Banners (BANNER)",
@@ -392,6 +430,8 @@
             "groupid": "search",
             "pageid": "lesson_search",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 6: Site Search & Styling (SEARCH)",
@@ -414,6 +454,8 @@
             "groupid": "form",
             "pageid": "lesson_form",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 7-1: Stateful Forms (All FORM Controls)",
@@ -436,6 +478,8 @@
             "groupid": "form",
             "pageid": "lesson_form_share",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 7-2: Cross-Page Value Sharing (state & type='value')",
@@ -458,6 +502,8 @@
             "groupid": "selector",
             "pageid": "lesson_selector",
             "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
             "contents": {
                 "en": {
                     "caption": "Lesson 8: Content & Page Switching (SELECTOR)",
@@ -473,6 +519,30 @@
                     "badge": "Lesson 8",
                     "width": 360,
                     "lastupd": "2026/12/11"
+                }
+            }
+        },
+        {
+            "groupid": "responsive",
+            "pageid": "lesson_responsive",
+            "template": "${template}/page.html",
+            "templateTablet": "./template/tutorial_tablet/page.html",
+            "templateMobile": "./template/tutorial_mobile/page.html",
+            "contents": {
+                "en": {
+                    "caption": "Lesson 9: Responsive Support (PC / Tablet / Mobile)",
+                    "default": true,
+                    "content1": "contents/lesson9_responsive.en.html",
+                    "badge": "Lesson 9 (v2.1.0)",
+                    "width": 360,
+                    "lastupd": "2026/12/26"
+                },
+                "ja": {
+                    "caption": "Lesson 9: レスポンシブ対応（PC / Tablet / Mobile）",
+                    "content1": "contents/lesson9_responsive.ja.html",
+                    "badge": "Lesson 9 (v2.1.0)",
+                    "width": 360,
+                    "lastupd": "2026/12/26"
                 }
             }
         }

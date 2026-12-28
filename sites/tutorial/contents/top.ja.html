@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <title>Merge HTML 2.0.0 タグチュートリアル</title>
+  <title>Merge HTML 2.1.0 タグチュートリアル</title>
 </head>
 <body>
 <!-- mgh-st:BODY -->
@@ -11,7 +11,7 @@
     <div class="hero-inner">
       <div>
         <span class="hero-badge">Interactive Hands-on Tutorial &bull; All mgh Tags</span>
-        <h1 class="hero-title">ソースと実動結果で学ぶ<br>Merge HTML 2.0.0 全タグチュートリアル</h1>
+        <h1 class="hero-title">ソースと実動結果で学ぶ<br>Merge HTML 2.1.0 全タグチュートリアル</h1>
         <p class="hero-lead">
           Merge HTML のすべてのコメントタグ（<strong>範囲マーカー 3 組</strong>＋<strong>置換・出力 9 タグ</strong>）を、
           「属性仕様・ソースコード例・ライブ展開結果」の 3 ステップで体験しながら学べます。
@@ -63,7 +63,7 @@
         <h2 class="section-title">
           <span class="section-heading-icon">
             <img src="../template/tutorial/images/icons/book.svg" alt="">
-            レッスン一覧（全 8 章・10 ページ）
+            レッスン一覧（全 9 章・11 ページ）
           </span>
         </h2>
       </div>
@@ -143,6 +143,15 @@
           <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_selector' -->">セレクターによる切替（SELECTOR）</a></h3>
           <p>1 ページ内の複数コンテンツパターン（<code>ja</code> / <code>en</code>）や <code>pageid</code> をドロップダウン・ボタンで切り替える方法を体験します。</p>
         </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/layout.svg" alt=""></span>
+            <span class="card-tag">Lesson 9 &bull; v2.1.0</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_responsive' -->">レスポンシブ対応（PC / Tablet / Mobile）</a></h3>
+          <p><code>responsive</code> ブレイクポイント設定、<code>templateTablet</code> / <code>templateMobile</code>、全タグ共通の <code>device</code> / <code>hide</code> 属性とデバイス別挙動を体験します。</p>
+        </article>
       </div>
     </section>
 
@@ -153,6 +162,7 @@
           <li><strong>2 種類のプレフィックス</strong>：範囲指定は <code>&lt;!-- mgh-st:... --&gt;</code> 〜 <code>&lt;!-- mgh-ed:... --&gt;</code>、画面置換・出力は <code>&lt;!-- mgh:... --&gt;</code>。</li>
           <li><strong>大文字・小文字は自由</strong>：<code>mgh:MENU type="group"</code> も <code>MGH:menu TYPE="GROUP"</code> も同じ結果になります。</li>
           <li><strong>引用符は <code>"</code> と <code>'</code> 両対応</strong>：HTML の二重引用符属性内（例：<code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code>）では <code>'</code> を使うとエディタの構文エラーを防げます。</li>
+          <li><strong>レスポンシブ共通属性（v2.1.0）</strong>：全 9 出力タグで <code>device="pc|tablet|mobile"</code> と <code>hide="pc|tablet|mobile"</code> を指定でき、<code>mghsite.json</code> の <code>responsive</code> 設定に応じて表示を切り替えられます。</li>
         </ul>
       </div>
     </section>

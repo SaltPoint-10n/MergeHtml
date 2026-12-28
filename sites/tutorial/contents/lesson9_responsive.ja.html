@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Lesson 9: レスポンシブ対応（PC / Tablet / Mobile）</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<p>
+  <strong>Merge HTML 2.1.0</strong> では、<code>pc</code>・<code>tablet</code>・<code>mobile</code> の 3 デバイスに対応したレスポンシブ機能が追加されました。
+  この <code>sites/tutorial</code> 自体も、<code>template/tutorial</code>（PC）・<code>template/tutorial_tablet</code>（タブレット）・<code>template/tutorial_mobile</code>（モバイル）の 3 テンプレート構成で動作しています。
+  <code>mghstudio</code> 上部の <strong>PC / Tablet / Mobile</strong> 切替ボタンを押して、表示の違いを確認してみてください。
+</p>
+
+<h2>1. <code>mghsite.json</code> のレスポンシブ設定</h2>
+<p>
+  <code>configVer: "2.1.0"</code> の <code>mghsite.json</code> では、デバイス別テンプレートの基準ディレクトリと CSS ブレイクポイントを指定できます（旧 <code>"2.0.0"</code> も後方互換で読み込み可能）。
+</p>
+<pre><code>{
+  "configVer": "2.1.0",
+  "site": {
+    "template": "./template/tutorial",
+    "templateTablet": "./template/tutorial_tablet",
+    "templateMobile": "./template/tutorial_mobile"
+  },
+  "responsive": {
+    "enabled": true,
+    "tabletMaxWidth": 1024,
+    "mobileMaxWidth": 767
+  }
+}</code></pre>
+
+<h2>2. <code>mghtable.json</code> のページ別テンプレート上書き</h2>
+<p>
+  ページ単位で異なるテンプレートを使いたい場合は、<code>pages[]</code> に <code>templateTablet</code> / <code>templateMobile</code> を指定します（優先順位: ページ指定 → <code>site.templateTablet</code> / <code>site.templateMobile</code> → PC <code>template</code>）。
+</p>
+<pre><code>{
+  "groupid": "responsive",
+  "pageid": "lesson_responsive",
+  "template": "${template}/page.html",
+  "templateTablet": "./template/tutorial_tablet/page.html",
+  "templateMobile": "./template/tutorial_mobile/page.html",
+  "contents": { ... }
+}</code></pre>
+
+<h2>3. 全タグ共通の <code>device</code> / <code>hide</code> 属性とライブデモ</h2>
+<p>
+  出力系 9 タグはすべて <code>device="all|pc|tablet|mobile"</code>（カンマ区切り可）と <code>hide="pc|tablet|mobile"</code> に対応しています。
+  以下の表示は、現在の画面幅（<code>responsive</code> の閾値）に応じて切り替わります。
+</p>
+
+<div class="callout tip">
+  <p class="callout-title">現在の表示幅に応じたライブ切替デモ</p>
+  <p>
+    <!-- mgh:GROUP type="value" key="caption" device="pc" -->
+    <!-- mgh:CONTENT type="value" key="badge" device="tablet" -->
+    <!-- mgh:CONTENT type="value" key="lastupd" device="mobile" -->
+  </p>
+  <ul>
+    <li>PC（<code>&gt; 1024px</code>）: <code>device="pc"</code> のグループ名（<code>9. レスポンシブ</code>）を表示</li>
+    <li>Tablet（<code>768px〜1024px</code>）: <code>device="tablet"</code> のバッジ（<code>Lesson 9 (v2.1.0)</code>）を表示</li>
+    <li>Mobile（<code>&lt;= 767px</code>）: <code>device="mobile"</code> の更新日（<code>2026/12/26</code>）を表示</li>
+  </ul>
+</div>
+
+<h2>4. 主なタグ固有のレスポンシブ属性</h2>
+<table>
+  <thead>
+    <tr>
+      <th>タグ</th>
+      <th>主なレスポンシブ属性</th>
+      <th>挙動</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mgh:MENU type="bar"</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code>（<code>bar</code> / <code>hamburger</code> / <code>scroll</code> / <code>hidden</code>）、<code>hamburger_pos</code>（<code>right</code> / <code>left</code>）、<code>hamburger_label</code></td>
+      <td><code>hamburger</code> 指定時はバー左側にトップボタン、右側にハンバーガーアイコンを配置し、サイドドロワーメニューを開閉します。</td>
+    </tr>
+    <tr>
+      <td><code>mgh:MENU type="group|content"</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code>（<code>list</code> / <code>expander</code> / <code>hidden</code>）、<code>expander_default</code>、<code>expander_label</code></td>
+      <td><code>expander</code> 指定時は折りたたみメニューとして表示します。</td>
+    </tr>
+    <tr>
+      <td><code>mgh:MENU type="route|page"</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code>（<code>normal</code> / <code>scroll</code> / <code>compact</code> / <code>hidden</code>）</td>
+      <td>パンくずの横スクロールや前後ページボタンのコンパクト表示を行います。</td>
+    </tr>
+    <tr>
+      <td><code>mgh:SELECTOR</code></td>
+      <td><code>tablet_type</code> / <code>mobile_type</code>（<code>dropdown</code> / <code>button</code> / <code>hidden</code>）</td>
+      <td>PC はボタン、モバイルはドロップダウンなどデバイス別に UI を切り替えられます。</td>
+    </tr>
+    <tr>
+      <td><code>mgh:SEARCH</code></td>
+      <td><code>tablet_mode</code> / <code>mobile_mode</code>（<code>normal</code> / <code>compact</code> / <code>toggle</code> / <code>hidden</code>）</td>
+      <td>モバイルで開閉ボタン化（<code>toggle</code>）したり、コンパクト幅に調整できます。</td>
+    </tr>
+    <tr>
+      <td><code>mgh:FORM</code></td>
+      <td><code>mobile_fullwidth="true"</code>、<code>mobile_size</code>、<code>mobile_rows</code>、<code>mobile_cols</code></td>
+      <td>モバイル幅で入力欄を自動的に幅 100% へ広げたりサイズを変更します。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. 静的 HTML 出力時のデバイス指定（CLI）</h2>
+<p><code>mghtool merge</code> では <code>--device</code> オプションで特定デバイス向けの静的 HTML を生成できます。</p>
+<pre><code>.\bin\mghtool.bat merge -apcf --device=mobile --site=.\sites\tutorial --output=.\dist\tutorial-mobile</code></pre>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

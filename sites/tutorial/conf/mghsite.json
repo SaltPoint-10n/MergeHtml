@@ -1,5 +1,5 @@
 {
-    "configVer": "2.0.0",
+    "configVer": "2.1.0",
     "site": {
         "endpoint": "/tutorial",
         "topPage": "/index.html",
@@ -7,7 +7,9 @@
         "webAssetRoot": "",
         "tableFile": "mghtable.json",
         "template": "./template/tutorial",
-        "defaultTitle": "Merge HTML 2.0.0 tutorial",
+        "templateTablet": "./template/tutorial_tablet",
+        "templateMobile": "./template/tutorial_mobile",
+        "defaultTitle": "Merge HTML 2.1.0 tutorial",
         "docTypeRule": "^<!DOCTYPE html>$",
         "writeState": true
     },
@@ -19,7 +21,7 @@
         "absolute": false
     },
     "replaceWord": {
-        "__TUTORIAL_VERSION__": "Merge HTML 2.0.0"
+        "__TUTORIAL_VERSION__": "Merge HTML 2.1.0"
     },
     "counter": {
         "file": "../runtime/data/counter.dat",
@@ -37,5 +39,10 @@
         "reportFile": "../runtime/data/access_report.dat",
         "sumDays": 7,
         "excludeContents": []
+    },
+    "responsive": {
+        "enabled": true,
+        "tabletMaxWidth": 1024,
+        "mobileMaxWidth": 767
     }
 }

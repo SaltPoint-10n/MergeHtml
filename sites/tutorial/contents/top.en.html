@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Merge HTML 2.0.0 Tag Tutorial</title>
+  <title>Merge HTML 2.1.0 Tag Tutorial</title>
 </head>
 <body>
 <!-- mgh-st:BODY -->
@@ -11,7 +11,7 @@
     <div class="hero-inner">
       <div>
         <span class="hero-badge">Interactive Hands-on Tutorial &bull; All mgh Tags</span>
-        <h1 class="hero-title">Learn by Source &amp; Live Output<br>Merge HTML 2.0.0 Complete Tag Tutorial</h1>
+        <h1 class="hero-title">Learn by Source &amp; Live Output<br>Merge HTML 2.1.0 Complete Tag Tutorial</h1>
         <p class="hero-lead">
           Learn every comment tag in Merge HTML (<strong>3 range marker pairs</strong> + <strong>9 output tags</strong>) hands-on through three clear steps: attribute specs, source code examples, and live rendered results.
         </p>
@@ -62,7 +62,7 @@
         <h2 class="section-title">
           <span class="section-heading-icon">
             <img src="../template/tutorial/images/icons/book.svg" alt="">
-            Lessons (8 Chapters &bull; 10 Pages)
+            Lessons (9 Chapters &bull; 11 Pages)
           </span>
         </h2>
       </div>
@@ -142,6 +142,15 @@
           <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_selector' -->">Content &amp; Page Switching (SELECTOR)</a></h3>
           <p>Switch between multiple content patterns (<code>en</code> / <code>ja</code>) within a page or jump across <code>pageid</code> targets using dropdowns or buttons.</p>
         </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="card-icon"><img src="../template/tutorial/images/icons/layout.svg" alt=""></span>
+            <span class="card-tag">Lesson 9 &bull; v2.1.0</span>
+          </div>
+          <h3><a href="<!-- mgh:CONTENT type='url' target='lesson_responsive' -->">Responsive Support (PC / Tablet / Mobile)</a></h3>
+          <p>Explore <code>responsive</code> breakpoints, <code>templateTablet</code> / <code>templateMobile</code>, common <code>device</code> / <code>hide</code> attributes, and per-device tag modes.</p>
+        </article>
       </div>
     </section>
 
@@ -152,6 +161,7 @@
           <li><strong>Two prefixes</strong>: Range boundaries use <code>&lt;!-- mgh-st:... --&gt;</code> to <code>&lt;!-- mgh-ed:... --&gt;</code>; output/replacement tags use <code>&lt;!-- mgh:... --&gt;</code>.</li>
           <li><strong>Case-insensitive</strong>: <code>mgh:MENU type="group"</code> and <code>MGH:menu TYPE="GROUP"</code> produce the exact same result.</li>
           <li><strong>Both <code>"</code> and <code>'</code> quotes supported</strong>: Inside double-quoted HTML attributes (e.g., <code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code>), use single quotes <code>'</code> to avoid editor syntax errors.</li>
+          <li><strong>Common responsive attributes (v2.1.0)</strong>: All 9 output tags accept <code>device="pc|tablet|mobile"</code> and <code>hide="pc|tablet|mobile"</code>, controlled by the <code>responsive</code> breakpoints in <code>mghsite.json</code>.</li>
         </ul>
       </div>
     </section>
