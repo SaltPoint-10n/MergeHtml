@@ -103,6 +103,17 @@
     conflictText: document.getElementById('conflict-text'),
     btnConflictReload: document.getElementById('btn-conflict-reload'),
     btnConflictKeep: document.getElementById('btn-conflict-keep'),
+    legacyConfigBanner: document.getElementById('legacy-config-banner'),
+    legacyConfigText: document.getElementById('legacy-config-text'),
+    btnLegacyUpgrade: document.getElementById('btn-legacy-upgrade'),
+    btnLegacyDismiss: document.getElementById('btn-legacy-dismiss'),
+    modalConfigUpgrade: document.getElementById('modal-config-upgrade'),
+    btnCloseConfigUpgrade: document.getElementById('btn-close-config-upgrade'),
+    configUpgradeMessage: document.getElementById('config-upgrade-message'),
+    configUpgradeList: document.getElementById('config-upgrade-list'),
+    configUpgradeError: document.getElementById('config-upgrade-error'),
+    btnCancelConfigUpgrade: document.getElementById('btn-cancel-config-upgrade'),
+    btnConfirmConfigUpgrade: document.getElementById('btn-confirm-config-upgrade'),
     toast: document.getElementById('toast'),
     workspace: document.getElementById('workspace'),
     leftCol: document.getElementById('left-col'),
@@ -886,6 +897,86 @@
     if (state.rightView === 'page') {
       refreshPagePreview();
     }
+    checkLegacyConfigStatus(data);
+  }
+
+  const legacyPromptedSites = new Set();
+  const legacyDismissedSites = new Set();
+
+  function checkLegacyConfigStatus(siteData) {
+    const status = siteData?.configStatus;
+    const siteKey = siteData?.siteDir || siteData?.siteName || '';
+    if (!status || !status.needsUpgrade || !Array.isArray(status.legacyScopes) || status.legacyScopes.length === 0) {
+      el.legacyConfigBanner?.classList.add('hidden');
+      el.modalConfigUpgrade?.classList.add('hidden');
+      return;
+    }
+    const labels = status.legacyScopes.map(s => `${s.label} (${s.configVer})`).join(', ');
+    if (el.legacyConfigText) {
+      el.legacyConfigText.textContent = t('legacy.bannerMessage', { files: labels, latest: status.latestConfigVer || '2.1.0' });
+    }
+    if (!legacyDismissedSites.has(siteKey)) {
+      el.legacyConfigBanner?.classList.remove('hidden');
+    } else {
+      el.legacyConfigBanner?.classList.add('hidden');
+    }
+    if (!legacyPromptedSites.has(siteKey)) {
+      legacyPromptedSites.add(siteKey);
+      openConfigUpgradeModal(status);
+    }
+  }
+
+  function openConfigUpgradeModal(status = null) {
+    const st = status || state.site?.configStatus;
+    if (!st || !st.needsUpgrade || !el.modalConfigUpgrade) return;
+    const latest = st.latestConfigVer || '2.1.0';
+    if (el.configUpgradeMessage) {
+      el.configUpgradeMessage.textContent = t('legacy.modalMessage', { latest });
+    }
+    if (el.configUpgradeList) {
+      el.configUpgradeList.innerHTML = (st.legacyScopes || []).map(item =>
+        `<li><span class="syntax-warn-line">${esc(item.configVer)} → ${esc(latest)}</span><span>${esc(item.label)} — <code>${esc(item.path)}</code></span></li>`
+      ).join('');
+    }
+    el.configUpgradeError?.classList.add('hidden');
+    el.modalConfigUpgrade.classList.remove('hidden');
+  }
+
+  function closeConfigUpgradeModal() {
+    el.modalConfigUpgrade?.classList.add('hidden');
+  }
+
+  async function executeConfigUpgrade() {
+    const status = state.site?.configStatus;
+    const scopes = (status?.legacyScopes || []).map(s => s.scope);
+    const scopeParam = scopes.includes('site') && scopes.includes('studio')
+      ? 'all'
+      : (scopes[0] || 'site');
+    if (el.btnConfirmConfigUpgrade) el.btnConfirmConfigUpgrade.disabled = true;
+    if (el.btnLegacyUpgrade) el.btnLegacyUpgrade.disabled = true;
+    el.configUpgradeError?.classList.add('hidden');
+    try {
+      const res = await api('/api/config/upgrade', {
+        method: 'POST',
+        body: JSON.stringify({ scope: scopeParam }),
+      });
+      closeConfigUpgradeModal();
+      el.legacyConfigBanner?.classList.add('hidden');
+      showToast(t('legacy.upgradeSuccess', { latest: res.toVer || '2.1.0' }));
+      await loadSite(true);
+      if (state.rightView === 'config') {
+        await openConfigView(state.configScope);
+      }
+    } catch (e) {
+      if (el.configUpgradeError) {
+        el.configUpgradeError.textContent = e.message;
+        el.configUpgradeError.classList.remove('hidden');
+      }
+      showToast(t('legacy.upgradeFailed'), true);
+    } finally {
+      if (el.btnConfirmConfigUpgrade) el.btnConfirmConfigUpgrade.disabled = false;
+      if (el.btnLegacyUpgrade) el.btnLegacyUpgrade.disabled = false;
+    }
   }
 
   async function loadAssetsList() {
@@ -1358,7 +1449,7 @@
         <tr><th>option / width</th><td>option=${esc(optLabel)}, width=${esc(raw.width ?? 200)}</td></tr>
       </table>
       ${patternsHtml}
-      ${renderRefSection(t('detail.secTemplate'), item.refs.template ? [item.refs.template] : [], 'template')}
+      ${renderRefSection(t('detail.secTemplate'), Array.isArray(item.refs.templates) ? item.refs.templates : (item.refs.template ? [item.refs.template] : []), 'template')}
       ${renderRefSection(t('detail.secContents'), item.refs.contents, 'content')}
       ${renderRefSection(t('detail.secImports'), item.refs.imports || [], 'import')}
       ${renderRefSection(t('detail.secBanners'), item.refs.banners, 'banner')}
@@ -1423,7 +1514,7 @@
     const repItem = repPid ? state.site.contents.find(c => getPageId(c) === repPid) : null;
     const repHtml = repItem ? `
       <div class="section-heading">代表ページ (${esc(repId)}) の参照ファイル</div>
-      ${renderRefSection(t('detail.secTemplate'), repItem.refs.template ? [repItem.refs.template] : [], 'template')}
+      ${renderRefSection(t('detail.secTemplate'), Array.isArray(repItem.refs.templates) ? repItem.refs.templates : (repItem.refs.template ? [repItem.refs.template] : []), 'template')}
       ${renderRefSection(t('detail.secContents'), repItem.refs.contents, 'content')}
       ${renderRefSection(t('detail.secImports'), repItem.refs.imports || [], 'import')}
       ${renderRefSection(t('detail.secBanners'), repItem.refs.banners, 'banner')}
@@ -1681,6 +1772,10 @@
         </div>
         <div class="form-field"><label>template (必須)</label><input class="input" name="template" list="datalist-templates" required value="${esc(c.template || '')}" placeholder="\${template}/page.html"></div>
         <div class="form-row">
+          <div class="form-field"><label>templateTablet (任意)</label><input class="input" name="templateTablet" list="datalist-templates" value="${esc(c.templateTablet || '')}" placeholder="./template/tablet/page.html"></div>
+          <div class="form-field"><label>templateMobile (任意)</label><input class="input" name="templateMobile" list="datalist-templates" value="${esc(c.templateMobile || '')}" placeholder="./template/mobile/page.html"></div>
+        </div>
+        <div class="form-row">
           <div class="form-field"><label>width (px)</label><input class="input" name="width" type="number" min="0" value="${esc(c.width ?? '')}"></div>
           <label class="checkbox-inline" style="margin-top:20px;"><input type="checkbox" name="hideInMenu" ${opt.hideInMenu === true ? 'checked' : ''}> hideInMenu: メニュー一覧から隠す</label>
         </div>
@@ -1752,6 +1847,10 @@
         template: String(fd.get('template') || '').trim(),
         contents: contentsMap,
       };
+      const templateTablet = String(fd.get('templateTablet') || '').trim();
+      if (templateTablet !== '') record.templateTablet = templateTablet;
+      const templateMobile = String(fd.get('templateMobile') || '').trim();
+      if (templateMobile !== '') record.templateMobile = templateMobile;
       const hideInMenu = Boolean(fd.get('hideInMenu'));
       if (hideInMenu || c.option !== undefined) {
         record.option = { hideInMenu };
@@ -1848,14 +1947,17 @@
     state.previewStamp = Date.now();
     el.pageDocFavicon.src = `${PREVIEW_ORIGIN}/preview/favicon.svg?_t=${state.previewStamp}`;
     const encodedTarget = encodeTargetUrl(cid);
-    const url = `${PREVIEW_ORIGIN}/preview/${encodedTarget}?_t=${state.previewStamp}`;
-    el.linkOpenPreview.href = `${PREVIEW_ORIGIN}/preview/${encodedTarget}`;
+    const activeDevice = state.previewDevice || 'pc';
+    const deviceQs = activeDevice !== 'pc' ? `&device=${encodeURIComponent(activeDevice)}` : '';
+    const linkDeviceQs = activeDevice !== 'pc' ? `?device=${encodeURIComponent(activeDevice)}` : '';
+    const url = `${PREVIEW_ORIGIN}/preview/${encodedTarget}?_t=${state.previewStamp}${deviceQs}`;
+    el.linkOpenPreview.href = `${PREVIEW_ORIGIN}/preview/${encodedTarget}${linkDeviceQs}`;
 
     if (state.showMergedSource) {
       el.pageIframe.classList.add('hidden');
       el.mergedSource.classList.remove('hidden');
       try {
-        const res = await fetch(`/preview/${encodedTarget}?raw=1&_t=${state.previewStamp}`);
+        const res = await fetch(`/preview/${encodedTarget}?raw=1&_t=${state.previewStamp}${deviceQs}`);
         const html = await res.text();
         el.mergedSource.textContent = html;
         setDocTitleText(el.pageDocTitle, extractHtmlTitle(html));
@@ -2831,6 +2933,7 @@
     const categoriesByScope = {
       site: [
         { id: 'site', title: t('config.cat.site') },
+        { id: 'responsive', title: t('config.cat.responsive') },
         { id: 'pathConvert', title: t('config.cat.pathConvert') },
         { id: 'replaceWord', title: t('config.cat.replaceWord') },
         { id: 'counter', title: t('config.cat.counter') },
@@ -2969,15 +3072,27 @@
   }
 
   // ---- Release Config Set Management & Package Build ----
-  function defaultReleaseDraft(name = 'prod') {
+  function pickDefaultStaticSiteDir() {
+    const sites = state.releaseAvailableSites || [];
+    if (!sites.length) return '';
+    if (state.site?.siteName) {
+      const matched = sites.find(s => s.name === state.site.siteName);
+      if (matched) return matched.siteDir;
+    }
+    return sites[0].siteDir;
+  }
+
+  function defaultReleaseDraft(name = 'prod', type = 'dynamic') {
     const sites = (state.releaseAvailableSites || []).map(s => ({
       siteDir: s.siteDir,
       enabled: true,
     }));
+    const defaultStaticSiteDir = pickDefaultStaticSiteDir();
     return {
-      configVer: '2.0.0',
+      configVer: '2.1.0',
       release: {
         name,
+        type: type === 'static' ? 'static' : 'dynamic',
         description: '',
         outputDir: `../../../dist/${name}`,
         httpsRedirect: true,
@@ -2998,7 +3113,75 @@
         waitTime: 0.2,
         timeOut: 10,
       },
+      static: {
+        pack: true,
+        clear: false,
+        sites: defaultStaticSiteDir
+          ? [{ siteDir: defaultStaticSiteDir, mode: 'all', groupId: '', targetId: '' }]
+          : [],
+      },
     };
+  }
+
+  function normalizeStaticSitesList(staticSec) {
+    if (!staticSec || typeof staticSec !== 'object') return [];
+    if (Array.isArray(staticSec.sites)) {
+      return staticSec.sites
+        .filter(s => s && typeof s === 'object' && s.siteDir)
+        .map(s => ({
+          siteDir: String(s.siteDir),
+          mode: ['all', 'group', 'target'].includes(s.mode) ? s.mode : 'all',
+          groupId: String(s.groupId ?? ''),
+          targetId: String(s.targetId ?? ''),
+        }));
+    }
+    if (typeof staticSec.siteDir === 'string' && staticSec.siteDir.trim() !== '') {
+      return [{
+        siteDir: staticSec.siteDir.trim(),
+        mode: ['all', 'group', 'target'].includes(staticSec.mode) ? staticSec.mode : 'all',
+        groupId: String(staticSec.groupId ?? ''),
+        targetId: String(staticSec.targetId ?? ''),
+      }];
+    }
+    return [];
+  }
+
+  function formatStaticModeMeta(item) {
+    const names = Array.isArray(item.staticSiteNames) ? item.staticSiteNames : [];
+    if (names.length > 1) {
+      return `${names.length} サイト (${names.join(', ')})`;
+    }
+    const siteLabel = names[0] || item.staticSiteName || '(サイト未選択)';
+    const mode = item.staticMode || 'all';
+    if (mode === 'group') return `${siteLabel} / グループ: ${item.staticGroupId || '(未選択)'}`;
+    if (mode === 'target') return `${siteLabel} / 対象: ${item.staticTargetId || '(未選択)'}`;
+    return `${siteLabel} / 全ページ (-a)`;
+  }
+
+  function buildStaticSelectOptions(items, selectedValue, emptyLabel) {
+    if (!items || !items.length) {
+      const fallback = selectedValue
+        ? `<option value="${esc(selectedValue)}" selected>${esc(selectedValue)}</option>`
+        : `<option value="">${esc(emptyLabel)}</option>`;
+      return fallback;
+    }
+    let hasSelected = false;
+    const opts = items.map(it => {
+      const val = it.id;
+      const label = it.label ?? (it.title ? `${it.id} (${it.title})` : it.id);
+      const sel = val === selectedValue ? 'selected' : '';
+      if (sel) hasSelected = true;
+      return `<option value="${esc(val)}" ${sel}>${esc(label)}</option>`;
+    });
+    if (selectedValue && !hasSelected) {
+      opts.unshift(`<option value="${esc(selectedValue)}" selected>${esc(selectedValue)} (未検出)</option>`);
+    }
+    return opts.join('');
+  }
+
+  function syncReleaseBuildButtonLabel(type) {
+    if (!el.btnReleaseBuild) return;
+    el.btnReleaseBuild.textContent = type === 'static' ? '静的ページ出力' : 'リリースパッケージ作成';
   }
 
   async function openReleaseView(selectName = null) {
@@ -3045,65 +3228,214 @@
     el.releaseList.innerHTML = state.releaseList.map(item => {
       const key = item.fileName || item.name;
       const active = !state.releaseIsNew && key === state.releaseSelectedName ? 'active' : '';
+      const isStatic = (item.type || item.config?.release?.type) === 'static';
+      const typeBadge = isStatic
+        ? '<span class="badge badge-type-static">静的</span>'
+        : '<span class="badge badge-type-dynamic">動的</span>';
+      const meta1 = isStatic
+        ? formatStaticModeMeta(item)
+        : (item.origin || '(origin 未設定)');
+      const meta2 = item.description || (isStatic ? (item.outputDir || '') : `${item.siteCount} サイト`);
       return `<button type="button" class="release-item ${active}" data-release-name="${esc(key)}">
-        <div class="release-item-name">${esc(item.name)}</div>
-        <div class="release-item-meta">${esc(item.origin || '(origin 未設定)')}</div>
-        <div class="release-item-meta">${esc(item.description || `${item.siteCount} サイト`)}</div>
+        <div class="release-item-head">
+          <div class="release-item-name">${esc(item.name)}</div>
+          ${typeBadge}
+        </div>
+        <div class="release-item-meta">${esc(meta1)}</div>
+        <div class="release-item-meta">${esc(meta2)}</div>
       </button>`;
     }).join('');
   }
 
   function renderReleaseForm(cfg, pathLabel) {
+    const draftBase = defaultReleaseDraft(cfg?.release?.name || 'prod');
+    const rel = { ...draftBase.release, ...(cfg?.release || {}) };
+    const releaseType = rel.type === 'static' ? 'static' : 'dynamic';
+    rel.type = releaseType;
+    const srv = { ...draftBase.server, ...(cfg?.server || {}) };
+    const log = { ...draftBase.log, ...(cfg?.log || {}) };
+    const lock = { ...draftBase.lock, ...(cfg?.lock || {}) };
+    const staticSitesNormalized = cfg?.static ? normalizeStaticSitesList(cfg.static) : draftBase.static.sites;
+    const st = {
+      pack: cfg?.static && 'pack' in cfg.static ? Boolean(cfg.static.pack) : draftBase.static.pack,
+      clear: cfg?.static && 'clear' in cfg.static ? Boolean(cfg.static.clear) : draftBase.static.clear,
+      sites: staticSitesNormalized,
+    };
+    const sitesList = Array.isArray(cfg?.sites) ? cfg.sites : draftBase.sites;
+
+    state.releaseDraftCache = {
+      configVer: '2.1.0',
+      release: rel,
+      server: srv,
+      sites: sitesList,
+      log,
+      lock,
+      static: st,
+    };
+
     el.releasePathLabel.textContent = pathLabel || '';
     el.btnReleaseDup.disabled = state.releaseIsNew;
     el.btnReleaseDelete.disabled = state.releaseIsNew;
+    syncReleaseBuildButtonLabel(releaseType);
 
-    const rel = cfg.release || {};
-    const srv = cfg.server || {};
-    const log = cfg.log || {};
-    const lock = cfg.lock || {};
-    const selectedMap = new Map();
-    let defaultSiteDir = '';
-    for (const s of (cfg.sites || [])) {
-      if (s && s.siteDir) {
-        selectedMap.set(s.siteDir, s);
-        if (s.default === true && defaultSiteDir === '') {
-          defaultSiteDir = s.siteDir;
+    let modeSpecificHtml = '';
+    if (releaseType === 'static') {
+      const staticSiteMap = new Map();
+      for (const s of st.sites) {
+        if (s && s.siteDir) staticSiteMap.set(s.siteDir, s);
+      }
+      const staticRows = (state.releaseAvailableSites || []).map(site => {
+        const existing = staticSiteMap.get(site.siteDir);
+        const included = Boolean(existing);
+        const mode = existing?.mode || 'all';
+        const groupOptionsHtml = buildStaticSelectOptions(
+          site.groups || [],
+          existing?.groupId || '',
+          '(グループなし)'
+        );
+        const targetOptionsHtml = buildStaticSelectOptions(
+          site.targets || [],
+          existing?.targetId || '',
+          '(ページなし)'
+        );
+        return `<div class="release-static-site-row ${included ? '' : 'is-unchecked'}" data-rel-static-site-dir="${esc(site.siteDir)}">
+          <label class="checkbox-inline">
+            <input type="checkbox" data-rel-static-include ${included ? 'checked' : ''}>
+            <span><strong>${esc(site.name)}</strong> <span class="sub-label">${esc(site.title || '')} (→ ${esc(site.name)}/)</span></span>
+          </label>
+          <select class="select input-sm" data-rel-static-mode ${included ? '' : 'disabled'}>
+            <option value="all" ${mode === 'all' ? 'selected' : ''}>全ページ (-a)</option>
+            <option value="group" ${mode === 'group' ? 'selected' : ''}>グループ指定 (-g)</option>
+            <option value="target" ${mode === 'target' ? 'selected' : ''}>単一ページ / コンテンツ</option>
+          </select>
+          <div class="release-static-target-cell">
+            <select class="select input-sm ${mode === 'group' ? '' : 'hidden'}" data-rel-static-group ${included ? '' : 'disabled'}>${groupOptionsHtml}</select>
+            <select class="select input-sm ${mode === 'target' ? '' : 'hidden'}" data-rel-static-target ${included ? '' : 'disabled'}>${targetOptionsHtml}</select>
+          </div>
+        </div>`;
+      }).join('');
+
+      modeSpecificHtml = `
+        <section class="config-card">
+          <div class="config-card-header">3. 出力対象サイト (static.sites)</div>
+          ${staticRows || '<div class="empty-state" style="padding:12px">利用可能なサイトが見つかりません。</div>'}
+        </section>
+
+        <section class="config-card">
+          <div class="config-card-header">4. 静的出力オプション (mghtool merge)</div>
+          <div class="config-row">
+            <div><div class="config-key">static.pack (<code>-p</code>)</div><div class="config-desc">参照している画像・CSS 等の素材を出力先へコピーしてパス解決する</div></div>
+            <div><label class="checkbox-inline"><input type="checkbox" id="rel-static-pack" ${st.pack !== false ? 'checked' : ''}> 素材をまとめる (true)</label></div>
+          </div>
+          <div class="config-row">
+            <div><div class="config-key">static.clear (<code>-c</code>)</div><div class="config-desc">出力前に各サイト出力先直下（および <code>-p</code> 時は <code>image/</code> 直下）の既存ファイルを削除する</div></div>
+            <div><label class="checkbox-inline"><input type="checkbox" id="rel-static-clear" ${st.clear ? 'checked' : ''}> 事前にクリアする (true)</label></div>
+          </div>
+        </section>
+      `;
+    } else {
+      const selectedMap = new Map();
+      let defaultSiteDir = '';
+      for (const s of sitesList) {
+        if (s && s.siteDir && s.enabled !== false) {
+          selectedMap.set(s.siteDir, s);
+          if (s.default === true && defaultSiteDir === '') {
+            defaultSiteDir = s.siteDir;
+          }
         }
       }
-    }
-    const availableDirs = new Set((state.releaseAvailableSites || []).map(site => site.siteDir));
-    if (defaultSiteDir !== '' && !availableDirs.has(defaultSiteDir)) {
-      defaultSiteDir = '';
-    }
+      const availableDirs = new Set((state.releaseAvailableSites || []).map(site => site.siteDir));
+      if (defaultSiteDir !== '' && !availableDirs.has(defaultSiteDir)) {
+        defaultSiteDir = '';
+      }
 
-    const siteRows = (state.releaseAvailableSites || []).map(site => {
-      const existing = selectedMap.get(site.siteDir);
-      const checked = existing ? 'checked' : '';
-      const enabled = existing ? (existing.enabled !== false) : true;
-      const isDefault = Boolean(existing) && defaultSiteDir === site.siteDir;
-      const hasOverride = existing && ('endpoint' in existing) && existing.endpoint !== null;
-      const epVal = hasOverride ? existing.endpoint : '';
-      return `<div class="release-site-row" data-rel-site-dir="${esc(site.siteDir)}">
-        <label class="checkbox-inline">
-          <input type="checkbox" data-rel-site-include ${checked}>
-          <span><strong>${esc(site.name)}</strong> <span class="sub-label">${esc(site.title || '')} (既定: ${esc(site.endpoint || '/')})</span></span>
-        </label>
-        <label class="checkbox-inline">
-          <input type="checkbox" data-rel-site-enabled ${enabled ? 'checked' : ''}>
-          <span>公開有効</span>
-        </label>
-        <label class="checkbox-inline" title="server.origin ルート (/) アクセス時のリダイレクト先">
-          <input type="radio" name="rel-default-site" value="${esc(site.siteDir)}" data-rel-site-default ${isDefault ? 'checked' : ''} ${existing ? '' : 'disabled'}>
-          <span>既定サイト</span>
-        </label>
-        <input class="input input-sm" type="text" data-rel-site-endpoint value="${esc(epVal)}" placeholder="上書き endpoint (任意)" data-has-override="${hasOverride ? '1' : '0'}">
-      </div>`;
-    }).join('');
+      const siteRows = (state.releaseAvailableSites || []).map(site => {
+        const existing = selectedMap.get(site.siteDir);
+        const checked = existing ? 'checked' : '';
+        const isDefault = Boolean(existing) && defaultSiteDir === site.siteDir;
+        const hasOverride = existing && ('endpoint' in existing) && existing.endpoint !== null;
+        const epVal = hasOverride ? existing.endpoint : '';
+        return `<div class="release-site-row" data-rel-site-dir="${esc(site.siteDir)}">
+          <label class="checkbox-inline">
+            <input type="checkbox" data-rel-site-include ${checked}>
+            <span><strong>${esc(site.name)}</strong> <span class="sub-label">${esc(site.title || '')} (既定: ${esc(site.endpoint || '/')})</span></span>
+          </label>
+          <label class="checkbox-inline" title="server.origin ルート (/) アクセス時のリダイレクト先">
+            <input type="radio" name="rel-default-site" value="${esc(site.siteDir)}" data-rel-site-default ${isDefault ? 'checked' : ''} ${existing ? '' : 'disabled'}>
+            <span>既定サイト</span>
+          </label>
+          <input class="input input-sm" type="text" data-rel-site-endpoint value="${esc(epVal)}" placeholder="上書き endpoint (任意)" data-has-override="${hasOverride ? '1' : '0'}">
+        </div>`;
+      }).join('');
+
+      modeSpecificHtml = `
+        <section class="config-card">
+          <div class="config-card-header">3. 公開サーバー設定 (server)</div>
+          <div class="config-row">
+            <div><div class="config-key">server.origin <span class="badge badge-muted">必須</span></div><div class="config-desc">公開先ドメインのオリジン（例: https://example.sakura.ne.jp）</div></div>
+            <div><input class="input" type="text" id="rel-origin" value="${esc(srv.origin ?? '')}"></div>
+          </div>
+          <div class="config-row">
+            <div><div class="config-key">server.dataDir</div><div class="config-desc">公開先での永続データルート（通常 ../data）</div></div>
+            <div><input class="input" type="text" id="rel-dataDir" value="${esc(srv.dataDir ?? '../data')}"></div>
+          </div>
+          <div class="config-row">
+            <div><div class="config-key">server.upperLevelAccess</div><div class="config-desc">docRoot 外の参照許可（通常 false）</div></div>
+            <div><label class="checkbox-inline"><input type="checkbox" id="rel-upperLevelAccess" ${srv.upperLevelAccess ? 'checked' : ''}> 有効 (true)</label></div>
+          </div>
+        </section>
+
+        <section class="config-card">
+          <div class="config-card-header">4. 公開対象サイト (sites)</div>
+          <div class="release-default-none-row">
+            <label class="checkbox-inline">
+              <input type="radio" name="rel-default-site" value="" ${defaultSiteDir === '' ? 'checked' : ''}>
+              <span>既定サイトなし <span class="sub-label">（server.origin のルート / アクセス時はリダイレクトせず 404）</span></span>
+            </label>
+          </div>
+          ${siteRows || '<div class="empty-state" style="padding:12px">利用可能なサイトが見つかりません。</div>'}
+        </section>
+
+        <section class="config-card">
+          <div class="config-card-header">5. 公開用ログ・排他ロック (log / lock)</div>
+          <div class="config-row">
+            <div><div class="config-key">log.file</div><div class="config-desc">診断ログ出力先（例: ../logs/mghserver.log）</div></div>
+            <div><input class="input" type="text" id="rel-logFile" value="${esc(log.file ?? '../logs/mghserver.log')}"></div>
+          </div>
+          <div class="config-row">
+            <div><div class="config-key">log.maxSize</div><div class="config-desc">ログローテーションサイズ (bytes)</div></div>
+            <div><input class="input" type="number" id="rel-logMaxSize" value="${esc(log.maxSize ?? 1024000)}"></div>
+          </div>
+          <div class="config-row">
+            <div><div class="config-key">lock.dir</div><div class="config-desc">排他ロックディレクトリ（例: \${dataDir}/locks）</div></div>
+            <div><input class="input" type="text" id="rel-lockDir" value="${esc(lock.dir ?? '${dataDir}/locks')}"></div>
+          </div>
+          <div class="config-row">
+            <div><div class="config-key">lock.retryCount / waitTime / timeOut</div><div class="config-desc">再試行回数 / 待機秒 / タイムアウト秒</div></div>
+            <div style="display:flex;gap:8px">
+              <input class="input" type="number" id="rel-lockRetry" value="${esc(lock.retryCount ?? 50)}" title="retryCount">
+              <input class="input" type="number" step="any" id="rel-lockWait" value="${esc(lock.waitTime ?? 0.2)}" title="waitTime">
+              <input class="input" type="number" step="any" id="rel-lockTimeout" value="${esc(lock.timeOut ?? 10)}" title="timeOut">
+            </div>
+          </div>
+        </section>
+      `;
+    }
 
     el.releaseFormContainer.innerHTML = `
       <section class="config-card">
-        <div class="config-card-header">1. リリース基本情報 (release)</div>
+        <div class="config-card-header">1. リリースタイプ (release.type)</div>
+        <div class="config-row">
+          <div><div class="config-key">release.type <span class="badge badge-muted">必須</span></div><div class="config-desc">出力する公開形式（動的 PHP サーバー用パッケージ / 静的 HTML 出力）</div></div>
+          <div class="release-radio-group">
+            <label class="checkbox-inline"><input type="radio" name="rel-type" value="dynamic" ${releaseType === 'dynamic' ? 'checked' : ''}> 動的ページ (PHP サーバー用)</label>
+            <label class="checkbox-inline"><input type="radio" name="rel-type" value="static" ${releaseType === 'static' ? 'checked' : ''}> 静的ページ (HTML 出力)</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="config-card">
+        <div class="config-card-header">2. リリース基本情報 (release)</div>
         <div class="config-row">
           <div><div class="config-key">release.name <span class="badge badge-muted">必須</span></div><div class="config-desc">コンフィグセット名（英数字・ハイフン・アンダースコア・ドット）</div></div>
           <div><input class="input" type="text" id="rel-name" value="${esc(rel.name ?? '')}"></div>
@@ -3113,65 +3445,17 @@
           <div><input class="input" type="text" id="rel-description" value="${esc(rel.description ?? '')}"></div>
         </div>
         <div class="config-row">
-          <div><div class="config-key">release.outputDir</div><div class="config-desc">パッケージ出力先フォルダ（releases/ 基準の相対パスまたは絶対パス）</div></div>
+          <div><div class="config-key">release.outputDir</div><div class="config-desc">${releaseType === 'static' ? '出力先フォルダ（releases/ 基準の相対パスまたは絶対パス。各サイトは &lt;outputDir&gt;/&lt;サイト名&gt;/ に出力）' : 'パッケージ出力先フォルダ（releases/ 基準の相対パスまたは絶対パス）'}</div></div>
           <div><input class="input" type="text" id="rel-outputDir" value="${esc(rel.outputDir ?? '')}"></div>
         </div>
+        ${releaseType === 'dynamic' ? `
         <div class="config-row">
           <div><div class="config-key">release.httpsRedirect</div><div class="config-desc">.htaccess に HTTP → HTTPS 転送ルールを含める</div></div>
           <div><label class="checkbox-inline"><input type="checkbox" id="rel-httpsRedirect" ${rel.httpsRedirect ? 'checked' : ''}> 有効 (true)</label></div>
         </div>
+        ` : ''}
       </section>
-
-      <section class="config-card">
-        <div class="config-card-header">2. 公開サーバー設定 (server)</div>
-        <div class="config-row">
-          <div><div class="config-key">server.origin <span class="badge badge-muted">必須</span></div><div class="config-desc">公開先ドメインのオリジン（例: https://example.sakura.ne.jp）</div></div>
-          <div><input class="input" type="text" id="rel-origin" value="${esc(srv.origin ?? '')}"></div>
-        </div>
-        <div class="config-row">
-          <div><div class="config-key">server.dataDir</div><div class="config-desc">公開先での永続データルート（通常 ../data）</div></div>
-          <div><input class="input" type="text" id="rel-dataDir" value="${esc(srv.dataDir ?? '../data')}"></div>
-        </div>
-        <div class="config-row">
-          <div><div class="config-key">server.upperLevelAccess</div><div class="config-desc">docRoot 外の参照許可（通常 false）</div></div>
-          <div><label class="checkbox-inline"><input type="checkbox" id="rel-upperLevelAccess" ${srv.upperLevelAccess ? 'checked' : ''}> 有効 (true)</label></div>
-        </div>
-      </section>
-
-      <section class="config-card">
-        <div class="config-card-header">3. 公開対象サイト (sites)</div>
-        <div class="release-default-none-row">
-          <label class="checkbox-inline">
-            <input type="radio" name="rel-default-site" value="" ${defaultSiteDir === '' ? 'checked' : ''}>
-            <span>既定サイトなし <span class="sub-label">（server.origin のルート / アクセス時はリダイレクトせず 404）</span></span>
-          </label>
-        </div>
-        ${siteRows || '<div class="empty-state" style="padding:12px">利用可能なサイトが見つかりません。</div>'}
-      </section>
-
-      <section class="config-card">
-        <div class="config-card-header">4. 公開用ログ・排他ロック (log / lock)</div>
-        <div class="config-row">
-          <div><div class="config-key">log.file</div><div class="config-desc">診断ログ出力先（例: ../logs/mghserver.log）</div></div>
-          <div><input class="input" type="text" id="rel-logFile" value="${esc(log.file ?? '../logs/mghserver.log')}"></div>
-        </div>
-        <div class="config-row">
-          <div><div class="config-key">log.maxSize</div><div class="config-desc">ログローテーションサイズ (bytes)</div></div>
-          <div><input class="input" type="number" id="rel-logMaxSize" value="${esc(log.maxSize ?? 1024000)}"></div>
-        </div>
-        <div class="config-row">
-          <div><div class="config-key">lock.dir</div><div class="config-desc">排他ロックディレクトリ（例: \${dataDir}/locks）</div></div>
-          <div><input class="input" type="text" id="rel-lockDir" value="${esc(lock.dir ?? '${dataDir}/locks')}"></div>
-        </div>
-        <div class="config-row">
-          <div><div class="config-key">lock.retryCount / waitTime / timeOut</div><div class="config-desc">再試行回数 / 待機秒 / タイムアウト秒</div></div>
-          <div style="display:flex;gap:8px">
-            <input class="input" type="number" id="rel-lockRetry" value="${esc(lock.retryCount ?? 50)}" title="retryCount">
-            <input class="input" type="number" step="any" id="rel-lockWait" value="${esc(lock.waitTime ?? 0.2)}" title="waitTime">
-            <input class="input" type="number" step="any" id="rel-lockTimeout" value="${esc(lock.timeOut ?? 10)}" title="timeOut">
-          </div>
-        </div>
-      </section>
+      ${modeSpecificHtml}
     `;
 
     const syncDefaultRadios = (target) => {
@@ -3189,6 +3473,25 @@
       }
     };
 
+    const syncStaticRowState = (row) => {
+      if (!row) return;
+      const checked = Boolean(row.querySelector('[data-rel-static-include]')?.checked);
+      const modeSelect = row.querySelector('[data-rel-static-mode]');
+      const groupSelect = row.querySelector('[data-rel-static-group]');
+      const targetSelect = row.querySelector('[data-rel-static-target]');
+      const mode = modeSelect?.value || 'all';
+      row.classList.toggle('is-unchecked', !checked);
+      if (modeSelect) modeSelect.disabled = !checked;
+      if (groupSelect) {
+        groupSelect.disabled = !checked;
+        groupSelect.classList.toggle('hidden', mode !== 'group');
+      }
+      if (targetSelect) {
+        targetSelect.disabled = !checked;
+        targetSelect.classList.toggle('hidden', mode !== 'target');
+      }
+    };
+
     el.releaseFormContainer.oninput = (ev) => {
       if (ev.target?.matches('[data-rel-site-endpoint]')) {
         ev.target.dataset.hasOverride = ev.target.value !== '' ? '1' : '0';
@@ -3198,56 +3501,124 @@
       el.releaseDirty.classList.remove('hidden');
     };
     el.releaseFormContainer.onchange = (ev) => {
+      if (ev.target?.matches('input[name="rel-type"]')) {
+        const nextType = ev.target.value === 'static' ? 'static' : 'dynamic';
+        const merged = mergeReleaseFormIntoCache(releaseType);
+        merged.release.type = nextType;
+        state.releaseDirty = true;
+        el.releaseDirty.classList.remove('hidden');
+        renderReleaseForm(merged, pathLabel);
+        return;
+      }
+      if (ev.target?.matches('[data-rel-static-include], [data-rel-static-mode]')) {
+        syncStaticRowState(ev.target.closest('.release-static-site-row'));
+      }
       syncDefaultRadios(ev.target);
       state.releaseDirty = true;
       el.releaseDirty.classList.remove('hidden');
     };
   }
 
-  function collectReleasePayload() {
-    const sites = [];
-    const defaultRadio = el.releaseFormContainer.querySelector('input[name="rel-default-site"]:checked');
-    const defaultSiteDir = defaultRadio ? defaultRadio.value : '';
-    el.releaseFormContainer.querySelectorAll('.release-site-row').forEach(row => {
-      const include = row.querySelector('[data-rel-site-include]')?.checked;
-      if (!include) return;
-      const entry = {
-        siteDir: row.dataset.relSiteDir,
-        enabled: Boolean(row.querySelector('[data-rel-site-enabled]')?.checked),
+  function mergeReleaseFormIntoCache(currentType) {
+    const cache = state.releaseDraftCache ? JSON.parse(JSON.stringify(state.releaseDraftCache)) : defaultReleaseDraft();
+    cache.release = {
+      ...cache.release,
+      name: document.getElementById('rel-name')?.value.trim() ?? (cache.release?.name || ''),
+      description: document.getElementById('rel-description')?.value.trim() ?? (cache.release?.description || ''),
+      outputDir: document.getElementById('rel-outputDir')?.value.trim() ?? (cache.release?.outputDir || ''),
+    };
+    if (currentType === 'static') {
+      const staticSites = [];
+      el.releaseFormContainer.querySelectorAll('.release-static-site-row').forEach(row => {
+        const include = Boolean(row.querySelector('[data-rel-static-include]')?.checked);
+        if (!include) return;
+        const mode = row.querySelector('[data-rel-static-mode]')?.value || 'all';
+        staticSites.push({
+          siteDir: row.dataset.relStaticSiteDir,
+          mode,
+          groupId: mode === 'group' ? (row.querySelector('[data-rel-static-group]')?.value ?? '') : '',
+          targetId: mode === 'target' ? (row.querySelector('[data-rel-static-target]')?.value ?? '') : '',
+        });
+      });
+      cache.static = {
+        pack: Boolean(document.getElementById('rel-static-pack')?.checked),
+        clear: Boolean(document.getElementById('rel-static-clear')?.checked),
+        sites: staticSites,
       };
-      if (defaultSiteDir !== '' && row.dataset.relSiteDir === defaultSiteDir) {
-        entry.default = true;
-      }
-      const epInput = row.querySelector('[data-rel-site-endpoint]');
-      if (epInput && (epInput.value.trim() !== '' || epInput.dataset.hasOverride === '1')) {
-        entry.endpoint = epInput.value.trim();
-      }
-      sites.push(entry);
-    });
-    return {
-      configVer: '2.0.0',
-      release: {
-        name: document.getElementById('rel-name')?.value.trim() ?? '',
-        description: document.getElementById('rel-description')?.value.trim() ?? '',
-        outputDir: document.getElementById('rel-outputDir')?.value.trim() ?? '',
-        httpsRedirect: Boolean(document.getElementById('rel-httpsRedirect')?.checked),
-      },
-      server: {
+    } else {
+      cache.release.httpsRedirect = Boolean(document.getElementById('rel-httpsRedirect')?.checked);
+      const sites = [];
+      const defaultRadio = el.releaseFormContainer.querySelector('input[name="rel-default-site"]:checked');
+      const defaultSiteDir = defaultRadio ? defaultRadio.value : '';
+      el.releaseFormContainer.querySelectorAll('.release-site-row').forEach(row => {
+        const include = row.querySelector('[data-rel-site-include]')?.checked;
+        if (!include) return;
+        const entry = {
+          siteDir: row.dataset.relSiteDir,
+          enabled: true,
+        };
+        if (defaultSiteDir !== '' && row.dataset.relSiteDir === defaultSiteDir) {
+          entry.default = true;
+        }
+        const epInput = row.querySelector('[data-rel-site-endpoint]');
+        if (epInput && (epInput.value.trim() !== '' || epInput.dataset.hasOverride === '1')) {
+          entry.endpoint = epInput.value.trim();
+        }
+        sites.push(entry);
+      });
+      cache.server = {
         origin: document.getElementById('rel-origin')?.value.trim() ?? '',
         dataDir: document.getElementById('rel-dataDir')?.value.trim() ?? '../data',
         upperLevelAccess: Boolean(document.getElementById('rel-upperLevelAccess')?.checked),
-      },
-      sites,
-      log: {
+      };
+      cache.sites = sites;
+      cache.log = {
         file: document.getElementById('rel-logFile')?.value.trim() ?? '../logs/mghserver.log',
         maxSize: Number.parseInt(document.getElementById('rel-logMaxSize')?.value || '1024000', 10),
-      },
-      lock: {
+      };
+      cache.lock = {
         dir: document.getElementById('rel-lockDir')?.value.trim() ?? '${dataDir}/locks',
         retryCount: Number.parseInt(document.getElementById('rel-lockRetry')?.value || '50', 10),
         waitTime: Number.parseFloat(document.getElementById('rel-lockWait')?.value || '0.2'),
         timeOut: Number.parseFloat(document.getElementById('rel-lockTimeout')?.value || '10'),
+      };
+    }
+    state.releaseDraftCache = cache;
+    return cache;
+  }
+
+  function collectReleasePayload() {
+    const releaseType = el.releaseFormContainer.querySelector('input[name="rel-type"]:checked')?.value === 'static' ? 'static' : 'dynamic';
+    const merged = mergeReleaseFormIntoCache(releaseType);
+    if (releaseType === 'static') {
+      return {
+        configVer: '2.1.0',
+        release: {
+          name: merged.release.name,
+          type: 'static',
+          description: merged.release.description,
+          outputDir: merged.release.outputDir,
+        },
+        static: {
+          pack: Boolean(merged.static.pack),
+          clear: Boolean(merged.static.clear),
+          sites: Array.isArray(merged.static.sites) ? merged.static.sites : [],
+        },
+      };
+    }
+    return {
+      configVer: '2.1.0',
+      release: {
+        name: merged.release.name,
+        type: 'dynamic',
+        description: merged.release.description,
+        outputDir: merged.release.outputDir,
+        httpsRedirect: Boolean(merged.release.httpsRedirect),
       },
+      server: merged.server,
+      sites: merged.sites,
+      log: merged.log,
+      lock: merged.lock,
     };
   }
 
@@ -3288,6 +3659,7 @@
     }
     const name = state.releaseSelectedName;
     if (!name) return;
+    const isStatic = el.releaseFormContainer.querySelector('input[name="rel-type"]:checked')?.value === 'static';
     const outputOverride = document.getElementById('rel-outputDir')?.value.trim() || null;
     el.btnReleaseBuild.disabled = true;
     try {
@@ -3296,17 +3668,18 @@
         method: 'POST',
         body: JSON.stringify({ name, outputDir: outputOverride, openExplorer: true, lang: currentLang }),
       });
+      const builtStatic = res.type === 'static' || isStatic;
       el.releaseBuildResult.classList.remove('hidden');
       el.releaseBuildBody.innerHTML = `
         <div><strong>出力先:</strong> <code>${esc(res.outputDir || '')}</code></div>
         <div><strong>生成ファイル数:</strong> ${esc(res.fileCount)} ファイル（対象サイト: ${esc(res.siteCount)} 件）${res.explorerOpened ? ' — エクスプローラーで開きました' : ''}</div>
         <pre class="release-log">${esc(res.log || '')}</pre>
       `;
-      showToast(t('toast.releaseBuilt', { count: res.fileCount }));
+      showToast(t(builtStatic ? 'toast.releaseStaticBuilt' : 'toast.releaseBuilt', { count: res.fileCount }));
     } catch (e) {
       el.releaseErrors.textContent = e.message;
       el.releaseErrors.classList.remove('hidden');
-      showToast(t('toast.releaseBuildFailed'), true);
+      showToast(t(isStatic ? 'toast.releaseStaticFailed' : 'toast.releaseBuildFailed'), true);
     } finally {
       el.btnReleaseBuild.disabled = false;
     }
@@ -3880,6 +4253,15 @@
       el.conflictBanner.classList.add('hidden');
       state.pendingExternalReload = null;
     });
+    el.btnLegacyUpgrade?.addEventListener('click', () => openConfigUpgradeModal());
+    el.btnLegacyDismiss?.addEventListener('click', () => {
+      const siteKey = state.site?.siteDir || state.site?.siteName || '';
+      if (siteKey) legacyDismissedSites.add(siteKey);
+      el.legacyConfigBanner?.classList.add('hidden');
+    });
+    el.btnCloseConfigUpgrade?.addEventListener('click', () => closeConfigUpgradeModal());
+    el.btnCancelConfigUpgrade?.addEventListener('click', () => closeConfigUpgradeModal());
+    el.btnConfirmConfigUpgrade?.addEventListener('click', () => executeConfigUpgrade());
 
     el.btnToggleMode.addEventListener('click', () => {
       state.treeGroupsOnly = !state.treeGroupsOnly;
@@ -3958,7 +4340,26 @@
       if (!btn) return;
       el.viewportSwitcher.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      el.pageIframe.style.width = btn.dataset.width;
+      const w = btn.dataset.width || '100%';
+      const resp = state.site?.responsive;
+      let targetWidth = w;
+      let nextDevice = 'pc';
+      if (w === '768px') {
+        nextDevice = 'tablet';
+        if (resp && Number.isInteger(resp.tabletMaxWidth) && Number.isInteger(resp.mobileMaxWidth)) {
+          targetWidth = `${Math.min(resp.tabletMaxWidth, Math.max(resp.mobileMaxWidth + 1, 768))}px`;
+        }
+      } else if (w === '390px') {
+        nextDevice = 'mobile';
+        if (resp && Number.isInteger(resp.mobileMaxWidth)) {
+          targetWidth = `${Math.min(resp.mobileMaxWidth, 390)}px`;
+        }
+      }
+      el.pageIframe.style.width = targetWidth;
+      if (state.previewDevice !== nextDevice) {
+        state.previewDevice = nextDevice;
+        refreshPagePreview();
+      }
     });
 
     el.btnToggleMergedSource.addEventListener('click', () => {

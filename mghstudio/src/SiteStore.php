@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use JsonException;
 use MergeHtml\Core\MergeContext;
 use RuntimeException;
-use function MergeHtml\Core\{absolutePath, assertConfigVersion, canonicalPath, defaultLogoSvgPath, flattenRuntimeControlConfig, injectDefaultFavicon, loadConfig, loadConfigJson, loadJson, normalizePath, pathsEqual, pathWithin, readUtf8, renderSearchPage as coreRenderSearchPage};
+use function MergeHtml\Core\{absolutePath, assertConfigVersion, canonicalPath, defaultLogoSvgPath, flattenRuntimeControlConfig, injectDefaultFavicon, isLegacyConfigVersion, isSupportedConfigVersion, loadConfig, loadConfigJson, loadJson, normalizePath, pathsEqual, pathWithin, readUtf8, renderSearchPage as coreRenderSearchPage};
 use const MergeHtml\Core\MGH_CONFIG_VER;
 
 /**
@@ -80,11 +80,11 @@ final class SiteStore
 
     /**
      * mghstudio/conf/mghstudio.json の階層設定を読み込む（未配置時は既定値を返す）。
-     * 存在する場合は configVer === '2.0.0' を厳密検証する。
+     * 存在する場合はサポート対象バージョン（2.1.0 / 互換 2.0.0）を検証する。
      */
     public static function loadStudioConfig(?string $path = null): array
     {
-        $expectedVer = defined('MergeHtml\\Core\\MGH_CONFIG_VER') ? MGH_CONFIG_VER : '2.0.0';
+        $expectedVer = defined('MergeHtml\\Core\\MGH_CONFIG_VER') ? MGH_CONFIG_VER : '2.1.0';
         $defaults = [
             'configVer' => $expectedVer,
             'server' => [
@@ -124,12 +124,19 @@ final class SiteStore
         if (!is_array($parsed)) {
             throw new RuntimeException("Expected a JSON object: $file");
         }
-        if (($parsed['configVer'] ?? null) !== $expectedVer) {
-            $got = is_string($parsed['configVer'] ?? null) && $parsed['configVer'] !== '' ? $parsed['configVer'] : '(missing)';
+        $gotVer = $parsed['configVer'] ?? null;
+        $verOk = is_string($gotVer) && (
+            function_exists('MergeHtml\\Core\\isSupportedConfigVersion')
+                ? isSupportedConfigVersion($gotVer)
+                : in_array($gotVer, ['2.0.0', '2.1.0'], true)
+        );
+        if (!$verOk) {
+            $got = is_string($gotVer) && $gotVer !== '' ? $gotVer : '(missing)';
             throw new RuntimeException("Unsupported configVer in $file: expected $expectedVer, got $got");
         }
 
         $merged = $defaults;
+        $merged['configVer'] = $gotVer;
         foreach (['server', 'watch', 'workspace', 'log', 'lock'] as $section) {
             if (isset($parsed[$section]) && is_array($parsed[$section])) {
                 $merged[$section] = array_replace($defaults[$section], $parsed[$section]);
@@ -222,6 +229,29 @@ final class SiteStore
             $contentsAnnotated[] = $this->annotateContentRow($row, $resolvedRow, $docRoot, $templateVal);
         }
 
+        $rawConfigVer = (string) ($rawConfig['configVer'] ?? MGH_CONFIG_VER);
+        $siteNeedsUpgrade = isLegacyConfigVersion($rawConfigVer);
+        $studioCfg = self::loadStudioConfig($this->configScopeFiles()['studio']);
+        $studioConfigVer = (string) ($studioCfg['configVer'] ?? MGH_CONFIG_VER);
+        $studioNeedsUpgrade = is_file($this->configScopeFiles()['studio']) && isLegacyConfigVersion($studioConfigVer);
+        $legacyScopes = [];
+        if ($siteNeedsUpgrade) {
+            $legacyScopes[] = [
+                'scope' => 'site',
+                'label' => 'mghsite.json',
+                'configVer' => $rawConfigVer,
+                'path' => $this->configPath,
+            ];
+        }
+        if ($studioNeedsUpgrade) {
+            $legacyScopes[] = [
+                'scope' => 'studio',
+                'label' => 'mghstudio.json',
+                'configVer' => $studioConfigVer,
+                'path' => $this->configScopeFiles()['studio'],
+            ];
+        }
+
         return [
             'siteName' => basename($this->siteDir),
             'siteDir' => $this->siteDir,
@@ -234,6 +264,17 @@ final class SiteStore
             'groups' => $rawTable['groups'] ?? [],
             'contents' => $contentsAnnotated,
             'check' => $check,
+            'configStatus' => [
+                'configVer' => $rawConfigVer,
+                'latestConfigVer' => MGH_CONFIG_VER,
+                'needsUpgrade' => $legacyScopes !== [],
+                'legacyScopes' => $legacyScopes,
+            ],
+            'responsive' => [
+                'enabled' => (bool) ($resolvedConfig['responsiveEnabled'] ?? true),
+                'tabletMaxWidth' => (int) ($resolvedConfig['tabletMaxWidth'] ?? 1024),
+                'mobileMaxWidth' => (int) ($resolvedConfig['mobileMaxWidth'] ?? 767),
+            ],
         ];
     }
 
@@ -244,6 +285,7 @@ final class SiteStore
     {
         $refs = [
             'template' => null,
+            'templates' => [],
             'contents' => [],
             'imports' => [],
             'banners' => [],
@@ -304,17 +346,28 @@ final class SiteStore
             }
         };
 
-        $templateRaw = (string) ($rawRow['template'] ?? '');
-        $templateResolved = (string) ($resolvedRow['template'] ?? str_replace(['$' . '{template}', '$' . '{TEMPLATE}'], $templateVal, $templateRaw));
-        if ($templateRaw !== '') {
-            $full = $this->safeDocRootPath($docRoot, $templateResolved);
+        $templateResolved = '';
+        foreach (['template', 'templateTablet', 'templateMobile'] as $tplKey) {
+            $tplRaw = trim((string) ($rawRow[$tplKey] ?? ''));
+            if ($tplRaw === '') {
+                continue;
+            }
+            $tplRes = (string) ($resolvedRow[$tplKey] ?? str_replace(['$' . '{template}', '$' . '{TEMPLATE}'], $templateVal, $tplRaw));
+            if ($tplKey === 'template') {
+                $templateResolved = $tplRes;
+            }
+            $full = $this->safeDocRootPath($docRoot, $tplRes);
             $exists = $full !== null && is_file($full);
-            $refs['template'] = [
-                'key' => 'template',
-                'raw' => $templateRaw,
-                'resolved' => $this->toDocRelativePath($docRoot, $templateResolved),
+            $tplRef = [
+                'key' => $tplKey,
+                'raw' => $tplRaw,
+                'resolved' => $this->toDocRelativePath($docRoot, $tplRes),
                 'exists' => $exists,
             ];
+            if ($tplKey === 'template') {
+                $refs['template'] = $tplRef;
+            }
+            $refs['templates'][] = $tplRef;
             // テンプレート内の mgh:IMPORT / mgh:BANNER タグ参照を補助抽出
             if ($exists && $full !== null) {
                 $extractEmbeddedRefs($full, true);
@@ -419,12 +472,16 @@ final class SiteStore
             }
             $schema = $allSchemas[$scope];
             $pathChecks = $this->buildPathChecks($scope, $filePath, $raw, $resolved, $all['tablePath']);
+            $ver = (string) ($raw['configVer'] ?? MGH_CONFIG_VER);
             $scopes[$scope] = [
                 'scope' => $scope,
                 'label' => $meta['label'],
                 'desc' => $meta['desc'],
                 'configPath' => $filePath,
                 'exists' => $exists,
+                'configVer' => $ver,
+                'latestConfigVer' => MGH_CONFIG_VER,
+                'isLegacy' => $exists && isLegacyConfigVersion($ver),
                 'raw' => $raw,
                 'pathChecks' => $pathChecks,
                 'schema' => $schema,
@@ -559,9 +616,13 @@ final class SiteStore
             : ($scope === 'studio' ? self::loadStudioConfig($targetPath) : ['configVer' => MGH_CONFIG_VER]);
 
         $merged = $existing;
-        $merged['configVer'] = MGH_CONFIG_VER;
+        $existingVer = (string) ($existing['configVer'] ?? MGH_CONFIG_VER);
+        $merged['configVer'] = isSupportedConfigVersion($existingVer) ? $existingVer : MGH_CONFIG_VER;
         foreach ($incoming as $k => $v) {
             if ($k === 'configVer') {
+                if (is_string($v) && isSupportedConfigVersion($v)) {
+                    $merged['configVer'] = $v;
+                }
                 continue;
             }
             if (is_string($k) && str_contains($k, '.')) {
@@ -605,6 +666,69 @@ final class SiteStore
     }
 
     /**
+     * 旧バージョンの設定ファイル（site / studio）を最新 configVer (2.1.0) へ変換してアトミック保存する。
+     */
+    public function upgradeConfig(string $scope = 'site'): array
+    {
+        $scopeFiles = $this->configScopeFiles();
+        if (!isset($scopeFiles[$scope])) {
+            throw new InvalidArgumentException("不正な設定スコープです: $scope");
+        }
+        $targetPath = $scopeFiles[$scope];
+        if (!is_file($targetPath)) {
+            throw new RuntimeException("設定ファイルが見つかりません: $targetPath");
+        }
+        $existing = loadConfigJson($targetPath);
+        $fromVer = (string) ($existing['configVer'] ?? '');
+        $upgraded = $existing;
+        $upgraded['configVer'] = MGH_CONFIG_VER;
+
+        if ($scope === 'site') {
+            if (!isset($upgraded['site']) || !is_array($upgraded['site'])) {
+                $upgraded['site'] = [];
+            }
+            if (!array_key_exists('templateTablet', $upgraded['site'])) {
+                $upgraded['site']['templateTablet'] = '';
+            }
+            if (!array_key_exists('templateMobile', $upgraded['site'])) {
+                $upgraded['site']['templateMobile'] = '';
+            }
+            if (!isset($upgraded['responsive']) || !is_array($upgraded['responsive'])) {
+                $upgraded['responsive'] = [
+                    'enabled' => true,
+                    'tabletMaxWidth' => 1024,
+                    'mobileMaxWidth' => 767,
+                ];
+            } else {
+                $upgraded['responsive'] = array_replace([
+                    'enabled' => true,
+                    'tabletMaxWidth' => 1024,
+                    'mobileMaxWidth' => 767,
+                ], $upgraded['responsive']);
+            }
+            if (isset($upgraded['replaceWord']) && is_array($upgraded['replaceWord']) && $upgraded['replaceWord'] === []) {
+                $upgraded['replaceWord'] = new \stdClass();
+            }
+        }
+
+        $errors = $this->validateConfig($upgraded, $scope);
+        if ($errors !== []) {
+            throw new InvalidArgumentException(implode("\n", $errors));
+        }
+        $this->atomicWriteJson($targetPath, $upgraded);
+
+        return [
+            'ok' => true,
+            'scope' => $scope,
+            'fromVer' => $fromVer,
+            'toVer' => MGH_CONFIG_VER,
+            'configPath' => $targetPath,
+            'config' => $this->getConfigData($scope),
+            'site' => $this->getSiteSummary(),
+        ];
+    }
+
+    /**
      * 指定スコープの階層設定 JSON の型・必須・範囲・正規表現・configVer を検証する。
      *
      * @return list<string>
@@ -612,8 +736,9 @@ final class SiteStore
     public function validateConfig(array $config, string $scope = 'site'): array
     {
         $errors = [];
-        if (($config['configVer'] ?? null) !== MGH_CONFIG_VER) {
-            $errors[] = "'configVer' は '" . MGH_CONFIG_VER . "' を指定してください。";
+        $ver = $config['configVer'] ?? null;
+        if (!is_string($ver) || !isSupportedConfigVersion($ver)) {
+            $errors[] = "'configVer' は '" . MGH_CONFIG_VER . "'（または互換バージョン '2.0.0'）を指定してください。";
         }
 
         $schemas = self::configSchemaByScope();
@@ -698,6 +823,11 @@ final class SiteStore
             if (is_string($accessLogFile) && $accessLogFile !== '' && (!is_int($accessLogCount) || $accessLogCount < 1)) {
                 $errors[] = "'accessReport.logFile' が有効な場合、'accessReport.logCount' は 1 以上の整数が必要です。";
             }
+            $mobileMax = self::getNestedValue($config, 'responsive.mobileMaxWidth');
+            $tabletMax = self::getNestedValue($config, 'responsive.tabletMaxWidth');
+            if (is_int($mobileMax) && is_int($tabletMax) && $mobileMax >= $tabletMax) {
+                $errors[] = "'responsive.mobileMaxWidth' は 'responsive.tabletMaxWidth' より小さい値にしてください。";
+            }
             if (isset($config['replaceWord']) && is_array($config['replaceWord'])) {
                 foreach ($config['replaceWord'] as $pattern => $replacement) {
                     if (!is_string($pattern) || $pattern === '' || !is_string($replacement)) {
@@ -736,7 +866,7 @@ final class SiteStore
             throw new InvalidArgumentException('mghtable.json には groups 配列と pages 配列が必要です。');
         }
         if (!isset($table['version']) || !is_string($table['version'])) {
-            $table['version'] = (string) ($all['rawTable']['version'] ?? '2.0.0');
+            $table['version'] = (string) ($all['rawTable']['version'] ?? '2.1.0');
         }
         foreach ($table['pages'] as $row) {
             if (!is_array($row)) {
@@ -1124,16 +1254,19 @@ final class SiteStore
                         'message' => "E104: 存在しないグループが groupid に設定されています。 '$group'",
                     ];
                 }
-                if ($template !== '' && !is_file(absolutePath($resolvedConfig['docRoot'], $template))) {
-                    $items[] = [
-                        'code' => 'E105',
-                        'severity' => 'error',
-                        'scope' => 'content',
-                        'targetId' => $id,
-                        'rowIndex' => $idx,
-                        'key' => 'template',
-                        'message' => "E105: 存在しないファイルが template に設定されています。 '$template'",
-                    ];
+                foreach (['template', 'templateTablet', 'templateMobile'] as $tplKey) {
+                    $tplVal = trim((string) ($row[$tplKey] ?? ''));
+                    if ($tplVal !== '' && !is_file(absolutePath($resolvedConfig['docRoot'], $tplVal))) {
+                        $items[] = [
+                            'code' => 'E105',
+                            'severity' => 'error',
+                            'scope' => 'content',
+                            'targetId' => $id,
+                            'rowIndex' => $idx,
+                            'key' => $tplKey,
+                            'message' => "E105: 存在しないファイルが $tplKey に設定されています。 '$tplVal'",
+                        ];
+                    }
                 }
                 if (($counts[$id] ?? 0) > 1) {
                     $items[] = [
@@ -1766,21 +1899,23 @@ final class SiteStore
                 ? (string) $rawRow['contents'][$defaultCid]['caption']
                 : '';
 
-            $tplRaw = (string) ($rawRow['template'] ?? '');
-            $tplRes = (string) ($resRow['template'] ?? $tplRaw);
-            if ($tplRaw !== '') {
-                $targetRel = $resolvePathCandidate($tplRes, $docRoot);
-                if ($targetRel !== null) {
-                    $addRef($targetRel, [
-                        'sourceType' => 'table_content',
-                        'sourcePath' => $tableRel ?? 'conf/mghtable.json',
-                        'contentid' => $pid,
-                        'groupid' => $gid,
-                        'caption' => $caption,
-                        'rowIndex' => $idx,
-                        'key' => 'template',
-                        'raw' => $tplRaw,
-                    ]);
+            foreach (['template', 'templateTablet', 'templateMobile'] as $tplKey) {
+                $tplRaw = trim((string) ($rawRow[$tplKey] ?? ''));
+                $tplRes = (string) ($resRow[$tplKey] ?? $tplRaw);
+                if ($tplRaw !== '') {
+                    $targetRel = $resolvePathCandidate($tplRes, $docRoot);
+                    if ($targetRel !== null) {
+                        $addRef($targetRel, [
+                            'sourceType' => 'table_content',
+                            'sourcePath' => $tableRel ?? 'conf/mghtable.json',
+                            'contentid' => $pid,
+                            'groupid' => $gid,
+                            'caption' => $caption,
+                            'rowIndex' => $idx,
+                            'key' => $tplKey,
+                            'raw' => $tplRaw,
+                        ]);
+                    }
                 }
             }
 
@@ -2283,6 +2418,7 @@ HTML,
         array $cookies = [],
         array &$responseCookies = [],
         ?string $studioOrigin = null,
+        string $device = 'pc',
     ): string {
         $all = $this->loadAll();
         $config = $all['resolvedConfig'];
@@ -2301,6 +2437,7 @@ HTML,
             address: '127.0.0.1',
             cookies: $cookies,
             writeState: !$rawHtml && (bool) ($config['writeState'] ?? true),
+            device: $device,
         );
         $html = $context->mergeHtml();
         $responseCookies = $context->responseCookies;
@@ -2957,6 +3094,14 @@ HTML;
         $out['groupid'] = trim((string) ($content['groupid'] ?? ''));
         $out['pageid'] = trim((string) ($content['pageid'] ?? ($content['contentid'] ?? '')));
         $out['template'] = trim((string) ($content['template'] ?? ''));
+        $templateTablet = trim((string) ($content['templateTablet'] ?? ''));
+        if ($templateTablet !== '') {
+            $out['templateTablet'] = $templateTablet;
+        }
+        $templateMobile = trim((string) ($content['templateMobile'] ?? ''));
+        if ($templateMobile !== '') {
+            $out['templateMobile'] = $templateMobile;
+        }
         if (array_key_exists('option', $content) && $content['option'] !== null) {
             $out['option'] = $this->normalizeContentOption($content['option']);
         }
@@ -3010,7 +3155,7 @@ HTML;
                 $ja['lastupd'] = (string) $content['lastupd'];
             }
             foreach ($content as $k => $v) {
-                if (!in_array($k, ['groupid', 'pageid', 'contentid', 'template', 'option', 'width', 'caption', 'lastupd', 'contents'], true)
+                if (!in_array($k, ['groupid', 'pageid', 'contentid', 'template', 'templateTablet', 'templateMobile', 'option', 'width', 'caption', 'lastupd', 'contents'], true)
                     && is_string($k) && $k !== '' && $v !== null && $v !== '') {
                     $ja[$k] = is_scalar($v) ? (string) $v : $v;
                 }
@@ -3149,10 +3294,16 @@ HTML;
                 'site.docRoot' => ['category' => 'site', 'type' => 'string', 'required' => true, 'default' => '..', 'label' => 'ドキュメントルート', 'desc' => 'contents/ と template/ を置くサイトパッケージのルート（mghsite.json 基準の相対パス）。'],
                 'site.webAssetRoot' => ['category' => 'site', 'type' => 'string', 'required' => false, 'default' => '', 'label' => '公開素材ルート', 'desc' => '公開用 contents/・template/ の親ディレクトリ。空文字時は docRoot を使用。'],
                 'site.tableFile' => ['category' => 'site', 'type' => 'string', 'required' => false, 'default' => 'mghtable.json', 'label' => '管理テーブルファイル', 'desc' => 'グループ・コンテンツ定義 JSON。省略時は mghtable.json。'],
-                'site.template' => ['category' => 'site', 'type' => 'string', 'required' => true, 'default' => './template/default', 'label' => 'テンプレート基準パス', 'desc' => 'docRoot からのテンプレートディレクトリ相対パス（${template} に展開）。'],
+                'site.template' => ['category' => 'site', 'type' => 'string', 'required' => true, 'default' => './template/default', 'label' => 'テンプレート基準パス (PC)', 'desc' => 'docRoot からのテンプレートディレクトリ相対パス（${template} に展開）。'],
+                'site.templateTablet' => ['category' => 'site', 'type' => 'string', 'required' => false, 'default' => '', 'label' => 'テンプレート基準パス (タブレット)', 'desc' => 'タブレット表示時のテンプレートディレクトリ相対パス（空文字時は PC 用にフォールバック）。'],
+                'site.templateMobile' => ['category' => 'site', 'type' => 'string', 'required' => false, 'default' => '', 'label' => 'テンプレート基準パス (モバイル)', 'desc' => 'モバイル表示時のテンプレートディレクトリ相対パス（空文字時はタブレット→PC 用にフォールバック）。'],
                 'site.defaultTitle' => ['category' => 'site', 'type' => 'string', 'required' => true, 'default' => 'サンプルサイト', 'label' => '既定ページタイトル', 'desc' => '通常ページ・エラー画面のタイトル。空文字時はテンプレートのタイトルを使用。'],
                 'site.docTypeRule' => ['category' => 'site', 'type' => 'string', 'required' => false, 'default' => '^<!DOCTYPE html>$', 'label' => 'DOCTYPE 検証ルール', 'desc' => '取り込む本文の先頭行に適用する PCRE2 正規表現。空文字で無効。'],
                 'site.writeState' => ['category' => 'site', 'type' => 'boolean', 'required' => false, 'default' => true, 'label' => '状態ファイル自動更新', 'desc' => 'Web 公開時のアクセスカウンタ・バナー位置・日別アクセスログ・アクセス集計の自動更新を有効にします。false にした場合はアクセスカウンタの加算やアクセス集計（ランキング）が行われません（保存済みデータの読み取り表示のみ）。'],
+
+                'responsive.enabled' => ['category' => 'responsive', 'type' => 'boolean', 'required' => false, 'default' => true, 'label' => 'レスポンシブ機能有効', 'desc' => 'PC / タブレット / モバイルのテンプレート切替および mgh タグのレスポンシブ属性を有効にします。'],
+                'responsive.tabletMaxWidth' => ['category' => 'responsive', 'type' => 'integer', 'required' => false, 'min' => 320, 'max' => 3840, 'default' => 1024, 'label' => 'タブレット最大幅 (px)', 'desc' => 'この幅以下（かつモバイル最大幅超）をタブレットと判定します（既定 1024px）。'],
+                'responsive.mobileMaxWidth' => ['category' => 'responsive', 'type' => 'integer', 'required' => false, 'min' => 240, 'max' => 2560, 'default' => 767, 'label' => 'モバイル最大幅 (px)', 'desc' => 'この幅以下をモバイルと判定します（既定 767px）。'],
 
                 'pathConvert.img' => ['category' => 'pathConvert', 'type' => 'boolean', 'required' => true, 'default' => true, 'label' => 'src パス変換', 'desc' => 'HTML の src 属性のパス変換を有効にします。'],
                 'pathConvert.background' => ['category' => 'pathConvert', 'type' => 'boolean', 'required' => true, 'default' => true, 'label' => 'background パス変換', 'desc' => 'HTML の background 属性のパス変換を有効にします。'],

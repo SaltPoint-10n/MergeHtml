@@ -472,11 +472,151 @@ try {
             httpCall($port, '/api/releases', 'DELETE', $authHeaders, json_encode(['name' => $relName], JSON_THROW_ON_ERROR));
         }
 
+        // 9.6b. 静的リリースコンフィグセット（release.type = "static"）の保存・バリデーション・出力テスト
+        $staticRelName = 'test-static-rel-' . bin2hex(random_bytes(3));
+        $staticRelOut = "$tmp/static-release-out";
+        try {
+            [$stListStatus, $stListRaw] = httpCall($port, '/api/releases');
+            expect($stListStatus === 200, 'GET /api/releases (static check) 失敗');
+            $stListJson = json_decode($stListRaw, true, flags: JSON_THROW_ON_ERROR);
+            $hasGroupsAndTargets = false;
+            foreach ($stListJson['availableSites'] ?? [] as $av) {
+                if (is_array($av['groups'] ?? null) && is_array($av['targets'] ?? null) && count($av['targets']) > 0) {
+                    $hasGroupsAndTargets = true;
+                    break;
+                }
+            }
+            expect($hasGroupsAndTargets, 'GET /api/releases の availableSites に groups / targets が含まれること');
+
+            // sites 空は 400 拒否
+            [$stEmptySitesStatus] = httpCall($port, '/api/releases', 'PUT', $authHeaders, json_encode([
+                'configVer' => '2.0.0',
+                'release' => ['name' => $staticRelName, 'type' => 'static', 'description' => '異常系', 'outputDir' => $staticRelOut],
+                'static' => ['pack' => true, 'clear' => false, 'sites' => []],
+            ], JSON_THROW_ON_ERROR));
+            expect($stEmptySitesStatus === 400, '静的リリース設定で sites 空は 400 拒否されること');
+
+            // mode=group で groupId 空は 400 拒否
+            [$stBadGroupStatus] = httpCall($port, '/api/releases', 'PUT', $authHeaders, json_encode([
+                'configVer' => '2.0.0',
+                'release' => ['name' => $staticRelName, 'type' => 'static', 'description' => '異常系', 'outputDir' => $staticRelOut],
+                'static' => [
+                    'pack' => true,
+                    'clear' => false,
+                    'sites' => [
+                        ['siteDir' => '../../../sites/reference', 'mode' => 'group', 'groupId' => '', 'targetId' => ''],
+                    ],
+                ],
+            ], JSON_THROW_ON_ERROR));
+            expect($stBadGroupStatus === 400, '静的リリース設定で mode=group かつ groupId 空は 400 拒否されること');
+
+            // 複数サイト（reference=all, tutorial=target）で保存
+            [$stSaveStatus, $stSaveRaw] = httpCall($port, '/api/releases', 'PUT', $authHeaders, json_encode([
+                'configVer' => '2.0.0',
+                'release' => ['name' => $staticRelName, 'type' => 'static', 'description' => '静的テスト用', 'outputDir' => $staticRelOut],
+                'static' => [
+                    'pack' => true,
+                    'clear' => true,
+                    'sites' => [
+                        ['siteDir' => '../../../sites/reference', 'mode' => 'all', 'groupId' => '', 'targetId' => ''],
+                        ['siteDir' => '../../../sites/tutorial', 'mode' => 'target', 'groupId' => '', 'targetId' => 'top'],
+                    ],
+                ],
+            ], JSON_THROW_ON_ERROR));
+            expect($stSaveStatus === 200, "PUT /api/releases (static) 失敗: $stSaveRaw");
+            $stSaveJson = json_decode($stSaveRaw, true, flags: JSON_THROW_ON_ERROR);
+            expect(($stSaveJson['saved']['config']['release']['type'] ?? '') === 'static'
+                && !isset($stSaveJson['saved']['config']['server'])
+                && count($stSaveJson['saved']['config']['static']['sites'] ?? []) === 2,
+                '静的リリース設定は type=static かつ static.sites[] で保存され server セクションを含まないこと');
+
+            // 静的ビルド実行（複数サイト、各サイト outputDir/<サイト名>/ 配下へ出力）
+            [$stBuildStatus, $stBuildRaw] = httpCall($port, '/api/releases/build', 'POST', $authHeaders, json_encode([
+                'name' => $staticRelName,
+                'outputDir' => $staticRelOut,
+                'openExplorer' => false,
+                'lang' => 'ja',
+            ], JSON_THROW_ON_ERROR));
+            expect($stBuildStatus === 200, "POST /api/releases/build (static multi) 失敗: $stBuildRaw");
+            $stBuildJson = json_decode($stBuildRaw, true, flags: JSON_THROW_ON_ERROR);
+            expect(($stBuildJson['ok'] ?? false) === true
+                && ($stBuildJson['type'] ?? '') === 'static'
+                && ($stBuildJson['siteCount'] ?? 0) === 2
+                && ($stBuildJson['fileCount'] ?? 0) > 0
+                && is_file("$staticRelOut/reference/top.html")
+                && is_file("$staticRelOut/tutorial/top.html")
+                && str_contains((string) ($stBuildJson['log'] ?? ''), '処理が完了しました'),
+                '静的リリースビルド (複数サイト) で各サイトフォルダ配下に HTML が生成されること');
+
+            // 1 サイトのみでも常に outputDir/<サイト名>/ 配下へ出力されること
+            $staticSingleOut = "$tmp/static-release-single";
+            [$stSingleSaveStatus] = httpCall($port, '/api/releases', 'PUT', $authHeaders, json_encode([
+                'configVer' => '2.0.0',
+                'release' => ['name' => $staticRelName, 'type' => 'static', 'description' => '単一サイト単一ページ', 'outputDir' => $staticSingleOut],
+                'static' => [
+                    'pack' => false,
+                    'clear' => true,
+                    'sites' => [
+                        ['siteDir' => '../../../sites/reference', 'mode' => 'target', 'groupId' => '', 'targetId' => 'top'],
+                    ],
+                ],
+            ], JSON_THROW_ON_ERROR));
+            expect($stSingleSaveStatus === 200, '静的リリース設定 (1サイト mode=target) の保存に成功すること');
+            [$stSingleBuildStatus, $stSingleBuildRaw] = httpCall($port, '/api/releases/build', 'POST', $authHeaders, json_encode([
+                'name' => $staticRelName,
+                'outputDir' => $staticSingleOut,
+                'openExplorer' => false,
+                'lang' => 'en',
+            ], JSON_THROW_ON_ERROR));
+            expect($stSingleBuildStatus === 200, "POST /api/releases/build (static target) 失敗: $stSingleBuildRaw");
+            $stSingleBuildJson = json_decode($stSingleBuildRaw, true, flags: JSON_THROW_ON_ERROR);
+            expect(($stSingleBuildJson['ok'] ?? false) === true
+                && ($stSingleBuildJson['siteCount'] ?? 0) === 1
+                && is_file("$staticSingleOut/reference/top.html")
+                && !is_file("$staticSingleOut/top.html")
+                && str_contains((string) ($stSingleBuildJson['log'] ?? ''), 'process complete!'),
+                '1 サイトのみの静的ビルドでも常に outputDir/<サイト名>/ 配下へ出力されること');
+        } finally {
+            httpCall($port, '/api/releases', 'DELETE', $authHeaders, json_encode(['name' => $staticRelName], JSON_THROW_ON_ERROR));
+        }
+
         // stop コマンド用に siteB へ戻す
         $siteBPath = str_replace('\\', '/', (string) realpath($siteB));
         [$swBackB] = httpCall($port, '/api/sites/switch', 'POST', $authHeaders,
             json_encode(['path' => $siteBPath], JSON_THROW_ON_ERROR));
         expect($swBackB === 200, 'siteB への復帰切替');
+
+        // 9.6c. configVer 2.0.0 互換と 2.1.0 変換 API テスト
+        expect(str_contains($idxHtml, 'id="legacy-config-banner"')
+            && str_contains($idxHtml, 'id="modal-config-upgrade"')
+            && str_contains($idxHtml, 'id="btn-confirm-config-upgrade"'),
+            '旧バージョン設定の変換確認バナー・モーダル要素が存在すること');
+        $legacySite = "$tmp/legacy-site";
+        exec('php ' . escapeshellarg(dirname(__DIR__) . '/index.php') . ' init ' . escapeshellarg($legacySite));
+        $legacyCfgPath = "$legacySite/conf/mghsite.json";
+        $legacyCfg = json_decode((string) file_get_contents($legacyCfgPath), true, flags: JSON_THROW_ON_ERROR);
+        expect(($legacyCfg['configVer'] ?? '') === '2.1.0', 'init で生成される新規サイトの configVer は 2.1.0 であること');
+        $legacyCfg['configVer'] = '2.0.0';
+        unset($legacyCfg['responsive'], $legacyCfg['site']['templateTablet'], $legacyCfg['site']['templateMobile']);
+        file_put_contents($legacyCfgPath, json_encode($legacyCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+        [$swLegacy] = httpCall($port, '/api/sites/switch', 'POST', $authHeaders,
+            json_encode(['path' => str_replace('\\', '/', (string) realpath($legacySite))], JSON_THROW_ON_ERROR));
+        expect($swLegacy === 200, '旧バージョン (2.0.0) サイトへ切替できること');
+        [$legacySiteStatus, $legacySiteRaw] = httpCall($port, '/api/site');
+        $legacySiteJson = json_decode($legacySiteRaw, true, flags: JSON_THROW_ON_ERROR);
+        expect($legacySiteStatus === 200 && ($legacySiteJson['configStatus']['needsUpgrade'] ?? false) === true,
+            '2.0.0 サイト読み込み時に configStatus.needsUpgrade=true が返ること');
+        [$upStatus, $upRaw] = httpCall($port, '/api/config/upgrade', 'POST', $authHeaders, json_encode(['scope' => 'site'], JSON_THROW_ON_ERROR));
+        expect($upStatus === 200, "POST /api/config/upgrade 失敗: $upRaw");
+        $upgradedDisk = json_decode((string) file_get_contents($legacyCfgPath), true, flags: JSON_THROW_ON_ERROR);
+        expect(($upgradedDisk['configVer'] ?? '') === '2.1.0'
+            && isset($upgradedDisk['responsive']['tabletMaxWidth'], $upgradedDisk['responsive']['mobileMaxWidth'])
+            && array_key_exists('templateTablet', $upgradedDisk['site'])
+            && array_key_exists('templateMobile', $upgradedDisk['site']),
+            '変換 API により configVer 2.1.0 と responsive / templateTablet / templateMobile が書き込まれること');
+        [$swBackB2] = httpCall($port, '/api/sites/switch', 'POST', $authHeaders,
+            json_encode(['path' => $siteBPath], JSON_THROW_ON_ERROR));
+        expect($swBackB2 === 200, 'siteB への再復帰切替');
 
         // 9.7. ファイル一覧・参照元解析・テンプレート付き新規作成・複数削除 API テスト
         expect(str_contains($idxHtml, 'id="left-tab-pages"')

@@ -6,7 +6,7 @@ namespace MergeHtml\Studio;
 
 use InvalidArgumentException;
 use RuntimeException;
-use function MergeHtml\Core\{absolutePath, canonicalPath, loadConfigJson, relativePath};
+use function MergeHtml\Core\{absolutePath, canonicalPath, loadConfigJson, loadJson, relativePath};
 use const MergeHtml\Core\MGH_CONFIG_VER;
 
 /**
@@ -47,21 +47,53 @@ final class ReleaseStore
                 try {
                     $cfg = loadConfigJson($full);
                     $relSec = is_array($cfg['release'] ?? null) ? $cfg['release'] : [];
+                    $type = strtolower(trim((string) ($relSec['type'] ?? 'dynamic')));
+                    if (!in_array($type, ['dynamic', 'static'], true)) {
+                        $type = 'dynamic';
+                    }
                     $srvSec = is_array($cfg['server'] ?? null) ? $cfg['server'] : [];
                     $sitesSec = is_array($cfg['sites'] ?? null) ? $cfg['sites'] : [];
+                    $staticSec = is_array($cfg['static'] ?? null) ? $cfg['static'] : [];
                     $outputDirRaw = (string) ($relSec['outputDir'] ?? '');
                     $resolvedOutput = $outputDirRaw !== ''
                         ? canonicalPath(absolutePath($this->releasesDir, $outputDirRaw))
                         : canonicalPath($this->mghRoot . '/dist/' . $stem);
+                    $staticSitesRaw = [];
+                    if (is_array($staticSec['sites'] ?? null)) {
+                        $staticSitesRaw = $staticSec['sites'];
+                    } elseif (is_string($staticSec['siteDir'] ?? null) && trim($staticSec['siteDir']) !== '') {
+                        $staticSitesRaw = [[
+                            'siteDir' => $staticSec['siteDir'],
+                            'mode' => $staticSec['mode'] ?? 'all',
+                            'groupId' => $staticSec['groupId'] ?? '',
+                            'targetId' => $staticSec['targetId'] ?? '',
+                        ]];
+                    }
+                    $staticSiteNames = [];
+                    foreach ($staticSitesRaw as $ss) {
+                        if (is_array($ss) && !empty($ss['siteDir']) && is_string($ss['siteDir'])) {
+                            $staticSiteNames[] = basename(rtrim(str_replace('\\', '/', trim($ss['siteDir'])), '/'));
+                        }
+                    }
+                    $firstStatic = is_array($staticSitesRaw[0] ?? null) ? $staticSitesRaw[0] : [];
+                    $staticSiteDir = trim((string) ($firstStatic['siteDir'] ?? ''));
+                    $staticSiteName = $staticSiteNames[0] ?? '';
                     $items[] = [
                         'name' => (string) ($relSec['name'] ?? $stem),
                         'fileName' => $stem,
+                        'type' => $type,
                         'description' => (string) ($relSec['description'] ?? ''),
                         'origin' => (string) ($srvSec['origin'] ?? ''),
                         'outputDir' => $outputDirRaw,
                         'resolvedOutputDir' => $resolvedOutput,
                         'httpsRedirect' => (bool) ($relSec['httpsRedirect'] ?? false),
-                        'siteCount' => count($sitesSec),
+                        'siteCount' => $type === 'static' ? count($staticSiteNames) : count($sitesSec),
+                        'staticSiteDir' => $staticSiteDir,
+                        'staticSiteName' => $staticSiteName,
+                        'staticSiteNames' => $staticSiteNames,
+                        'staticMode' => (string) ($firstStatic['mode'] ?? 'all'),
+                        'staticGroupId' => (string) ($firstStatic['groupId'] ?? ''),
+                        'staticTargetId' => (string) ($firstStatic['targetId'] ?? ''),
                         'path' => canonicalPath($full),
                         'config' => $cfg,
                     ];
@@ -69,12 +101,19 @@ final class ReleaseStore
                     $items[] = [
                         'name' => $stem,
                         'fileName' => $stem,
+                        'type' => 'dynamic',
                         'description' => '',
                         'origin' => '',
                         'outputDir' => '',
                         'resolvedOutputDir' => '',
                         'httpsRedirect' => false,
                         'siteCount' => 0,
+                        'staticSiteDir' => '',
+                        'staticSiteName' => '',
+                        'staticSiteNames' => [],
+                        'staticMode' => 'all',
+                        'staticGroupId' => '',
+                        'staticTargetId' => '',
                         'path' => canonicalPath($full),
                         'error' => $e->getMessage(),
                         'config' => null,
@@ -87,9 +126,56 @@ final class ReleaseStore
         $availableSites = [];
         foreach ($discovered as $site) {
             $endpoint = '';
+            $groups = [];
+            $targets = [];
             try {
-                $siteJson = loadConfigJson($site['path'] . '/conf/mghsite.json');
+                $siteConfPath = $site['path'] . '/conf/mghsite.json';
+                $siteJson = loadConfigJson($siteConfPath);
                 $endpoint = (string) ($siteJson['site']['endpoint'] ?? '');
+                $tableRel = (string) ($siteJson['site']['table'] ?? 'mghtable.json');
+                $tablePath = canonicalPath(absolutePath(dirname($siteConfPath), $tableRel));
+                if (is_file($tablePath)) {
+                    $tableJson = loadJson($tablePath);
+                    foreach (($tableJson['groups'] ?? []) as $g) {
+                        if (!is_array($g)) {
+                            continue;
+                        }
+                        $gid = trim((string) ($g['groupid'] ?? ''));
+                        if ($gid !== '') {
+                            $groups[] = [
+                                'id' => $gid,
+                                'title' => (string) ($g['title'] ?? ''),
+                            ];
+                        }
+                    }
+                    foreach (($tableJson['pages'] ?? []) as $p) {
+                        if (!is_array($p)) {
+                            continue;
+                        }
+                        $pid = trim((string) ($p['pageid'] ?? ''));
+                        $contents = $p['contents'] ?? null;
+                        if ($pid === '' || !is_array($contents) || $contents === []) {
+                            continue;
+                        }
+                        $pTitle = (string) ($p['title'] ?? '');
+                        $targets[] = [
+                            'id' => $pid,
+                            'label' => $pTitle !== '' ? "$pid ($pTitle)" : $pid,
+                        ];
+                        foreach ($contents as $cid => $cRow) {
+                            $cidStr = trim((string) $cid);
+                            if ($cidStr === '' || !is_array($cRow)) {
+                                continue;
+                            }
+                            $cTitle = (string) ($cRow['title'] ?? '');
+                            $fullId = "$pid/$cidStr";
+                            $targets[] = [
+                                'id' => $fullId,
+                                'label' => $cTitle !== '' ? "$fullId ($cTitle)" : $fullId,
+                            ];
+                        }
+                    }
+                }
             } catch (\Throwable) {
             }
             $relPath = relativePath($site['path'], $this->releasesDir);
@@ -99,6 +185,8 @@ final class ReleaseStore
                 'path' => $site['path'],
                 'siteDir' => $relPath,
                 'endpoint' => $endpoint,
+                'groups' => $groups,
+                'targets' => $targets,
             ];
         }
 
@@ -132,77 +220,26 @@ final class ReleaseStore
      */
     public function saveRelease(array $payload, ?string $originalName = null): array
     {
-        $ver = defined('MergeHtml\\Core\\MGH_CONFIG_VER') ? MGH_CONFIG_VER : '2.0.0';
+        $ver = defined('MergeHtml\\Core\\MGH_CONFIG_VER') ? MGH_CONFIG_VER : '2.1.0';
+        $payloadVer = isset($payload['configVer']) && is_string($payload['configVer']) && trim($payload['configVer']) !== ''
+            ? trim($payload['configVer'])
+            : '';
+        if ($payloadVer !== '' && function_exists('MergeHtml\\Core\\isSupportedConfigVersion') && \MergeHtml\Core\isSupportedConfigVersion($payloadVer)) {
+            $ver = $payloadVer;
+        }
         $relSec = is_array($payload['release'] ?? null) ? $payload['release'] : [];
         $srvSec = is_array($payload['server'] ?? null) ? $payload['server'] : [];
         $logSec = is_array($payload['log'] ?? null) ? $payload['log'] : [];
         $lockSec = is_array($payload['lock'] ?? null) ? $payload['lock'] : [];
         $sitesSec = is_array($payload['sites'] ?? null) ? $payload['sites'] : [];
+        $staticSec = is_array($payload['static'] ?? null) ? $payload['static'] : [];
 
         $name = trim((string) ($relSec['name'] ?? ''));
         self::assertSafeName($name);
 
-        $origin = rtrim(trim((string) ($srvSec['origin'] ?? '')), '/');
-        if ($origin !== '') {
-            $parts = parse_url($origin);
-            if (!$parts || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
-                throw new InvalidArgumentException("公開先オリジン（server.origin）はホスト名を含む http:// または https:// URL で指定してください。");
-            }
-        }
-
-        if ($sitesSec === []) {
-            throw new InvalidArgumentException('公開対象サイトを 1 つ以上選択してください。');
-        }
-
-        $normalizedSites = [];
-        $defaultHosts = [];
-        foreach ($sitesSec as $idx => $entry) {
-            if (!is_array($entry)) {
-                throw new InvalidArgumentException("sites[$idx] の形式が不正です。");
-            }
-            $siteDir = trim((string) ($entry['siteDir'] ?? ''));
-            if ($siteDir === '') {
-                throw new InvalidArgumentException("sites[$idx].siteDir を指定してください。");
-            }
-            $resolvedSite = canonicalPath(absolutePath($this->releasesDir, $siteDir));
-            if (!is_file("$resolvedSite/conf/mghsite.json")) {
-                throw new InvalidArgumentException("sites[$idx] のサイト設定ファイルが見つかりません: $resolvedSite/conf/mghsite.json");
-            }
-            $row = [
-                'siteDir' => $siteDir,
-                'enabled' => array_key_exists('enabled', $entry) ? (bool) $entry['enabled'] : true,
-            ];
-            $isDefault = array_key_exists('default', $entry) ? (bool) $entry['default'] : false;
-            if ($isDefault) {
-                $row['default'] = true;
-            }
-            if (array_key_exists('endpoint', $entry) && $entry['endpoint'] !== null) {
-                $ep = trim((string) $entry['endpoint']);
-                if ($ep !== '' && !str_starts_with($ep, '/')) {
-                    throw new InvalidArgumentException("sites[$idx].endpoint は空文字または '/' で始まるパスで指定してください。");
-                }
-                $row['endpoint'] = $ep;
-            }
-            $effectiveOrigin = $origin;
-            if (isset($entry['origin']) && is_string($entry['origin']) && trim($entry['origin']) !== '') {
-                $rowOrigin = rtrim(trim($entry['origin']), '/');
-                $op = parse_url($rowOrigin);
-                if (!$op || !in_array(strtolower($op['scheme'] ?? ''), ['http', 'https'], true) || empty($op['host'])) {
-                    throw new InvalidArgumentException("sites[$idx].origin は有効な HTTP(S) URL で指定してください。");
-                }
-                $row['origin'] = $rowOrigin;
-                $effectiveOrigin = $rowOrigin;
-            } elseif ($origin === '') {
-                throw new InvalidArgumentException("server.origin または sites[$idx].origin を指定してください。");
-            }
-            if ($isDefault) {
-                $defaultHost = strtolower((string) (parse_url($effectiveOrigin, PHP_URL_HOST) ?? ''));
-                if (isset($defaultHosts[$defaultHost])) {
-                    throw new InvalidArgumentException("同一ホストに対して既定サイト（default: true）は 1 つまでしか指定できません: $defaultHost");
-                }
-                $defaultHosts[$defaultHost] = true;
-            }
-            $normalizedSites[] = $row;
+        $type = strtolower(trim((string) ($relSec['type'] ?? 'dynamic')));
+        if (!in_array($type, ['dynamic', 'static'], true)) {
+            throw new InvalidArgumentException("リリース形式（release.type）は 'dynamic' または 'static' で指定してください。");
         }
 
         $outputDir = trim((string) ($relSec['outputDir'] ?? ''));
@@ -210,31 +247,168 @@ final class ReleaseStore
             $outputDir = '../../../dist/' . $name;
         }
 
-        $normalized = [
-            'configVer' => $ver,
-            'release' => [
-                'name' => $name,
-                'description' => trim((string) ($relSec['description'] ?? '')),
-                'outputDir' => $outputDir,
-                'httpsRedirect' => (bool) ($relSec['httpsRedirect'] ?? true),
-            ],
-            'server' => [
-                'origin' => $origin,
-                'dataDir' => trim((string) ($srvSec['dataDir'] ?? '../data')) ?: '../data',
-                'upperLevelAccess' => (bool) ($srvSec['upperLevelAccess'] ?? false),
-            ],
-            'sites' => $normalizedSites,
-            'log' => [
-                'file' => trim((string) ($logSec['file'] ?? '../logs/mghserver.log')),
-                'maxSize' => max(1024, (int) ($logSec['maxSize'] ?? 1024000)),
-            ],
-            'lock' => [
-                'dir' => trim((string) ($lockSec['dir'] ?? '${dataDir}/locks')) ?: '${dataDir}/locks',
-                'retryCount' => max(0, (int) ($lockSec['retryCount'] ?? 50)),
-                'waitTime' => max(0.0, (float) ($lockSec['waitTime'] ?? 0.2)),
-                'timeOut' => max(1.0, (float) ($lockSec['timeOut'] ?? 10)),
-            ],
-        ];
+        if ($type === 'static') {
+            $rawStaticSites = [];
+            if (is_array($staticSec['sites'] ?? null)) {
+                $rawStaticSites = $staticSec['sites'];
+            } elseif (is_string($staticSec['siteDir'] ?? null) && trim($staticSec['siteDir']) !== '') {
+                $rawStaticSites = [[
+                    'siteDir' => $staticSec['siteDir'],
+                    'mode' => $staticSec['mode'] ?? 'all',
+                    'groupId' => $staticSec['groupId'] ?? '',
+                    'targetId' => $staticSec['targetId'] ?? '',
+                ]];
+            }
+            if ($rawStaticSites === []) {
+                throw new InvalidArgumentException('静的出力の対象サイトを 1 つ以上選択してください。');
+            }
+
+            $normalizedStaticSites = [];
+            $seenStaticIds = [];
+            foreach ($rawStaticSites as $idx => $entry) {
+                if (!is_array($entry)) {
+                    throw new InvalidArgumentException("static.sites[$idx] の形式が不正です。");
+                }
+                $siteDir = trim((string) ($entry['siteDir'] ?? ''));
+                if ($siteDir === '') {
+                    throw new InvalidArgumentException("static.sites[$idx].siteDir を指定してください。");
+                }
+                $resolvedSite = canonicalPath(absolutePath($this->releasesDir, $siteDir));
+                if (!is_file("$resolvedSite/conf/mghsite.json")) {
+                    throw new InvalidArgumentException("対象サイトの設定ファイルが見つかりません: $resolvedSite/conf/mghsite.json");
+                }
+                $siteId = basename($resolvedSite);
+                if (isset($seenStaticIds[$siteId])) {
+                    throw new InvalidArgumentException("同一サイト名（$siteId）を重複して選択できません。");
+                }
+                $seenStaticIds[$siteId] = true;
+
+                $mode = strtolower(trim((string) ($entry['mode'] ?? 'all')));
+                if (!in_array($mode, ['all', 'group', 'target'], true)) {
+                    throw new InvalidArgumentException("static.sites[$idx].mode は 'all'・'group'・'target' のいずれかで指定してください。");
+                }
+                $groupId = trim((string) ($entry['groupId'] ?? ''));
+                $targetId = trim((string) ($entry['targetId'] ?? ''));
+                if ($mode === 'group' && $groupId === '') {
+                    throw new InvalidArgumentException("サイト「{$siteId}」でグループ指定時は対象グループ ID を選択してください。");
+                }
+                if ($mode === 'target' && $targetId === '') {
+                    throw new InvalidArgumentException("サイト「{$siteId}」で単一ページ指定時は対象ページ / コンテンツ ID を選択してください。");
+                }
+
+                $normalizedStaticSites[] = [
+                    'siteDir' => $siteDir,
+                    'mode' => $mode,
+                    'groupId' => $mode === 'group' ? $groupId : '',
+                    'targetId' => $mode === 'target' ? $targetId : '',
+                ];
+            }
+
+            $normalized = [
+                'configVer' => $ver,
+                'release' => [
+                    'name' => $name,
+                    'type' => 'static',
+                    'description' => trim((string) ($relSec['description'] ?? '')),
+                    'outputDir' => $outputDir,
+                ],
+                'static' => [
+                    'pack' => array_key_exists('pack', $staticSec) ? (bool) $staticSec['pack'] : true,
+                    'clear' => array_key_exists('clear', $staticSec) ? (bool) $staticSec['clear'] : false,
+                    'sites' => $normalizedStaticSites,
+                ],
+            ];
+        } else {
+            $origin = rtrim(trim((string) ($srvSec['origin'] ?? '')), '/');
+            if ($origin !== '') {
+                $parts = parse_url($origin);
+                if (!$parts || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
+                    throw new InvalidArgumentException("公開先オリジン（server.origin）はホスト名を含む http:// または https:// URL で指定してください。");
+                }
+            }
+
+            if ($sitesSec === []) {
+                throw new InvalidArgumentException('公開対象サイトを 1 つ以上選択してください。');
+            }
+
+            $normalizedSites = [];
+            $defaultHosts = [];
+            foreach ($sitesSec as $idx => $entry) {
+                if (!is_array($entry)) {
+                    throw new InvalidArgumentException("sites[$idx] の形式が不正です。");
+                }
+                $siteDir = trim((string) ($entry['siteDir'] ?? ''));
+                if ($siteDir === '') {
+                    throw new InvalidArgumentException("sites[$idx].siteDir を指定してください。");
+                }
+                $resolvedSite = canonicalPath(absolutePath($this->releasesDir, $siteDir));
+                if (!is_file("$resolvedSite/conf/mghsite.json")) {
+                    throw new InvalidArgumentException("sites[$idx] のサイト設定ファイルが見つかりません: $resolvedSite/conf/mghsite.json");
+                }
+                $row = [
+                    'siteDir' => $siteDir,
+                    'enabled' => array_key_exists('enabled', $entry) ? (bool) $entry['enabled'] : true,
+                ];
+                $isDefault = array_key_exists('default', $entry) ? (bool) $entry['default'] : false;
+                if ($isDefault) {
+                    $row['default'] = true;
+                }
+                if (array_key_exists('endpoint', $entry) && $entry['endpoint'] !== null) {
+                    $ep = trim((string) $entry['endpoint']);
+                    if ($ep !== '' && !str_starts_with($ep, '/')) {
+                        throw new InvalidArgumentException("sites[$idx].endpoint は空文字または '/' で始まるパスで指定してください。");
+                    }
+                    $row['endpoint'] = $ep;
+                }
+                $effectiveOrigin = $origin;
+                if (isset($entry['origin']) && is_string($entry['origin']) && trim($entry['origin']) !== '') {
+                    $rowOrigin = rtrim(trim($entry['origin']), '/');
+                    $op = parse_url($rowOrigin);
+                    if (!$op || !in_array(strtolower($op['scheme'] ?? ''), ['http', 'https'], true) || empty($op['host'])) {
+                        throw new InvalidArgumentException("sites[$idx].origin は有効な HTTP(S) URL で指定してください。");
+                    }
+                    $row['origin'] = $rowOrigin;
+                    $effectiveOrigin = $rowOrigin;
+                } elseif ($origin === '') {
+                    throw new InvalidArgumentException("server.origin または sites[$idx].origin を指定してください。");
+                }
+                if ($isDefault) {
+                    $defaultHost = strtolower((string) (parse_url($effectiveOrigin, PHP_URL_HOST) ?? ''));
+                    if (isset($defaultHosts[$defaultHost])) {
+                        throw new InvalidArgumentException("同一ホストに対して既定サイト（default: true）は 1 つまでしか指定できません: $defaultHost");
+                    }
+                    $defaultHosts[$defaultHost] = true;
+                }
+                $normalizedSites[] = $row;
+            }
+
+            $normalized = [
+                'configVer' => $ver,
+                'release' => [
+                    'name' => $name,
+                    'type' => 'dynamic',
+                    'description' => trim((string) ($relSec['description'] ?? '')),
+                    'outputDir' => $outputDir,
+                    'httpsRedirect' => (bool) ($relSec['httpsRedirect'] ?? true),
+                ],
+                'server' => [
+                    'origin' => $origin,
+                    'dataDir' => trim((string) ($srvSec['dataDir'] ?? '../data')) ?: '../data',
+                    'upperLevelAccess' => (bool) ($srvSec['upperLevelAccess'] ?? false),
+                ],
+                'sites' => $normalizedSites,
+                'log' => [
+                    'file' => trim((string) ($logSec['file'] ?? '../logs/mghserver.log')),
+                    'maxSize' => max(1024, (int) ($logSec['maxSize'] ?? 1024000)),
+                ],
+                'lock' => [
+                    'dir' => trim((string) ($lockSec['dir'] ?? '${dataDir}/locks')) ?: '${dataDir}/locks',
+                    'retryCount' => max(0, (int) ($lockSec['retryCount'] ?? 50)),
+                    'waitTime' => max(0.0, (float) ($lockSec['waitTime'] ?? 0.2)),
+                    'timeOut' => max(1.0, (float) ($lockSec['timeOut'] ?? 10)),
+                ],
+            ];
+        }
 
         if (!is_dir($this->releasesDir) && !mkdir($this->releasesDir, 0777, true) && !is_dir($this->releasesDir)) {
             throw new RuntimeException("リリース設定ディレクトリを作成できません: {$this->releasesDir}");
@@ -363,9 +537,20 @@ final class ReleaseStore
             $explorerOpened = true;
         }
 
+        $releaseType = 'dynamic';
+        try {
+            $loaded = loadConfigJson($configPath);
+            $tVal = strtolower(trim((string) ($loaded['release']['type'] ?? 'dynamic')));
+            if (in_array($tVal, ['dynamic', 'static'], true)) {
+                $releaseType = $tVal;
+            }
+        } catch (\Throwable) {
+        }
+
         return [
             'ok' => true,
             'name' => $name,
+            'type' => $releaseType,
             'outputDir' => $outputDir,
             'fileCount' => $fileCount,
             'siteCount' => $siteCount,

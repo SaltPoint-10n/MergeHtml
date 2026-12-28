@@ -484,6 +484,29 @@ final class HttpServer
                 $this->sendJson($id, 200, $result);
                 return;
             }
+            if ($path === '/api/config/upgrade' && $method === 'POST') {
+                $payload = $body !== '' ? $this->decodeJsonBody($body) : [];
+                $scope = (string) ($payload['scope'] ?? 'site');
+                if ($scope === 'all') {
+                    $siteRes = $this->store->upgradeConfig('site');
+                    $studioFile = $this->store->configScopeFiles()['studio'];
+                    if (is_file($studioFile)) {
+                        try {
+                            $this->store->upgradeConfig('studio');
+                        } catch (\Throwable) {
+                        }
+                    }
+                    $result = $siteRes;
+                    $result['upgradedScopes'] = ['site', 'studio'];
+                } else {
+                    $result = $this->store->upgradeConfig($scope);
+                    $result['upgradedScopes'] = [$scope];
+                }
+                $this->lastSnapshot = $this->store->snapshotWatchedFiles();
+                $this->broadcastEvent('reload:config', ['scope' => $scope, 'check' => $result['site']['check'], 'source' => 'gui', 'ts' => time()]);
+                $this->sendJson($id, 200, $result);
+                return;
+            }
             if ($path === '/api/table' && $method === 'GET') {
                 $this->sendJson($id, 200, $this->store->getTableData());
                 return;
@@ -705,7 +728,8 @@ final class HttpServer
                 $origin = "http://$host";
                 $cookies = $this->parseCookieHeader($headers['cookie'] ?? '');
                 $responseCookies = [];
-                $html = $this->store->renderMergedPage($contentId, $origin, rawHtml: $raw, cookies: $cookies, responseCookies: $responseCookies, studioOrigin: $studioOrigin);
+                $device = isset($query['device']) && is_string($query['device']) ? $query['device'] : 'pc';
+                $html = $this->store->renderMergedPage($contentId, $origin, rawHtml: $raw, cookies: $cookies, responseCookies: $responseCookies, studioOrigin: $studioOrigin, device: $device);
                 $contentType = $raw ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8';
                 $extraHeaders = $previewHeaders;
                 foreach ($responseCookies as [$cName, $cVal, $maxAge]) {
@@ -758,7 +782,8 @@ final class HttpServer
                 $origin = "http://$host";
                 $cookies = $this->parseCookieHeader($headers['cookie'] ?? '');
                 $responseCookies = [];
-                $html = $this->store->renderMergedPage($targetId, $origin, rawHtml: $raw, cookies: $cookies, responseCookies: $responseCookies, studioOrigin: $studioOrigin);
+                $device = isset($query['device']) && is_string($query['device']) ? $query['device'] : 'pc';
+                $html = $this->store->renderMergedPage($targetId, $origin, rawHtml: $raw, cookies: $cookies, responseCookies: $responseCookies, studioOrigin: $studioOrigin, device: $device);
                 $contentType = $raw ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8';
                 $extraHeaders = $previewHeaders;
                 foreach ($responseCookies as [$cName, $cVal, $maxAge]) {

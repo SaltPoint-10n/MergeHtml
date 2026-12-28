@@ -41,7 +41,7 @@ final class Packager
         $endpoint = ($siteSlug !== '' && $siteSlug !== '.' && $siteSlug !== '..') ? '/' . $siteSlug : '';
 
         $siteConfig = [
-            'configVer' => '2.0.0',
+            'configVer' => '2.1.0',
             'site' => [
                 'endpoint' => $endpoint,
                 'topPage' => '/index.html',
@@ -49,9 +49,16 @@ final class Packager
                 'webAssetRoot' => '',
                 'tableFile' => 'mghtable.json',
                 'template' => './template/default',
+                'templateTablet' => '',
+                'templateMobile' => '',
                 'defaultTitle' => 'サンプルサイト',
                 'docTypeRule' => '^<!DOCTYPE html>$',
                 'writeState' => true,
+            ],
+            'responsive' => [
+                'enabled' => true,
+                'tabletMaxWidth' => 1024,
+                'mobileMaxWidth' => 767,
             ],
             'pathConvert' => [
                 'img' => true,
@@ -81,7 +88,7 @@ final class Packager
         ];
 
         $table = [
-            'version' => '2.0.0',
+            'version' => '2.1.0',
             'groups' => [
                 [
                     'level' => 0,
@@ -508,7 +515,8 @@ HTML;
             throw new RuntimeException("展開後の検証エラー: conf/mghsite.json が含まれていません ($resolvedDest)");
         }
         $parsed = json_decode((string) file_get_contents($configFile), true, flags: JSON_THROW_ON_ERROR);
-        if (!is_array($parsed) || ($parsed['configVer'] ?? null) !== '2.0.0' || !isset($parsed['site']) || !is_array($parsed['site'])) {
+        $cfgVer = is_array($parsed) ? ($parsed['configVer'] ?? null) : null;
+        if (!is_array($parsed) || !in_array($cfgVer, ['2.0.0', '2.1.0'], true) || !isset($parsed['site']) || !is_array($parsed['site'])) {
             throw new RuntimeException("展開後の検証エラー: conf/mghsite.json の configVer または site スキーマが不正です ($resolvedDest)");
         }
 
