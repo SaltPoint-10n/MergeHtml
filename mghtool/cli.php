@@ -260,8 +260,11 @@ function runCommand(Console $console, array $config, array $tables, array $args)
         return 0;
     }
     $flags = $parameter = '';
+    $device = 'pc';
     foreach ($args as $arg) {
-        if (str_starts_with($arg, '-')) {
+        if (str_starts_with($arg, '--device=')) {
+            $device = \MergeHtml\Core\normalizeDevice(substr($arg, strlen('--device=')));
+        } elseif (str_starts_with($arg, '-')) {
             $flags .= substr($arg, 1);
         } else {
             $parameter = $arg;
@@ -269,15 +272,16 @@ function runCommand(Console $console, array $config, array $tables, array $args)
     }
     switch ($command) {
         case 'version':
-            $console->write('***** Merge HTML version ' . ($config['mghSystemVer'] ?? MGH_SYSTEM_VER) . " *****\n");
+            $systemVer = $config['mghSystemVer'] ?? MGH_SYSTEM_VER;
+            $console->write("***** Merge HTML version $systemVer *****\n");
             $versions = [
                 'config' => $config['mghConfigVer'] ?? MGH_CONFIG_VER,
                 'table' => $tables['version'] ?? '',
-                'command tools' => '1.1.2',
-                'main library' => '1.2.0',
-                'common library' => '1.1.1',
-                'counter library' => '1.1.0',
-                'menu library' => '1.1.1'
+                'command tools' => $systemVer,
+                'main library' => $systemVer,
+                'common library' => $systemVer,
+                'counter library' => $systemVer,
+                'menu library' => $systemVer
             ];
             foreach ($versions as $label => $version) {
                 $console->write("  mgh $label : $version\n");
@@ -291,7 +295,7 @@ function runCommand(Console $console, array $config, array $tables, array $args)
             }
             break;
         case 'merge':
-            mergePages($console, $config, $tables, $flags, $parameter);
+            mergePages($console, $config, $tables, $flags, $parameter, $device);
             break;
         case 'release':
             return releasePackage($console, $args);
@@ -307,7 +311,7 @@ function runCommand(Console $console, array $config, array $tables, array $args)
  * 全件、グループ、単一コンテンツの順に指定を判定し、静的 HTML を生成する。
  * コンテンツ ID を出力ファイル名に使い、-p 指定時は関連素材も収集する。
  */
-function mergePages(Console $console, array $config, array $tables, string $flags, string $parameter): void
+function mergePages(Console $console, array $config, array $tables, string $flags, string $parameter, string $device = 'pc'): void
 {
     $output = $config['htmlOutputDir'];
     // クリーン処理から素材を守るため、docRoot、その祖先、ファイルシステムのルートを出力先から除外する。
@@ -407,7 +411,7 @@ function mergePages(Console $console, array $config, array $tables, string $flag
         $target = $entry['target'];
         $filename = $entry['filename'];
         $console->write(t('cli.makingHtml', ['filename' => $filename]) . "\n");
-        $context = new MergeContext($config, $tables, $target, local: true);
+        $context = new MergeContext($config, $tables, $target, local: true, device: $device);
         $text = $context->mergeHtml();
         foreach (['mghmenu.js', 'mghform.js', 'mghmenu.css', 'mghsearch.css', 'mghsearch.js', 'mghselector.css', 'mghselector.js'] as $coreAsset) {
             if (str_contains($text, '/' . $coreAsset)) {

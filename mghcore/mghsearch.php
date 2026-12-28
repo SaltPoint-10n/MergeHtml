@@ -271,22 +271,43 @@ function renderSearchBox(MergeContext $context, string $text): string
         $placeholder = escapeAttribute($options['placeholder'] ?? 'サイト内検索...');
         $button = escapeText($options['button'] ?? '検索');
         $extraClass = trim((string) ($options['class'] ?? ''));
+        $mobileMode = strtolower(trim((string) ($options['mobile_mode'] ?? '')));
+        $tabletMode = strtolower(trim((string) ($options['tablet_mode'] ?? '')));
+        $visClasses = responsiveVisibilityClasses($options);
         $boxClass = escapeAttribute($extraClass !== '' ? "mgh-search-box $extraClass" : 'mgh-search-box');
         if ($context->local) {
             $staticExpanded = true;
             $staticMsg = escapeAttribute($options['static_message'] ?? '静的 HTML 版ではサイト内検索は利用できません。');
-            return "<div class=\"$boxClass\">"
+            $inner = "<div class=\"$boxClass\">"
                 . "<form class=\"mgh-search-box-form\" action=\"#\" method=\"get\" data-mgh-static-search=\"1\" data-static-message=\"$staticMsg\">"
                 . "<input class=\"mgh-search-box-input\" type=\"search\" name=\"q\" value=\"\" placeholder=\"$placeholder\" maxlength=\"200\">"
                 . "<button class=\"mgh-search-box-button\" type=\"submit\">$button</button>"
                 . '</form></div>';
+        } else {
+            $searchAction = escapeAttribute($context->assetUrl('search'));
+            $inner = "<div class=\"$boxClass\">"
+                . "<form class=\"mgh-search-box-form\" action=\"$searchAction\" method=\"get\">"
+                . "<input class=\"mgh-search-box-input\" type=\"search\" name=\"q\" value=\"\" placeholder=\"$placeholder\" maxlength=\"200\">"
+                . "<button class=\"mgh-search-box-button\" type=\"submit\">$button</button>"
+                . '</form></div>';
         }
-        $searchAction = escapeAttribute($context->assetUrl('search'));
-        return "<div class=\"$boxClass\">"
-            . "<form class=\"mgh-search-box-form\" action=\"$searchAction\" method=\"get\">"
-            . "<input class=\"mgh-search-box-input\" type=\"search\" name=\"q\" value=\"\" placeholder=\"$placeholder\" maxlength=\"200\">"
-            . "<button class=\"mgh-search-box-button\" type=\"submit\">$button</button>"
-            . '</form></div>';
+        if ($mobileMode === '' && $tabletMode === '' && $visClasses === '') {
+            return $inner;
+        }
+        $wrapClasses = ['mgh-search-wrap'];
+        if ($visClasses !== '') {
+            $wrapClasses[] = $visClasses;
+        }
+        if ($mobileMode !== '') {
+            $wrapClasses[] = "mgh-search-mobile-{$mobileMode}";
+        }
+        if ($tabletMode !== '') {
+            $wrapClasses[] = "mgh-search-tablet-{$tabletMode}";
+        }
+        $toggleBtn = ($mobileMode === 'toggle' || $tabletMode === 'toggle')
+            ? '<button type="button" class="mgh-search-toggle-btn" data-mgh-search-toggle="1" aria-expanded="false">' . $button . '</button>'
+            : '';
+        return '<div class="' . escapeAttribute(implode(' ', $wrapClasses)) . '">' . $toggleBtn . $inner . '</div>';
     }, $text) ?? $text;
     if ($expanded) {
         $text = injectCoreStylesheet($text, $context->assetUrl('mghsearch.css'), '~<link\b[^>]*href\s*=\s*["\'][^"\']*search\.css(?:\?[^"\']*)?["\']~i');

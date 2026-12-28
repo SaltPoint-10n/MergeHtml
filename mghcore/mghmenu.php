@@ -313,6 +313,150 @@ function pageMenu(MergeContext $context): string
 }
 
 /**
+ * レスポンシブ用の MENU ラッパーとクラス名を構築する。
+ * 属性が指定されていない場合は元の HTML をそのまま返す（完全後方互換）。
+ */
+function wrapMenuResponsive(MergeContext $context, string $menuType, string $html, array $options, bool &$needsMenuJs): string
+{
+    if ($html === '') {
+        return '';
+    }
+    $mobileMode = strtolower(trim((string) ($options['mobile_mode'] ?? '')));
+    $tabletMode = strtolower(trim((string) ($options['tablet_mode'] ?? '')));
+    $visClasses = responsiveVisibilityClasses($options);
+
+    if ($mobileMode === '' && $tabletMode === '' && $visClasses === '') {
+        return $html;
+    }
+
+    $classes = ['mgh-menu-wrap', 'mgh-menu-' . $menuType];
+    if ($visClasses !== '') {
+        $classes[] = $visClasses;
+    }
+    if ($mobileMode !== '') {
+        $classes[] = "mgh-menu-{$menuType}-mobile-{$mobileMode}";
+    }
+    if ($tabletMode !== '') {
+        $classes[] = "mgh-menu-{$menuType}-tablet-{$tabletMode}";
+    }
+
+    $isExpander = ($menuType === 'group' || $menuType === 'content')
+        && ($mobileMode === 'expander' || $tabletMode === 'expander');
+    if ($isExpander) {
+        $expDefault = strtolower(trim((string) ($options['expander_default'] ?? 'closed')));
+        $expOpen = ($expDefault === 'open');
+        $expLabel = trim((string) ($options['expander_label'] ?? 'Menu'));
+        if ($expLabel === '') {
+            $expLabel = 'Menu';
+        }
+        $toggleGroups = (string) ($options['toggle_groups'] ?? '1') !== '0';
+        if ($expOpen) {
+            $classes[] = 'mgh-is-open';
+        }
+        $needsMenuJs = true;
+        $ariaExpanded = $expOpen ? 'true' : 'false';
+        $dataToggleGroups = $toggleGroups ? '1' : '0';
+        $btn = '<button type="button" class="mgh-expander-btn" data-mgh-expander-toggle="1" aria-expanded="' . $ariaExpanded . '">'
+            . '<span class="mgh-expander-label">' . escapeText($expLabel) . '</span>'
+            . '<span class="mgh-expander-icon" aria-hidden="true"></span>'
+            . '</button>';
+        return '<div class="' . escapeAttribute(implode(' ', $classes)) . '" data-mgh-toggle-groups="' . $dataToggleGroups . '">'
+            . $btn
+            . '<div class="mgh-expander-body">' . $html . '</div>'
+            . '</div>' . "\n";
+    }
+
+    return '<div class="' . escapeAttribute(implode(' ', $classes)) . '">' . $html . '</div>' . "\n";
+}
+
+/**
+ * メニューバーのハンバーガーモード用：バー左側に残す先頭グループ（トップ）リンクを構築する。
+ */
+function buildHamburgerTopLink(MergeContext $context, ?string $groupId = null): string
+{
+    $baseGroupId = trim((string) ($groupId ?? ''));
+    if ($baseGroupId === '') {
+        $targetLevel = 1;
+        $allowedIds = null;
+    } else {
+        $baseGroup = findRow($context->groups, 'groupid', $baseGroupId);
+        if ($baseGroup === []) {
+            return '';
+        }
+        $targetLevel = (int) $baseGroup['level'] + 1;
+        $allowedIds = descendantGroupIds($context->groups, $baseGroupId);
+    }
+
+    foreach ($context->groups as $row) {
+        $id = (string) ($row['groupid'] ?? '');
+        if ($id === '' || ($allowedIds !== null && !isset($allowedIds[$id]))) {
+            continue;
+        }
+        if ((int) ($row['level'] ?? 0) !== $targetLevel) {
+            continue;
+        }
+        $caption = escapeText($row['caption'] ?? '');
+        $url = sanitizeNavigationUrl($context->expandContentUrls($row['url'] ?? ''));
+        $target = escapeAttribute($row['target'] ?? '_top');
+        $isSelected = (($context->route[$targetLevel]['groupid'] ?? '') === $id);
+        $linkClass = $isSelected ? 'mgh-hb-top-link mgh-hb-top-select' : 'mgh-hb-top-link';
+        if ($url !== '') {
+            return '<a class="' . $linkClass . '" href="' . escapeAttribute($url) . '" target="' . $target . '">' . $caption . '</a>';
+        }
+        return '<span class="' . $linkClass . '">' . $caption . '</span>';
+    }
+    return '';
+}
+
+/**
+ * メニューバーのハンバーガーモード用モバイル/タブレット縦並びメニューを構築する。
+ */
+function buildHamburgerMenuList(MergeContext $context, ?string $groupId = null): string
+{
+    $baseGroupId = trim((string) ($groupId ?? ''));
+    if ($baseGroupId === '') {
+        $targetLevel = 1;
+        $allowedIds = null;
+    } else {
+        $baseGroup = findRow($context->groups, 'groupid', $baseGroupId);
+        if ($baseGroup === []) {
+            return '';
+        }
+        $targetLevel = (int) $baseGroup['level'] + 1;
+        $allowedIds = descendantGroupIds($context->groups, $baseGroupId);
+    }
+
+    $items = '';
+    foreach ($context->groups as $row) {
+        $id = (string) ($row['groupid'] ?? '');
+        if ($id === '' || ($allowedIds !== null && !isset($allowedIds[$id]))) {
+            continue;
+        }
+        $level = (int) ($row['level'] ?? 0);
+        if ($level < $targetLevel) {
+            continue;
+        }
+        $indent = max(0, ($level - $targetLevel) * 14);
+        $caption = escapeText($row['caption'] ?? '');
+        $url = sanitizeNavigationUrl($context->expandContentUrls($row['url'] ?? ''));
+        $target = escapeAttribute($row['target'] ?? '_top');
+        $link = $url !== ''
+            ? '<a href="' . escapeAttribute($url) . '" target="' . $target . '">' . $caption . '</a>'
+            : '<span>' . $caption . '</span>';
+        $items .= '<li class="mgh-hb-group" style="padding-left:' . $indent . 'px">' . $link . '</li>' . "\n";
+        if (optionFlag($row, 'menuBarPages')) {
+            foreach (groupContents($context, $id, true) as $content) {
+                $pUrl = escapeAttribute($context->pageUrl($content['pageid'], null, true));
+                $pCap = escapeText($content['caption'] ?? '');
+                $pIndent = $indent + 14;
+                $items .= '<li class="mgh-hb-page" style="padding-left:' . $pIndent . 'px"><a href="' . $pUrl . '" target="_self">' . $pCap . '</a></li>' . "\n";
+            }
+        }
+    }
+    return $items === '' ? '' : '<ul class="mgh-hamburger-list">' . "\n" . $items . '</ul>';
+}
+
+/**
  * HTML 内の <!-- mgh:MENU type="bar|content|route|group|page" ... --> タグを対応するナビゲーションの HTML に置き換える。
  */
 function renderMenus(MergeContext $context, string $text): string
@@ -324,22 +468,78 @@ function renderMenus(MergeContext $context, string $text): string
     $barCount = 0;
     $barDataOffset = 0;
     $expanded = false;
-    $text = preg_replace_callback('~<!--\s*mgh:MENU\b(.*?)-->~i', static function (array $match) use ($context, &$cache, &$barCount, &$barDataOffset, &$expanded): string {
+    $needsMenuJs = false;
+    $text = preg_replace_callback('~<!--\s*mgh:MENU\b(.*?)-->~i', static function (array $match) use ($context, &$cache, &$barCount, &$barDataOffset, &$expanded, &$needsMenuJs): string {
         $options = tagOptions($match[1]);
         $type = strtolower(trim((string) ($options['type'] ?? '')));
         $result = match ($type) {
-            'bar' => (static function () use ($context, $options, &$barCount, &$barDataOffset): string {
+            'bar' => (static function () use ($context, $options, &$barCount, &$barDataOffset, &$needsMenuJs): string {
                 $groupId = isset($options['groupid']) ? (string) $options['groupid'] : null;
                 $html = menuBar($context, $groupId, $barDataOffset, $barCount);
-                if ($html !== '') {
-                    ++$barCount;
+                if ($html === '') {
+                    return '';
                 }
-                return $html;
+                ++$barCount;
+                $mobileMode = strtolower(trim((string) ($options['mobile_mode'] ?? '')));
+                $tabletMode = strtolower(trim((string) ($options['tablet_mode'] ?? '')));
+                $visClasses = responsiveVisibilityClasses($options);
+                if ($mobileMode === '' && $tabletMode === '' && $visClasses === '') {
+                    return $html;
+                }
+                $classes = ['mgh-menu-wrap', 'mgh-menu-bar'];
+                if ($visClasses !== '') {
+                    $classes[] = $visClasses;
+                }
+                if ($mobileMode !== '') {
+                    $classes[] = "mgh-menu-bar-mobile-{$mobileMode}";
+                }
+                if ($tabletMode !== '') {
+                    $classes[] = "mgh-menu-bar-tablet-{$tabletMode}";
+                }
+                if ($mobileMode === 'hamburger' || $tabletMode === 'hamburger') {
+                    $hbLabel = trim((string) ($options['hamburger_label'] ?? 'Menu'));
+                    if ($hbLabel === '') {
+                        $hbLabel = 'Menu';
+                    }
+                    $hbPos = strtolower(trim((string) ($options['hamburger_pos'] ?? 'right'))) === 'left' ? 'left' : 'right';
+                    $hbOpen = strtolower(trim((string) ($options['hamburger_open'] ?? 'closed'))) === 'open';
+                    $classes[] = 'mgh-hb-pos-' . $hbPos;
+                    if ($hbOpen) {
+                        $classes[] = 'mgh-is-open';
+                    }
+                    $needsMenuJs = true;
+                    $ariaExp = $hbOpen ? 'true' : 'false';
+                    $hbTopLink = buildHamburgerTopLink($context, $groupId);
+                    $hbTitle = trim((string) ($options['hamburger_title'] ?? ''));
+                    $hbTitleHtml = $hbTitle !== ''
+                        ? '<span class="mgh-hb-bar-title">' . escapeText($hbTitle) . '</span>'
+                        : '';
+                    $hbBtn = '<button type="button" class="mgh-hamburger-btn" data-mgh-hamburger-toggle="1" aria-expanded="' . $ariaExp . '" aria-label="' . escapeAttribute($hbLabel) . '">'
+                        . '<span class="mgh-hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>'
+                        . '</button>';
+                    $hbBar = '<div class="mgh-hamburger-bar">' . $hbTopLink . $hbTitleHtml . $hbBtn . '</div>';
+                    $hbList = buildHamburgerMenuList($context, $groupId);
+                    $hbPanel = '<div class="mgh-hamburger-panel" role="dialog" aria-modal="true" aria-label="' . escapeAttribute($hbLabel) . '">'
+                        . '<div class="mgh-hamburger-backdrop" data-mgh-hamburger-close="1"></div>'
+                        . '<div class="mgh-hamburger-dialog">'
+                        . '<div class="mgh-hamburger-dialog-header">'
+                        . '<span class="mgh-hamburger-dialog-title">' . escapeText($hbLabel) . '</span>'
+                        . '<button type="button" class="mgh-hamburger-close" data-mgh-hamburger-close="1" aria-label="Close">&times;</button>'
+                        . '</div>'
+                        . '<div class="mgh-hamburger-dialog-body">' . $hbList . '</div>'
+                        . '</div>'
+                        . '</div>';
+                    return '<div class="' . escapeAttribute(implode(' ', $classes)) . '">'
+                        . $hbBar
+                        . '<div class="mgh-menu-bar-body">' . $html . $hbPanel . '</div>'
+                        . '</div>' . "\n";
+                }
+                return '<div class="' . escapeAttribute(implode(' ', $classes)) . '">' . $html . '</div>' . "\n";
             })(),
-            'content' => $cache['content'] ??= contentMenu($context),
-            'route' => $cache['route'] ??= routeMenu($context),
-            'page' => $cache['page'] ??= pageMenu($context),
-            'group' => menuTable('gr_menu', groupMenu($context, max(1, (int) ($options['level'] ?? 1)), (string) ($options['expand'] ?? ''))),
+            'content' => wrapMenuResponsive($context, 'content', $cache['content'] ??= contentMenu($context), $options, $needsMenuJs),
+            'route' => wrapMenuResponsive($context, 'route', $cache['route'] ??= routeMenu($context), $options, $needsMenuJs),
+            'page' => wrapMenuResponsive($context, 'page', $cache['page'] ??= pageMenu($context), $options, $needsMenuJs),
+            'group' => wrapMenuResponsive($context, 'group', menuTable('gr_menu', groupMenu($context, max(1, (int) ($options['level'] ?? 1)), (string) ($options['expand'] ?? ''))), $options, $needsMenuJs),
             default => null,
         };
         if ($result === null) {
@@ -350,6 +550,14 @@ function renderMenus(MergeContext $context, string $text): string
     }, $text) ?? $text;
     if ($expanded) {
         $text = injectCoreStylesheet($text, $context->assetUrl('mghmenu.css'), '~<link\b[^>]*href\s*=\s*["\'][^"\']*menu\.css(?:\?[^"\']*)?["\']~i');
+        if ($needsMenuJs && !str_contains($text, 'mghmenu.js')) {
+            $jsTag = '<script type="text/javascript" src="' . escapeAttribute($context->assetUrl('mghmenu.js')) . '" defer></script>';
+            if (preg_match('~</body>~i', $text)) {
+                $text = preg_replace('~</body>~i', "  $jsTag\n</body>", $text, 1) ?? $text;
+            } else {
+                $text .= "\n" . $jsTag;
+            }
+        }
     }
     return $text;
 }

@@ -626,3 +626,213 @@ function injectCoreStylesheet(string $html, string $coreHref, string $customLink
     }
     return $html;
 }
+
+/**
+ * デバイス指定文字列を 'pc' | 'tablet' | 'mobile' に正規化する。
+ */
+function normalizeDevice(string $raw): string
+{
+    $v = strtolower(trim($raw));
+    return match ($v) {
+        'mobile', 'sp', 'phone', 'smartphone' => 'mobile',
+        'tablet', 'tab', 'pad' => 'tablet',
+        default => 'pc',
+    };
+}
+
+/**
+ * リクエスト情報から表示対象デバイス ('pc' | 'tablet' | 'mobile') を判定する。
+ * 優先順位: ?device= クエリ → mgh_device Cookie → Sec-CH-UA-Mobile / User-Agent。
+ */
+function detectDevice(
+    array $requestValues = [],
+    array $cookies = [],
+    string $userAgent = '',
+    string $chMobile = ''
+): string {
+    if (isset($requestValues['device'])) {
+        $raw = is_array($requestValues['device']) ? end($requestValues['device']) : $requestValues['device'];
+        if (is_string($raw) && trim($raw) !== '') {
+            return normalizeDevice($raw);
+        }
+    }
+    if (isset($cookies['mgh_device']) && is_string($cookies['mgh_device']) && trim($cookies['mgh_device']) !== '') {
+        return normalizeDevice($cookies['mgh_device']);
+    }
+    if (trim($chMobile) === '?1') {
+        return 'mobile';
+    }
+    $ua = strtolower($userAgent);
+    if ($ua !== '') {
+        if (str_contains($ua, 'ipad') || str_contains($ua, 'tablet') || str_contains($ua, 'kindle') || str_contains($ua, 'silk') || str_contains($ua, 'playbook')) {
+            return 'tablet';
+        }
+        if (str_contains($ua, 'android') && !str_contains($ua, 'mobile')) {
+            return 'tablet';
+        }
+        if (preg_match('~iphone|ipod|android.*mobile|windows phone|blackberry|opera mini|mobile~', $ua) === 1) {
+            return 'mobile';
+        }
+    }
+    return 'pc';
+}
+
+/**
+ * device / hide 属性のカンマ区切り文字列をデバイス配列に変換する。
+ *
+ * @return list<string>
+ */
+function parseDeviceList(string $spec): array
+{
+    $out = [];
+    foreach (explode(',', strtolower($spec)) as $part) {
+        $trimmed = trim($part);
+        if ($trimmed === '') {
+            continue;
+        }
+        if ($trimmed === 'all') {
+            return ['pc', 'tablet', 'mobile'];
+        }
+        $norm = normalizeDevice($trimmed);
+        if (!in_array($norm, $out, true)) {
+            $out[] = $norm;
+        }
+    }
+    return $out;
+}
+
+/**
+ * タグ属性の device / hide から非表示制御 CSS クラス一覧を返す。
+ */
+function responsiveVisibilityClasses(array $options): string
+{
+    $hidden = [];
+    if (isset($options['device']) && trim((string) $options['device']) !== '') {
+        $allowed = parseDeviceList((string) $options['device']);
+        foreach (['pc', 'tablet', 'mobile'] as $d) {
+            if (!in_array($d, $allowed, true)) {
+                $hidden[$d] = true;
+            }
+        }
+    }
+    if (isset($options['hide']) && trim((string) $options['hide']) !== '') {
+        foreach (parseDeviceList((string) $options['hide']) as $d) {
+            $hidden[$d] = true;
+        }
+    }
+    $classes = [];
+    foreach (['pc', 'tablet', 'mobile'] as $d) {
+        if (isset($hidden[$d])) {
+            $classes[] = 'mgh-hide-' . $d;
+        }
+    }
+    return implode(' ', $classes);
+}
+
+/**
+ * device / hide 属性が指定されている場合に、出力 HTML をレスポンシブ非表示制御クラス付き要素で囲む。
+ */
+function wrapWithDeviceVisibility(string $html, array $options, string $wrapperTag = 'div'): string
+{
+    if ($html === '') {
+        return '';
+    }
+    $classes = responsiveVisibilityClasses($options);
+    if ($classes === '') {
+        return $html;
+    }
+    $tag = strtolower($wrapperTag) === 'span' ? 'span' : 'div';
+    return '<' . $tag . ' class="' . escapeAttribute($classes) . '">' . $html . '</' . $tag . '>';
+}
+
+/**
+ * レスポンシブ機能有効時、mghsite.json の閾値（tabletMaxWidth / mobileMaxWidth）に応じた
+ * 共通表示制御 CSS を <head> 内に 1 度だけ自動挿入する。
+ */
+function injectResponsiveStyles(string $html, array $config): string
+{
+    if (!($config['responsiveEnabled'] ?? true)) {
+        return $html;
+    }
+    if (str_contains($html, 'data-mgh-responsive-css="1"')) {
+        return $html;
+    }
+    $mobileMax = (int) ($config['mobileMaxWidth'] ?? DEFAULT_MOBILE_MAX_WIDTH);
+    $tabletMax = (int) ($config['tabletMaxWidth'] ?? DEFAULT_TABLET_MAX_WIDTH);
+    if ($mobileMax <= 0) {
+        $mobileMax = DEFAULT_MOBILE_MAX_WIDTH;
+    }
+    if ($tabletMax <= $mobileMax) {
+        $tabletMax = max(DEFAULT_TABLET_MAX_WIDTH, $mobileMax + 1);
+    }
+    $tabletMin = $mobileMax + 1;
+    $pcMin = $tabletMax + 1;
+
+    $css = <<<CSS
+.mgh-mobile-fullwidth{box-sizing:border-box}
+.mgh-hamburger-bar,.mgh-hamburger-btn,.mgh-expander-btn,.mgh-search-toggle-btn{display:none}
+.mgh-banner-stack{display:flex;flex-direction:column;gap:8px}
+.mgh-banner-stack .mgh-banner-item{display:block}
+@media (min-width: {$pcMin}px){
+  .mgh-hide-pc{display:none !important}
+  .mgh-selector-tablet,.mgh-selector-mobile{display:none !important}
+  .mgh-banner-tablet,.mgh-banner-mobile{display:none !important}
+  .mgh-report-tablet,.mgh-report-mobile{display:none !important}
+}
+@media (min-width: {$tabletMin}px) and (max-width: {$tabletMax}px){
+  .mgh-hide-tablet{display:none !important}
+  .mgh-selector-has-tablet .mgh-selector-pc,.mgh-selector-mobile{display:none !important}
+  .mgh-selector-has-tablet .mgh-selector-tablet{display:inline-block !important}
+  .mgh-banner-has-tablet .mgh-banner-pc,.mgh-banner-mobile{display:none !important}
+  .mgh-banner-has-tablet .mgh-banner-tablet{display:block !important}
+  .mgh-report-has-tablet .mgh-report-pc,.mgh-report-mobile{display:none !important}
+  .mgh-report-has-tablet .mgh-report-tablet{display:block !important}
+  .mgh-menu-bar-tablet-hidden{display:none !important}
+  .mgh-menu-bar-tablet-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mgh-menu-bar-tablet-hamburger .mgh-hamburger-bar{display:flex !important}
+  .mgh-menu-bar-tablet-hamburger .mgh-hamburger-btn{display:inline-flex !important}
+  .mgh-menu-bar-tablet-hamburger:not(.mgh-is-open) > .mgh-menu-bar-body{display:none !important}
+  .mgh-menu-group-tablet-hidden,.mgh-menu-content-tablet-hidden,.mgh-menu-route-tablet-hidden,.mgh-menu-page-tablet-hidden{display:none !important}
+  .mgh-menu-group-tablet-expander .mgh-expander-btn,.mgh-menu-content-tablet-expander .mgh-expander-btn{display:flex !important}
+  .mgh-menu-group-tablet-expander:not(.mgh-is-open) > .mgh-expander-body,.mgh-menu-content-tablet-expander:not(.mgh-is-open) > .mgh-expander-body{display:none !important}
+  .mgh-menu-route-tablet-scroll{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .mgh-menu-route-tablet-compact td.menu{font-size:0.78rem;padding:2px 3px}
+  .mgh-menu-page-tablet-compact table.menu{font-size:0.8rem}
+  .mgh-search-tablet-hidden{display:none !important}
+  .mgh-search-tablet-compact .mgh-search-box-input{max-width:140px;font-size:0.85rem}
+  .mgh-search-tablet-toggle .mgh-search-toggle-btn{display:inline-flex !important}
+  .mgh-search-tablet-toggle:not(.mgh-is-open) .mgh-search-box-form{display:none !important}
+}
+@media (max-width: {$mobileMax}px){
+  .mgh-hide-mobile{display:none !important}
+  .mgh-selector-has-mobile .mgh-selector-pc,.mgh-selector-tablet{display:none !important}
+  .mgh-selector-has-mobile .mgh-selector-mobile{display:inline-block !important}
+  .mgh-banner-has-mobile .mgh-banner-pc,.mgh-banner-tablet{display:none !important}
+  .mgh-banner-has-mobile .mgh-banner-mobile{display:block !important}
+  .mgh-report-has-mobile .mgh-report-pc,.mgh-report-tablet{display:none !important}
+  .mgh-report-has-mobile .mgh-report-mobile{display:block !important}
+  .mgh-menu-bar-mobile-hidden{display:none !important}
+  .mgh-menu-bar-mobile-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mgh-menu-bar-mobile-hamburger .mgh-hamburger-bar{display:flex !important}
+  .mgh-menu-bar-mobile-hamburger .mgh-hamburger-btn{display:inline-flex !important}
+  .mgh-menu-bar-mobile-hamburger:not(.mgh-is-open) > .mgh-menu-bar-body{display:none !important}
+  .mgh-menu-group-mobile-hidden,.mgh-menu-content-mobile-hidden,.mgh-menu-route-mobile-hidden,.mgh-menu-page-mobile-hidden{display:none !important}
+  .mgh-menu-group-mobile-expander .mgh-expander-btn,.mgh-menu-content-mobile-expander .mgh-expander-btn{display:flex !important}
+  .mgh-menu-group-mobile-expander:not(.mgh-is-open) > .mgh-expander-body,.mgh-menu-content-mobile-expander:not(.mgh-is-open) > .mgh-expander-body{display:none !important}
+  .mgh-menu-route-mobile-scroll{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .mgh-menu-route-mobile-compact td.menu{font-size:0.75rem;padding:2px 2px}
+  .mgh-menu-page-mobile-compact table.menu{font-size:0.78rem}
+  .mgh-search-mobile-hidden{display:none !important}
+  .mgh-search-mobile-compact .mgh-search-box-input{max-width:120px;font-size:0.85rem}
+  .mgh-search-mobile-toggle .mgh-search-toggle-btn{display:inline-flex !important}
+  .mgh-search-mobile-toggle:not(.mgh-is-open) .mgh-search-box-form{display:none !important}
+  .mgh-mobile-fullwidth{width:100% !important;max-width:100% !important}
+}
+CSS;
+
+    $styleTag = '<style data-mgh-responsive-css="1">' . "\n" . $css . "\n</style>";
+    if (preg_match('~</head>~i', $html)) {
+        return preg_replace('~</head>~i', "  $styleTag\n</head>", $html, 1) ?? $html;
+    }
+    return $styleTag . "\n" . $html;
+}

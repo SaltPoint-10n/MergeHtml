@@ -14,6 +14,7 @@ use function MergeHtml\Core\{
     canonicalPath,
     ensureDirectory,
     flattenSiteConfig,
+    loadConfig,
     loadConfigJson,
     normalizeEndpoint,
     parseConfigBool,
@@ -76,6 +77,14 @@ function releasePackage(Console $console, array $args): int
 
     $releaseName = trim((string) ($releaseSec['name'] ?? pathinfo($configPath, PATHINFO_FILENAME)));
     assertSafeReleaseSegment($releaseName, 'release.name');
+
+    $releaseType = strtolower(trim((string) ($releaseSec['type'] ?? 'dynamic')));
+    if (!in_array($releaseType, ['dynamic', 'static'], true)) {
+        throw new InvalidArgumentException("Invalid release.type: $releaseType (expected 'dynamic' or 'static')");
+    }
+    if ($releaseType === 'static') {
+        return releaseStaticPackage($console, $releaseConfig, $configDir, $projectRoot, $cwd, $releaseName, $outputArg, $force);
+    }
 
     $httpsRedirect = array_key_exists('httpsRedirect', $releaseSec)
         ? parseConfigBool('release.httpsRedirect', $releaseSec['httpsRedirect'])
@@ -365,6 +374,160 @@ HTACCESS;
     $console->write("sites  : " . count($resolvedSites) . "\n");
     $console->write("files  : $fileCount\n");
     $console->write(t('cli.processComplete') . "\n");
+    return 0;
+}
+
+/**
+ * release.type === "static" のリリースコンフィグセットから静的 HTML を出力する。
+ * 出力先は常に outputDir/<サイト名>/ 配下に配置する。
+ */
+function releaseStaticPackage(
+    Console $console,
+    array $releaseConfig,
+    string $configDir,
+    string $projectRoot,
+    string $cwd,
+    string $releaseName,
+    string $outputArg,
+    bool $force
+): int {
+    $releaseSec = isset($releaseConfig['release']) && is_array($releaseConfig['release']) ? $releaseConfig['release'] : [];
+    $staticSec = isset($releaseConfig['static']) && is_array($releaseConfig['static']) ? $releaseConfig['static'] : [];
+
+    // 新形式 static.sites[] と旧単一形式 static.siteDir の双方を受け付ける
+    $rawStaticSites = [];
+    if (isset($staticSec['sites']) && is_array($staticSec['sites'])) {
+        $rawStaticSites = $staticSec['sites'];
+    } elseif (isset($staticSec['siteDir']) && is_string($staticSec['siteDir']) && trim($staticSec['siteDir']) !== '') {
+        $rawStaticSites = [[
+            'siteDir' => $staticSec['siteDir'],
+            'mode' => $staticSec['mode'] ?? 'all',
+            'groupId' => $staticSec['groupId'] ?? '',
+            'targetId' => $staticSec['targetId'] ?? '',
+        ]];
+    }
+    if ($rawStaticSites === []) {
+        throw new InvalidArgumentException(t('release.sitesRequired'));
+    }
+
+    $pack = array_key_exists('pack', $staticSec)
+        ? parseConfigBool('static.pack', $staticSec['pack'])
+        : true;
+    $clear = array_key_exists('clear', $staticSec)
+        ? parseConfigBool('static.clear', $staticSec['clear'])
+        : false;
+
+    if ($outputArg !== '') {
+        $output = canonicalPath(absolutePath($cwd, $outputArg));
+    } elseif (!empty($releaseSec['outputDir']) && is_string($releaseSec['outputDir'])) {
+        $output = canonicalPath(absolutePath($configDir, $releaseSec['outputDir']));
+    } else {
+        $output = canonicalPath("$projectRoot/dist/$releaseName");
+    }
+
+    if (pathWithin($projectRoot, $output) || preg_match('~^(?:[a-z]:|//[^/]+/[^/]+)?/$~i', $output)) {
+        throw new InvalidArgumentException(t('release.outputDedicated'));
+    }
+    if (is_link($output)) {
+        throw new InvalidArgumentException(t('release.outputNotReleaseDir', ['path' => $output]));
+    }
+
+    $resolvedEntries = [];
+    $seenIds = [];
+    foreach ($rawStaticSites as $idx => $entry) {
+        if (!is_array($entry)) {
+            throw new InvalidArgumentException(t('release.siteDirRequired', ['idx' => $idx]));
+        }
+        $siteDirRaw = trim((string) ($entry['siteDir'] ?? ''));
+        if ($siteDirRaw === '') {
+            throw new InvalidArgumentException(t('release.siteDirRequired', ['idx' => $idx]));
+        }
+        $srcSiteDir = canonicalPath(absolutePath($configDir, $siteDirRaw));
+        $siteJsonPath = "$srcSiteDir/conf/mghsite.json";
+        if (!is_file($siteJsonPath)) {
+            throw new RuntimeException(t('release.siteConfigNotFound', ['path' => $siteJsonPath]));
+        }
+        $siteId = isset($entry['id']) && is_string($entry['id']) && trim($entry['id']) !== ''
+            ? trim($entry['id'])
+            : basename($srcSiteDir);
+        assertSafeReleaseSegment($siteId, "static.sites[$idx].id");
+        if (isset($seenIds[$siteId])) {
+            throw new InvalidArgumentException(t('release.duplicateSiteId', ['id' => $siteId]));
+        }
+        $seenIds[$siteId] = true;
+
+        $mode = strtolower(trim((string) ($entry['mode'] ?? 'all')));
+        if (!in_array($mode, ['all', 'group', 'target'], true)) {
+            throw new InvalidArgumentException("Invalid static.sites[$idx].mode: $mode (expected 'all', 'group', or 'target')");
+        }
+        $groupId = trim((string) ($entry['groupId'] ?? ''));
+        $targetId = trim((string) ($entry['targetId'] ?? ''));
+        if ($mode === 'group' && $groupId === '') {
+            throw new InvalidArgumentException("static.sites[$idx].groupId is required when mode is \"group\".");
+        }
+        if ($mode === 'target' && $targetId === '') {
+            throw new InvalidArgumentException("static.sites[$idx].targetId is required when mode is \"target\".");
+        }
+
+        $siteOutput = canonicalPath("$output/$siteId");
+        if (is_link($siteOutput)) {
+            throw new InvalidArgumentException(t('release.outputNotReleaseDir', ['path' => $siteOutput]));
+        }
+        [$config, $tables] = loadConfig(
+            siteDir: $srcSiteDir,
+            htmlOutputDir: $siteOutput
+        );
+        if (pathWithin($config['docRoot'], $siteOutput) || pathWithin($srcSiteDir, $siteOutput)) {
+            throw new InvalidArgumentException(t('release.outputConflictSite', ['path' => $siteOutput]));
+        }
+
+        $flags = '';
+        if ($mode === 'all') {
+            $flags .= 'a';
+        } elseif ($mode === 'group') {
+            $flags .= 'g';
+        }
+        if ($pack) {
+            $flags .= 'p';
+        }
+        if ($clear) {
+            $flags .= 'c';
+        }
+        if ($force) {
+            $flags .= 'f';
+        }
+        $parameter = $mode === 'group' ? $groupId : ($mode === 'target' ? $targetId : '');
+
+        $resolvedEntries[] = [
+            'id' => $siteId,
+            'config' => $config,
+            'tables' => $tables,
+            'flags' => $flags,
+            'parameter' => $parameter,
+        ];
+    }
+
+    $console->write(t('release.start', ['name' => $releaseName]) . "\n");
+    foreach ($resolvedEntries as $item) {
+        mergePages($console, $item['config'], $item['tables'], $item['flags'], $item['parameter']);
+    }
+
+    $fileCount = 0;
+    if (is_dir($output)) {
+        $it = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($output, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::LEAVES_ONLY
+        );
+        foreach ($it as $entry) {
+            if ($entry->isFile()) {
+                ++$fileCount;
+            }
+        }
+    }
+
+    $console->write("output : $output\n");
+    $console->write("sites  : " . count($resolvedEntries) . "\n");
+    $console->write("files  : $fileCount\n");
     return 0;
 }
 

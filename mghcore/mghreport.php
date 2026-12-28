@@ -430,29 +430,79 @@ function renderAccessReport(MergeContext $context, string $text): string
             return $a['order'] <=> $b['order'];
         });
 
-        $index = 0;
-        foreach (array_slice($items, 0, $top) as $item) {
-            $background = 'background-color:' . ($index % 2 === 0 ? '#FFFFFF' : '#EAEFFF');
-            $rank = sprintf('<TH style="text-align:center;%s">%d.</TH>', $background, ++$index);
-            if ($view === 'simple2') {
-                $rows .= "<TR>$rank<TD style=\"$background\">{$item['group']}</TD></TR>\n"
-                    . "<TR><TH style=\"$background\"></TH><TD style=\"$background\">{$item['link']}</TD></TR>\n";
-                continue;
+        $buildReportTable = static function (int $limit, string $mode) use ($items, $options): string {
+            if ($mode === 'hidden') {
+                return '';
             }
-            $cells = match ($view) {
-                'content_only' => [$item['link']],
-                'simple' => [$item['group'], $item['link']],
-                'detail' => [(string) $item['count'], $item['parents'], $item['link']],
-                default => [],
-            };
-            if ($cells) {
-                $rows .= "<TR>$rank";
-                foreach ($cells as $value) {
-                    $rows .= "<TD style=\"$background\">$value</TD>";
+            $r = '';
+            if ((int) ($options['title'] ?? 0) === 1) {
+                $labels = match ($mode) {
+                    'content_only' => ['コンテンツ'],
+                    'simple' => ['グループ', 'コンテンツ'],
+                    'simple2' => ['グループ/コンテンツ'],
+                    'detail' => ['ｱｸｾｽ', 'グループ', 'コンテンツ'],
+                    default => [],
+                };
+                $r = '<TR><TH class="header" style="text-align:center;width:40px;">順位</TH>';
+                foreach ($labels as $label) {
+                    $r .= "<TH class=\"header\">$label</TH>";
                 }
-                $rows .= "</TR>\n";
+                $r .= "</TR>\n";
             }
+            $idx = 0;
+            foreach (array_slice($items, 0, $limit) as $item) {
+                $background = 'background-color:' . ($idx % 2 === 0 ? '#FFFFFF' : '#EAEFFF');
+                $rank = sprintf('<TH style="text-align:center;%s">%d.</TH>', $background, ++$idx);
+                if ($mode === 'simple2') {
+                    $r .= "<TR>$rank<TD style=\"$background\">{$item['group']}</TD></TR>\n"
+                        . "<TR><TH style=\"$background\"></TH><TD style=\"$background\">{$item['link']}</TD></TR>\n";
+                    continue;
+                }
+                $cells = match ($mode) {
+                    'content_only' => [$item['link']],
+                    'simple' => [$item['group'], $item['link']],
+                    'detail' => [(string) $item['count'], $item['parents'], $item['link']],
+                    default => [],
+                };
+                if ($cells) {
+                    $r .= "<TR>$rank";
+                    foreach ($cells as $value) {
+                        $r .= "<TD style=\"$background\">$value</TD>";
+                    }
+                    $r .= "</TR>\n";
+                }
+            }
+            return "<DIV class=\"access_report\">\n<TABLE>\n$r</TABLE>\n</DIV>\n";
+        };
+
+        $tabletTopRaw = $options['tablet_top'] ?? null;
+        $mobileTopRaw = $options['mobile_top'] ?? null;
+        $tabletView = strtolower(trim((string) ($options['tablet_view'] ?? '')));
+        $mobileView = strtolower(trim((string) ($options['mobile_view'] ?? '')));
+        $hasResponsive = ($tabletTopRaw !== null || $mobileTopRaw !== null || $tabletView !== '' || $mobileView !== '');
+        $pcHtml = $buildReportTable($top, $view);
+
+        if (!$hasResponsive) {
+            return wrapWithDeviceVisibility($pcHtml, $options, 'div');
         }
-        return "<DIV class=\"access_report\">\n<TABLE>\n$rows</TABLE>\n</DIV>\n";
+        $wrapClasses = ['mgh-report-wrap'];
+        $vis = responsiveVisibilityClasses($options);
+        if ($vis !== '') {
+            $wrapClasses[] = $vis;
+        }
+        $html = '<div class="mgh-report-pc">' . $pcHtml . '</div>';
+        if ($tabletTopRaw !== null || $tabletView !== '') {
+            $wrapClasses[] = 'mgh-report-has-tablet';
+            $tt = $tabletTopRaw !== null ? max(1, (int) $tabletTopRaw) : $top;
+            $tv = $tabletView !== '' ? $tabletView : $view;
+            $html .= '<div class="mgh-report-tablet">' . $buildReportTable($tt, $tv) . '</div>';
+        }
+        if ($mobileTopRaw !== null || $mobileView !== '') {
+            $wrapClasses[] = 'mgh-report-has-mobile';
+            $mt = $mobileTopRaw !== null ? max(1, (int) $mobileTopRaw) : $top;
+            $mv = $mobileView !== '' ? $mobileView : $view;
+            $html .= '<div class="mgh-report-mobile">' . $buildReportTable($mt, $mv) . '</div>';
+        }
+        return '<div class="' . escapeAttribute(implode(' ', $wrapClasses)) . '">' . $html . '</div>';
     }, $text);
 }

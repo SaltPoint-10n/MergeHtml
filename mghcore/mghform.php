@@ -151,6 +151,21 @@ function renderFormTags(MergeContext $context, string $text): string
 
         $stored = resolveRequestFormValue($context, $normName);
         $inType = strtolower(trim((string) ($options['type'] ?? 'text')));
+        $mobileFull = in_array(strtolower(trim((string) ($options['mobile_fullwidth'] ?? ''))), ['true', '1', 'yes'], true);
+        if ($mobileFull) {
+            $options['class'] = trim(($options['class'] ?? '') . ' mgh-mobile-fullwidth');
+        }
+        if ($context->device === 'mobile') {
+            if (isset($options['mobile_size']) && $options['mobile_size'] !== '') {
+                $options['size'] = $options['mobile_size'];
+            }
+            if (isset($options['mobile_rows']) && $options['mobile_rows'] !== '') {
+                $options['rows'] = $options['mobile_rows'];
+            }
+            if (isset($options['mobile_cols']) && $options['mobile_cols'] !== '') {
+                $options['cols'] = $options['mobile_cols'];
+            }
+        }
         $htmlIdAttr = isset($options['html_id']) && $options['html_id'] !== ''
             ? ' id="' . escapeAttribute($options['html_id']) . '"'
             : (isset($options['id']) && $options['id'] !== '' ? ' id="' . escapeAttribute($options['id']) . '"' : '');
@@ -203,7 +218,7 @@ function renderFormTags(MergeContext $context, string $text): string
                 ? (is_array($stored) ? (string) ($stored[0] ?? '') : $stored)
                 : (string) ($options['value'] ?? '');
             $extra = renderSafeHtmlAttrs($options, ['class', 'placeholder', 'maxlength', 'minlength', 'min', 'max', 'step', 'size', 'pattern', 'autocomplete', 'required', 'readonly', 'disabled']);
-            return '<input type="' . escapeAttribute($type) . '" name="' . escapeAttribute($rawName) . '" value="' . escapeAttribute($val) . '"' . $htmlIdAttr . $stateAttr . ' data-mgh-kind="input"' . $extra . '>';
+            return wrapWithDeviceVisibility('<input type="' . escapeAttribute($type) . '" name="' . escapeAttribute($rawName) . '" value="' . escapeAttribute($val) . '"' . $htmlIdAttr . $stateAttr . ' data-mgh-kind="input"' . $extra . '>', $options, 'span');
         }
 
         if ($tag === 'CHECKBOX') {
@@ -266,8 +281,8 @@ function renderFormTags(MergeContext $context, string $text): string
                 ? (is_array($stored) ? implode("\n", $stored) : $stored)
                 : (string) ($options['value'] ?? '');
             $extra = renderSafeHtmlAttrs($options, ['class', 'rows', 'cols', 'placeholder', 'maxlength', 'required', 'readonly', 'disabled']);
-            return '<textarea name="' . escapeAttribute($rawName) . '"' . $htmlIdAttr . $stateAttr . ' data-mgh-kind="textarea"' . $extra . '>'
-                . escapeText($val) . '</textarea>';
+            return wrapWithDeviceVisibility('<textarea name="' . escapeAttribute($rawName) . '"' . $htmlIdAttr . $stateAttr . ' data-mgh-kind="textarea"' . $extra . '>'
+                . escapeText($val) . '</textarea>', $options, 'span');
         }
 
         return $match[0];

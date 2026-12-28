@@ -372,3 +372,105 @@ function setLocation(url, target){
 		window.open(url, target);
 	}
 }
+
+//======================================================================
+// レスポンシブ: ハンバーガーメニュー（ダイアログ）・エクスパンダー開閉制御
+(function () {
+	if (typeof document === "undefined" || !document.addEventListener) return;
+
+	function syncDialogBodyLock() {
+		if (!document.body || !document.body.classList) return;
+		var hasOpenDialog = document.querySelector(".mgh-menu-wrap.mgh-is-open .mgh-hamburger-panel") !== null;
+		document.body.classList.toggle("mgh-dialog-open", hasOpenDialog);
+	}
+
+	function setHamburgerOpen(hbWrap, isOpen) {
+		if (!hbWrap) return;
+		hbWrap.classList.toggle("mgh-is-open", isOpen);
+		var toggleBtn = hbWrap.querySelector("[data-mgh-hamburger-toggle]");
+		if (toggleBtn) {
+			toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+		}
+		syncDialogBodyLock();
+		if (isOpen) {
+			var closeBtn = hbWrap.querySelector(".mgh-hamburger-close");
+			if (closeBtn && closeBtn.focus) closeBtn.focus();
+		} else if (toggleBtn && toggleBtn.focus) {
+			toggleBtn.focus();
+		}
+	}
+
+	document.addEventListener("click", function (ev) {
+		var target = ev.target;
+		if (!target || !target.closest) return;
+
+		var hbClose = target.closest("[data-mgh-hamburger-close]");
+		if (hbClose) {
+			var closeWrap = hbClose.closest(".mgh-menu-wrap");
+			if (closeWrap) {
+				setHamburgerOpen(closeWrap, false);
+			}
+			return;
+		}
+
+		if (target.classList && target.classList.contains("mgh-hamburger-panel")) {
+			var panelWrap = target.closest(".mgh-menu-wrap");
+			if (panelWrap) {
+				setHamburgerOpen(panelWrap, false);
+			}
+			return;
+		}
+
+		var hbLink = target.closest(".mgh-hamburger-panel a");
+		if (hbLink) {
+			var linkWrap = hbLink.closest(".mgh-menu-wrap");
+			if (linkWrap) {
+				setHamburgerOpen(linkWrap, false);
+			}
+			return;
+		}
+
+		var hbBtn = target.closest("[data-mgh-hamburger-toggle]");
+		if (hbBtn) {
+			var hbWrap = hbBtn.closest(".mgh-menu-wrap");
+			if (hbWrap) {
+				var hbOpen = !hbWrap.classList.contains("mgh-is-open");
+				setHamburgerOpen(hbWrap, hbOpen);
+			}
+			return;
+		}
+
+		var expBtn = target.closest("[data-mgh-expander-toggle]");
+		if (expBtn) {
+			var expWrap = expBtn.closest(".mgh-menu-wrap");
+			if (expWrap) {
+				var expOpen = expWrap.classList.toggle("mgh-is-open");
+				expBtn.setAttribute("aria-expanded", expOpen ? "true" : "false");
+			}
+			return;
+		}
+
+		var searchToggle = target.closest("[data-mgh-search-toggle]");
+		if (searchToggle) {
+			var searchWrap = searchToggle.closest(".mgh-search-wrap");
+			if (searchWrap) {
+				var sOpen = searchWrap.classList.toggle("mgh-is-open");
+				searchToggle.setAttribute("aria-expanded", sOpen ? "true" : "false");
+				if (sOpen) {
+					var input = searchWrap.querySelector("input[type='search'], input[type='text']");
+					if (input && input.focus) input.focus();
+				}
+			}
+		}
+	});
+
+	document.addEventListener("keydown", function (ev) {
+		if (ev.key !== "Escape" && ev.key !== "Esc") return;
+		var openMenus = document.querySelectorAll(".mgh-menu-wrap.mgh-is-open");
+		for (var i = 0; i < openMenus.length; i++) {
+			if (openMenus[i].querySelector(".mgh-hamburger-panel")) {
+				setHamburgerOpen(openMenus[i], false);
+			}
+		}
+	});
+})();

@@ -6,8 +6,12 @@ namespace MergeHtml\Core;
 
 use RuntimeException;
 
-const MGH_SYSTEM_VER = '2.0.2';
-const MGH_CONFIG_VER = '2.0.0';
+const MGH_SYSTEM_VER = '2.1.0';
+const MGH_CONFIG_VER = '2.1.0';
+const MGH_COMPAT_CONFIG_VERS = ['2.0.0'];
+
+const DEFAULT_TABLET_MAX_WIDTH = 1024;
+const DEFAULT_MOBILE_MAX_WIDTH = 767;
 
 const BOOLEAN_CONFIG_KEYS = [
     'convImgPath',
@@ -23,7 +27,23 @@ const BOOLEAN_CONFIG_KEYS = [
 ];
 
 /**
- * 設定 JSON の configVer が MGH_CONFIG_VER と一致することを厳密検証する。
+ * 指定された configVer がサポート対象（最新または互換対象旧バージョン）か判定する。
+ */
+function isSupportedConfigVersion(string $ver): bool
+{
+    return $ver === MGH_CONFIG_VER || in_array($ver, MGH_COMPAT_CONFIG_VERS, true);
+}
+
+/**
+ * 指定された configVer が互換対象の旧バージョンか判定する。
+ */
+function isLegacyConfigVersion(string $ver): bool
+{
+    return in_array($ver, MGH_COMPAT_CONFIG_VERS, true);
+}
+
+/**
+ * 設定 JSON の configVer がサポート対象（MGH_CONFIG_VER または互換旧バージョン）と一致することを検証する。
  *
  * @throws RuntimeException configVer が未記載またはサポート外バージョンの場合。
  */
@@ -32,8 +52,9 @@ function assertConfigVersion(array $data, string $path): void
     if (!array_key_exists('configVer', $data) || !is_string($data['configVer']) || $data['configVer'] === '') {
         throw new RuntimeException("Unsupported configVer in $path: expected " . MGH_CONFIG_VER . ', got (missing)');
     }
-    if ($data['configVer'] !== MGH_CONFIG_VER) {
-        throw new RuntimeException("Unsupported configVer in $path: expected " . MGH_CONFIG_VER . ', got ' . $data['configVer']);
+    if (!isSupportedConfigVersion($data['configVer'])) {
+        $expected = implode(' or ', array_merge([MGH_CONFIG_VER], MGH_COMPAT_CONFIG_VERS));
+        throw new RuntimeException("Unsupported configVer in $path: expected $expected, got " . $data['configVer']);
     }
 }
 
@@ -163,6 +184,15 @@ function flattenSiteConfig(array $raw, string $path = 'mghsite.json'): array
     $counter = isset($raw['counter']) && is_array($raw['counter']) ? $raw['counter'] : [];
     $banner = isset($raw['banner']) && is_array($raw['banner']) ? $raw['banner'] : [];
     $accessReport = isset($raw['accessReport']) && is_array($raw['accessReport']) ? $raw['accessReport'] : [];
+    $responsive = isset($raw['responsive']) && is_array($raw['responsive']) ? $raw['responsive'] : [];
+
+    $mobileMaxWidth = isset($responsive['mobileMaxWidth']) && is_int($responsive['mobileMaxWidth']) && $responsive['mobileMaxWidth'] > 0
+        ? $responsive['mobileMaxWidth']
+        : DEFAULT_MOBILE_MAX_WIDTH;
+    $tabletMaxWidth = isset($responsive['tabletMaxWidth']) && is_int($responsive['tabletMaxWidth']) && $responsive['tabletMaxWidth'] > $mobileMaxWidth
+        ? $responsive['tabletMaxWidth']
+        : max(DEFAULT_TABLET_MAX_WIDTH, $mobileMaxWidth + 1);
+    $responsiveEnabled = array_key_exists('enabled', $responsive) ? (bool) $responsive['enabled'] : true;
 
     $excludeRaw = $accessReport['excludeContents'] ?? [];
     if (is_array($excludeRaw)) {
@@ -181,9 +211,15 @@ function flattenSiteConfig(array $raw, string $path = 'mghsite.json'): array
         'webAssetRoot' => (string) ($site['webAssetRoot'] ?? ''),
         'tableFile' => (string) ($site['tableFile'] ?? 'mghtable.json'),
         'template' => (string) ($site['template'] ?? ''),
+        'templateTablet' => (string) ($site['templateTablet'] ?? ''),
+        'templateMobile' => (string) ($site['templateMobile'] ?? ''),
         'defaultTitle' => (string) ($site['defaultTitle'] ?? ''),
         'docTypeRule' => (string) ($site['docTypeRule'] ?? ''),
         'writeState' => $site['writeState'] ?? true,
+
+        'responsiveEnabled' => $responsiveEnabled,
+        'tabletMaxWidth' => $tabletMaxWidth,
+        'mobileMaxWidth' => $mobileMaxWidth,
 
         'convImgPath' => $pathConvert['img'] ?? true,
         'convBackgroundPath' => $pathConvert['background'] ?? true,

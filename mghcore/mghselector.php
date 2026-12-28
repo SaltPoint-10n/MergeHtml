@@ -68,34 +68,62 @@ function renderSelectorTags(MergeContext $context, string $text): string
 
         $expanded = true;
 
-        if ($type === 'button') {
-            $wrapperClass = escapeAttribute(trim("mgh-selector mgh-selector-buttons $extraClass"));
-            $buttons = '';
-            foreach ($resolvedItems as $item) {
-                $btnClass = $item['active'] ? 'mgh-selector-btn mgh-selector-active' : 'mgh-selector-btn';
-                $aria = $item['active'] ? ' aria-current="page"' : '';
-                $href = escapeAttribute($item['url']);
-                $label = escapeText($item['label']);
-                $buttons .= "<a class=\"$btnClass\" href=\"$href\"$aria>$label</a>";
+        $renderVariant = static function (string $variantType) use ($selectKey, $extraClass, $resolvedItems, $hasMatch, &$hasDropdown): string {
+            if ($variantType === 'hidden') {
+                return '';
             }
-            return "<div class=\"$wrapperClass\" role=\"group\" data-mgh-selectkey=\"$selectKey\">$buttons</div>";
+            if ($variantType === 'button') {
+                $wrapperClass = escapeAttribute(trim("mgh-selector mgh-selector-buttons $extraClass"));
+                $buttons = '';
+                foreach ($resolvedItems as $item) {
+                    $btnClass = $item['active'] ? 'mgh-selector-btn mgh-selector-active' : 'mgh-selector-btn';
+                    $aria = $item['active'] ? ' aria-current="page"' : '';
+                    $href = escapeAttribute($item['url']);
+                    $label = escapeText($item['label']);
+                    $buttons .= "<a class=\"$btnClass\" href=\"$href\"$aria>$label</a>";
+                }
+                return "<div class=\"$wrapperClass\" role=\"group\" data-mgh-selectkey=\"$selectKey\">$buttons</div>";
+            }
+            $hasDropdown = true;
+            $wrapperClass = escapeAttribute(trim("mgh-selector mgh-selector-dropdown $extraClass"));
+            $optionsHtml = '';
+            if (!$hasMatch) {
+                $optionsHtml .= '<option value="" selected></option>';
+            }
+            foreach ($resolvedItems as $item) {
+                $val = escapeAttribute($item['url']);
+                $label = escapeText($item['label']);
+                $sel = $item['active'] ? ' selected' : '';
+                $optionsHtml .= "<option value=\"$val\"$sel>$label</option>";
+            }
+            return "<div class=\"$wrapperClass\" data-mgh-selectkey=\"$selectKey\">"
+                . "<select class=\"mgh-selector-select\" data-mgh-selector=\"1\">$optionsHtml</select>"
+                . '</div>';
+        };
+
+        $tabletType = strtolower(trim((string) ($options['tablet_type'] ?? '')));
+        $mobileType = strtolower(trim((string) ($options['mobile_type'] ?? '')));
+        $pcHtml = $renderVariant($type);
+
+        if ($tabletType === '' && $mobileType === '') {
+            return wrapWithDeviceVisibility($pcHtml, $options, 'div');
         }
 
-        $hasDropdown = true;
-        $wrapperClass = escapeAttribute(trim("mgh-selector mgh-selector-dropdown $extraClass"));
-        $optionsHtml = '';
-        if (!$hasMatch) {
-            $optionsHtml .= '<option value="" selected></option>';
+        $wrapClasses = ['mgh-selector-wrap'];
+        $vis = responsiveVisibilityClasses($options);
+        if ($vis !== '') {
+            $wrapClasses[] = $vis;
         }
-        foreach ($resolvedItems as $item) {
-            $val = escapeAttribute($item['url']);
-            $label = escapeText($item['label']);
-            $sel = $item['active'] ? ' selected' : '';
-            $optionsHtml .= "<option value=\"$val\"$sel>$label</option>";
+        $html = '<div class="mgh-selector-pc">' . $pcHtml . '</div>';
+        if ($tabletType !== '' && in_array($tabletType, ['dropdown', 'button', 'hidden'], true)) {
+            $wrapClasses[] = 'mgh-selector-has-tablet';
+            $html .= '<div class="mgh-selector-tablet">' . $renderVariant($tabletType) . '</div>';
         }
-        return "<div class=\"$wrapperClass\" data-mgh-selectkey=\"$selectKey\">"
-            . "<select class=\"mgh-selector-select\" data-mgh-selector=\"1\">$optionsHtml</select>"
-            . '</div>';
+        if ($mobileType !== '' && in_array($mobileType, ['dropdown', 'button', 'hidden'], true)) {
+            $wrapClasses[] = 'mgh-selector-has-mobile';
+            $html .= '<div class="mgh-selector-mobile">' . $renderVariant($mobileType) . '</div>';
+        }
+        return '<div class="' . escapeAttribute(implode(' ', $wrapClasses)) . '">' . $html . '</div>';
     }, $text) ?? $text;
 
     if ($expanded) {

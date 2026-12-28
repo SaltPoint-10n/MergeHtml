@@ -57,6 +57,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   height: 28px;
   padding: 0 12px;
   font-family: inherit;

@@ -87,24 +87,68 @@ function replaceBanners(MergeContext $context, string $text, array &$positions):
         }
         $count = max(1, (int) ($options['count'] ?? 1));
         $view = strtolower(trim((string) ($options['view'] ?? '')));
+        $tabletCountRaw = $options['tablet_count'] ?? null;
+        $mobileCountRaw = $options['mobile_count'] ?? null;
+        $tabletView = strtolower(trim((string) ($options['tablet_view'] ?? '')));
+        $mobileView = strtolower(trim((string) ($options['mobile_view'] ?? '')));
+        $hasResponsive = ($tabletCountRaw !== null || $mobileCountRaw !== null || $tabletView !== '' || $mobileView !== '');
+
         $banners = readBanners($path);
         if (!$banners) {
-            return $view === 'list' ? '<ul></ul>' : '';
+            return wrapWithDeviceVisibility($view === 'list' ? '<ul></ul>' : '', $options, 'div');
         }
-        $index = max(0, $positions[$path] ?? 0);
-        $output = [];
-        for ($item = 0; $item < $count; ++$item) {
-            if ($index >= count($banners)) {
-                $index = 0;
-            }
-            $output[] = $context->convertSourcePaths($banners[$index++], $source);
-        }
-        $positions[$path] = $index;
-        return match ($view) {
-            'list' => '<ul><li>' . implode('<li>', $output) . '</ul>',
-            'table' => implode(array_map(static fn(string $banner): string => "<TR><TD>$banner</TD></TR>\n", $output)),
-            default => implode("<BR>\n", $output),
+        $formatBanners = static function (array $items, string $v): string {
+            return match ($v) {
+                'hidden' => '',
+                'stack' => '<div class="mgh-banner-stack">' . implode('', array_map(static fn(string $b): string => "<div class=\"mgh-banner-item\">$b</div>", $items)) . '</div>',
+                'list' => '<ul><li>' . implode('<li>', $items) . '</ul>',
+                'table' => implode(array_map(static fn(string $b): string => "<TR><TD>$b</TD></TR>\n", $items)),
+                default => implode("<BR>\n", $items),
+            };
         };
+
+        $startIdx = max(0, $positions[$path] ?? 0);
+        $pickItems = static function (int $n) use ($banners, $startIdx, $context, $source, &$positions, $path): array {
+            $idx = $startIdx;
+            $out = [];
+            for ($item = 0; $item < $n; ++$item) {
+                if ($idx >= count($banners)) {
+                    $idx = 0;
+                }
+                $out[] = $context->convertSourcePaths($banners[$idx++], $source);
+            }
+            $positions[$path] = $idx;
+            return $out;
+        };
+
+        $pcItems = $pickItems($count);
+        $pcHtml = $formatBanners($pcItems, $view);
+
+        if (!$hasResponsive) {
+            return wrapWithDeviceVisibility($pcHtml, $options, 'div');
+        }
+
+        $classes = ['mgh-banner-wrap'];
+        $vis = responsiveVisibilityClasses($options);
+        if ($vis !== '') {
+            $classes[] = $vis;
+        }
+        $html = '<div class="mgh-banner-pc">' . $pcHtml . '</div>';
+        if ($tabletCountRaw !== null || $tabletView !== '') {
+            $classes[] = 'mgh-banner-has-tablet';
+            $tc = $tabletCountRaw !== null ? max(1, (int) $tabletCountRaw) : $count;
+            $tv = $tabletView !== '' ? $tabletView : $view;
+            $tItems = $tc === $count ? $pcItems : array_slice($pickItems(max($tc, $count)), 0, $tc);
+            $html .= '<div class="mgh-banner-tablet">' . $formatBanners($tItems, $tv) . '</div>';
+        }
+        if ($mobileCountRaw !== null || $mobileView !== '') {
+            $classes[] = 'mgh-banner-has-mobile';
+            $mc = $mobileCountRaw !== null ? max(1, (int) $mobileCountRaw) : $count;
+            $mv = $mobileView !== '' ? $mobileView : $view;
+            $mItems = $mc === $count ? $pcItems : array_slice($pickItems(max($mc, $count)), 0, $mc);
+            $html .= '<div class="mgh-banner-mobile">' . $formatBanners($mItems, $mv) . '</div>';
+        }
+        return '<div class="' . escapeAttribute(implode(' ', $classes)) . '">' . $html . '</div>';
     }, $text) ?? $text;
 }
 

@@ -110,6 +110,7 @@ function renderCounter(MergeContext $context, string $text): string
         // アクセス数を所定の桁数にゼロ埋めし、設定に従ってカンマを入れる。
         $sign = $count < 0 ? '-' : '';
         $value = $sign . str_pad(ltrim((string) $count, '-'), (int) $config['fixedNumber'] - strlen($sign), '0', STR_PAD_LEFT);
-        return $config['commaSeparate'] ? preg_replace('~(?<=\d)(?=(?:\d{3})+$)~', ',', $value) : $value;
+        $formatted = $config['commaSeparate'] ? (preg_replace('~(?<=\d)(?=(?:\d{3})+$)~', ',', $value) ?? $value) : $value;
+        return wrapWithDeviceVisibility($formatted, $options, 'span');
     }, $text) ?? $text;
 }

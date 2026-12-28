@@ -37,6 +37,7 @@ final class MergeContext
     public readonly string $pageId;
     public readonly string $contentId;
     public readonly ?string $explicitContentId;
+    public readonly string $device;
     public readonly int $depth;
     public readonly array $group;
     public readonly array $route;
@@ -73,7 +74,9 @@ final class MergeContext
         public readonly bool $writeState = true,
         public array $bannerPositions = [],
         public readonly array $requestValues = [],
+        string $device = 'pc',
     ) {
+        $this->device = normalizeDevice($device);
         $this->pages = $tables['pages'] ?? [];
         $this->rawGroups = $tables['groups'] ?? [];
         [$reqPageId, $reqContentId] = parseTargetId($targetId);
@@ -297,7 +300,7 @@ final class MergeContext
             }, $text);
         }
         if ($this->config['convUrlPath']) {
-            $text = preg_replace_callback('~url\s*\(([^)]+)\)~i', static fn(array $match): string =>
+            $text = preg_replace_callback('~(?<![\w-])url\s*\(([^)]+)\)~i', static fn(array $match): string =>
             'url(' . $convert($match[1]) . ')', $text);
         }
         return $text;
@@ -321,8 +324,19 @@ final class MergeContext
             if ($name === 'CONTENT') {
                 $type = strtolower($options['type'] ?? '');
                 $key = $options['key'] ?? null;
+                if ($this->device === 'mobile' && !empty($options['key_mobile'])) {
+                    $mobileKey = $options['key_mobile'];
+                    if (isset($this->content[$mobileKey]) && (string) $this->content[$mobileKey] !== '') {
+                        $key = $mobileKey;
+                    }
+                } elseif (($this->device === 'tablet' || $this->device === 'mobile') && !empty($options['key_tablet'])) {
+                    $tabletKey = $options['key_tablet'];
+                    if (isset($this->content[$tabletKey]) && (string) $this->content[$tabletKey] !== '') {
+                        $key = $tabletKey;
+                    }
+                }
                 if ($type === 'value' && $key !== null && $key !== '') {
-                    return escapeText($this->content[$key] ?? '');
+                    return wrapWithDeviceVisibility(escapeText($this->content[$key] ?? ''), $options, 'span');
                 }
                 if (($type === 'title' || $type === 'body') && $key !== null && $key !== '') {
                     $isTitle = $type === 'title';
@@ -335,7 +349,8 @@ final class MergeContext
                         $missing = true;
                         return CONTENT_NOT_FOUND;
                     }
-                    return $this->readContent($file, $path)[$isTitle ? 'title' : 'content'];
+                    $out = $this->readContent($file, $path)[$isTitle ? 'title' : 'content'];
+                    return wrapWithDeviceVisibility($out, $options, $isTitle ? 'span' : 'div');
                 }
                 return $match[0];
             }
@@ -346,11 +361,16 @@ final class MergeContext
                     return $match[0];
                 }
                 $level = (int) ($options['level'] ?? count($this->route) - 1);
-                return escapeText($this->route[$level][$key] ?? '');
+                return wrapWithDeviceVisibility(escapeText($this->route[$level][$key] ?? ''), $options, 'span');
             }
             if ($name === 'IMPORT') {
                 $type = strtolower($options['type'] ?? '');
                 $file = $options['src'] ?? '';
+                if ($this->device === 'mobile' && !empty($options['src_mobile'])) {
+                    $file = $options['src_mobile'];
+                } elseif (($this->device === 'tablet' || $this->device === 'mobile') && !empty($options['src_tablet'])) {
+                    $file = $options['src_tablet'];
+                }
                 if (($type === 'title' || $type === 'body') && $file !== '') {
                     if (isset($options['pageid']) && $options['pageid'] !== $this->pageId) {
                         return '';
@@ -367,7 +387,8 @@ final class MergeContext
                         $missing = true;
                         return CONTENT_NOT_FOUND;
                     }
-                    return $this->readContent($file, $path)[$isTitle ? 'title' : 'content'];
+                    $out = $this->readContent($file, $path)[$isTitle ? 'title' : 'content'];
+                    return wrapWithDeviceVisibility($out, $options, $isTitle ? 'span' : 'div');
                 }
                 return $match[0];
             }
@@ -397,6 +418,58 @@ final class MergeContext
     }
 
     /**
+     * デバイス（pc / tablet / mobile）に応じたテンプレート相対パスを解決する。
+     * 優先順位: mobile → tablet → pc。
+     */
+    public function resolveTemplateForDevice(): string
+    {
+        $pcTpl = (string) ($this->content['template'] ?? '');
+        if (!($this->config['responsiveEnabled'] ?? true) || $this->device === 'pc') {
+            return $pcTpl;
+        }
+        $trySiteOverride = function (string $deviceTplDir) use ($pcTpl): ?string {
+            $pcDir = rtrim(str_replace('\\', '/', (string) ($this->config['template'] ?? '')), '/');
+            $devDir = rtrim(str_replace('\\', '/', trim($deviceTplDir)), '/');
+            if ($pcDir === '' || $devDir === '' || $pcTpl === '') {
+                return null;
+            }
+            $normPcTpl = str_replace('\\', '/', $pcTpl);
+            $normPcDir = ltrim($pcDir, './');
+            $normTplCheck = ltrim($normPcTpl, './');
+            if ($normPcDir !== '' && str_starts_with($normTplCheck, $normPcDir . '/')) {
+                $relSuffix = substr($normTplCheck, strlen($normPcDir) + 1);
+                $candidate = $devDir . '/' . $relSuffix;
+                $resolved = $this->contentPath($candidate);
+                if ($resolved !== null && is_file($resolved)) {
+                    return $candidate;
+                }
+            }
+            return null;
+        };
+
+        if ($this->device === 'mobile') {
+            $explicitMobile = trim((string) ($this->content['templateMobile'] ?? ''));
+            if ($explicitMobile !== '') {
+                return $explicitMobile;
+            }
+            $siteMobile = $trySiteOverride((string) ($this->config['templateMobile'] ?? ''));
+            if ($siteMobile !== null) {
+                return $siteMobile;
+            }
+        }
+        // tablet または mobile フォールバック
+        $explicitTablet = trim((string) ($this->content['templateTablet'] ?? ''));
+        if ($explicitTablet !== '') {
+            return $explicitTablet;
+        }
+        $siteTablet = $trySiteOverride((string) ($this->config['templateTablet'] ?? ''));
+        if ($siteTablet !== null) {
+            return $siteTablet;
+        }
+        return $pcTpl;
+    }
+
+    /**
      * 現在のコンテンツをマージした HTML を返す。
      *
      * 設定に従って日別アクセスログを処理し、テンプレートのパスとタイトルを
@@ -408,7 +481,7 @@ final class MergeContext
         if ($this->writeState) {
             writeAccessLog($this);
         }
-        $template = (string) ($this->content['template'] ?? '');
+        $template = $this->resolveTemplateForDevice();
         $path = $this->contentPath($template);
         if ($path === null || !is_file($path)) {
             return $this->errorPage('E01001');
@@ -423,6 +496,7 @@ final class MergeContext
             '<TITLE>' . escapeText($title) . '</TITLE>', $text);
         }
         $text = $this->expandTags($text);
+        $text = injectResponsiveStyles($text, $this->config);
         foreach ($this->config['replaceWord'] ?? [] as $key => $value) {
             $text = preg_replace_callback(configuredRegex((string) $key), static fn(): string => escapeText($value), $text);
         }

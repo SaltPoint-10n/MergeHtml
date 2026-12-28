@@ -306,3 +306,329 @@
   font-size: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpolyline points='9 6 15 12 9 18' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
 }
+
+/* ---------- レスポンシブ: ハンバーガー / エクスパンダー ---------- */
+.mgh-menu-wrap.mgh-hb-pos-left {
+  text-align: left;
+}
+.mgh-menu-wrap.mgh-hb-pos-right {
+  text-align: right;
+}
+.mgh-hamburger-bar {
+  display: none;
+  width: 100%;
+  min-height: 40px;
+  align-items: stretch;
+  justify-content: space-between;
+  background-color: #ffffff;
+  font-family: "Yu Gothic UI", "Meiryo UI", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+}
+.mgh-menu-wrap.mgh-hb-pos-left .mgh-hamburger-bar {
+  flex-direction: row-reverse;
+}
+.mgh-hb-top-link {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #334155;
+  text-decoration: none;
+  white-space: nowrap;
+  border-right: 1px solid #e2e8f0;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.mgh-menu-wrap.mgh-hb-pos-left .mgh-hb-top-link {
+  border-right: 0;
+  border-left: 1px solid #e2e8f0;
+}
+.mgh-hb-top-link:hover {
+  color: #2563eb;
+  background-color: #eff6ff;
+  box-shadow: inset 0 -3px 0 #2563eb;
+  text-decoration: none;
+}
+.mgh-hb-top-link.mgh-hb-top-select {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  box-shadow: inset 0 -3px 0 #10b981;
+}
+.mgh-hb-bar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mgh-hamburger-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-left: 1px solid #e2e8f0;
+  border-radius: 0;
+  background: transparent;
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: auto;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mgh-menu-wrap.mgh-hb-pos-left .mgh-hamburger-btn {
+  border-left: 0;
+  border-right: 1px solid #e2e8f0;
+  margin-left: 0;
+  margin-right: auto;
+}
+.mgh-hamburger-btn:hover {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+.mgh-expander-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mgh-expander-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+.mgh-hamburger-icon {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+}
+.mgh-hamburger-icon span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: currentColor;
+  border-radius: 1px;
+}
+.mgh-expander-icon {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.mgh-menu-wrap.mgh-is-open > .mgh-expander-btn .mgh-expander-icon {
+  transform: rotate(-135deg);
+}
+body.mgh-dialog-open {
+  overflow: hidden;
+}
+@keyframes mghBackdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mghDrawerSlideLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes mghDrawerSlideRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.mgh-hamburger-panel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  padding: 0;
+  box-sizing: border-box;
+  align-items: stretch;
+  justify-content: flex-end;
+  text-align: left;
+  background-color: rgba(15, 23, 42, 0.45);
+  animation: mghBackdropFadeIn 0.18s ease-out;
+}
+.mgh-menu-wrap.mgh-hb-pos-left .mgh-hamburger-panel {
+  justify-content: flex-start;
+}
+.mgh-menu-wrap.mgh-hb-pos-right .mgh-hamburger-panel {
+  justify-content: flex-end;
+}
+.mgh-hamburger-backdrop {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+.mgh-hamburger-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(82vw, 300px);
+  height: 100%;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 0 28px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  animation: mghDrawerSlideRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mgh-menu-wrap.mgh-hb-pos-left .mgh-hamburger-dialog {
+  border-right: 1px solid #e2e8f0;
+  animation-name: mghDrawerSlideLeft;
+}
+.mgh-menu-wrap.mgh-hb-pos-right .mgh-hamburger-dialog {
+  border-left: 1px solid #e2e8f0;
+  animation-name: mghDrawerSlideRight;
+}
+.mgh-hamburger-panel > .mgh-hamburger-list {
+  position: relative;
+  z-index: 1;
+  width: min(82vw, 300px);
+  height: 100%;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: 14px 12px 24px;
+  background-color: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 0 28px rgba(15, 23, 42, 0.22);
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  animation: mghDrawerSlideRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mgh-menu-wrap.mgh-hb-pos-left .mgh-hamburger-panel > .mgh-hamburger-list {
+  border-right: 1px solid #e2e8f0;
+  animation-name: mghDrawerSlideLeft;
+}
+.mgh-menu-wrap.mgh-hb-pos-right .mgh-hamburger-panel > .mgh-hamburger-list {
+  border-left: 1px solid #e2e8f0;
+  animation-name: mghDrawerSlideRight;
+}
+.mgh-hamburger-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+.mgh-hamburger-dialog-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+.mgh-hamburger-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #475569;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.mgh-hamburger-close:hover {
+  border-color: #cbd5e1;
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+.mgh-hamburger-dialog-body {
+  padding: 8px 10px 24px;
+  background-color: #ffffff;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  flex: 1 1 auto;
+}
+.mgh-hamburger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mgh-hamburger-list li {
+  margin: 0;
+}
+.mgh-hamburger-list a {
+  display: block;
+  padding: 9px 12px;
+  color: #1e293b;
+  text-decoration: none;
+  border-radius: 6px;
+  line-height: 1.4;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.mgh-hamburger-list a:hover {
+  background-color: #eff6ff;
+  color: #2563eb;
+  text-decoration: none;
+}
+.mgh-hamburger-list .mgh-hb-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.mgh-hamburger-list .mgh-hb-group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+.mgh-hamburger-list .mgh-hb-page {
+  font-size: 0.86rem;
+  margin-left: 8px;
+  border-left: 2px solid #e2e8f0;
+}
+.mgh-hamburger-list .mgh-hb-page a {
+  color: #475569;
+  padding: 7px 10px;
+}
+.mgh-hamburger-list .mgh-hb-page a:hover {
+  color: #2563eb;
+}
+.mgh-menu-wrap.mgh-is-open .mgh-hamburger-panel {
+  display: flex;
+}
+.mgh-menu-wrap.mgh-is-open .mgh-hamburger-panel + .menu_bar,
+.mgh-menu-bar-mobile-hamburger.mgh-is-open .mgh-menu-bar-body > .menu_bar,
+.mgh-menu-bar-tablet-hamburger.mgh-is-open .mgh-menu-bar-body > .menu_bar {
+  text-align: left;
+}
+@media (max-width: 1024px) {
+  .mgh-menu-bar-tablet-hamburger .mgh-menu-bar-body > .menu_bar {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .mgh-menu-bar-mobile-hamburger .mgh-menu-bar-body > .menu_bar {
+    display: none;
+  }
+}

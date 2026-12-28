@@ -392,14 +392,17 @@ function run(?string $configFile = null, ?string $mghHome = null): void
     }
     if ($route === '/search') {
         $qList = $values['q'] ?? [''];
-        $context = new MergeContext($config, $tables, '', writeState: false);
+        $device = \MergeHtml\Core\detectDevice($values, $_COOKIE, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), (string) ($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? ''));
+        $context = new MergeContext($config, $tables, '', writeState: false, device: $device);
         $html = renderSearchPage($context, (string) end($qList));
+        header('Vary: User-Agent');
         respond(200, injectDefaultFavicon($html, './favicon.svg', $assetRoot), 'text/html; charset=utf-8');
         return;
     }
     if ($cleanTargetId !== null) {
         $canWriteState = $method === 'GET' && (bool) ($config['writeState'] ?? true);
         $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $device = \MergeHtml\Core\detectDevice($values, $_COOKIE, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), (string) ($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? ''));
         $context = new MergeContext(
             $config,
             $tables,
@@ -408,6 +411,7 @@ function run(?string $configFile = null, ?string $mghHome = null): void
             cookies: $_COOKIE,
             writeState: $canWriteState,
             requestValues: $values,
+            device: $device,
         );
         $html = filterPageAssets($context->mergeHtml(), $config['webRoot']);
         $cookiePath = $prefix !== '' ? $prefix : '/';
@@ -424,6 +428,7 @@ function run(?string $configFile = null, ?string $mghHome = null): void
             );
             header($cookieHeader, false);
         }
+        header('Vary: User-Agent');
         header('Cache-Control: private, no-store');
         respond(200, injectDefaultFavicon($html, $context->assetUrl('favicon.svg'), $assetRoot), 'text/html; charset=utf-8');
         return;

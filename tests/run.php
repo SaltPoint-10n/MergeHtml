@@ -368,13 +368,13 @@ function testState(string $project, string $fixture): void
     putenv('MGH_CONFIG');
     putenv('MGH_SERVER_CONFIG');
     [$separatedConfig] = loadConfig(siteDir: "$project/sites/reference");
-    expect(MGH_SYSTEM_VER === '2.0.2' && MGH_CONFIG_VER === '2.0.0'
-        && $separatedConfig['mghConfigVer'] === '2.0.0'
+    expect(MGH_SYSTEM_VER === '2.1.0' && MGH_CONFIG_VER === '2.1.0'
+        && $separatedConfig['mghConfigVer'] === '2.1.0'
         && $separatedConfig['cmdToolEncode'] === 'UTF-8'
         && str_ends_with($separatedConfig['docRoot'], '/sites/reference')
         && str_ends_with($separatedConfig['lockFilePath'], '/sites/reference/runtime/locks')
         && $separatedConfig['webRoot'] === 'http://127.0.0.1:5000/reference'
-        && $separatedConfig['defaultTitle'] === 'Merge HTML 2.0.0 reference',
+        && $separatedConfig['defaultTitle'] === 'Merge HTML 2.1.0 reference',
         'Separated config (mghserver.json + mghsite.json) loads and resolves paths');
 
     // siteDir の単一サイト / 親フォルダ自動判別
@@ -495,7 +495,7 @@ function createMinimalSitePackage(string $dir, string $title, string $bodyText, 
     ];
     writeText("$dir/conf/mghsite.json", json_encode($siteConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     $table = [
-        'version' => '2.0.0',
+        'version' => '2.1.0',
         'groups' => [
             ['level' => 0, 'parent' => '', 'groupid' => 'root', 'caption' => 'Root'],
             ['level' => 1, 'parent' => 'root', 'groupid' => 'main', 'caption' => 'Main'],
@@ -1136,6 +1136,100 @@ function testMultiSiteDeployment(string $project, string $fixture): void
         && !is_dir("$deployDir/app/mghstudio")
         && !is_dir("$deployDir/app/mghtool"), 'release excludes runtime and dev-only files');
 
+    // release.type: "static" コンフィグセットの CLI 複数サイト出力検証（常に outputDir/<サイト名>/ 配下へ出力）
+    $staticDeployDir = "$fixture/deploy-static";
+    $staticReleaseCfgPath = "$fixture/release-static.json";
+    $staticReleaseCfg = [
+        'configVer' => MGH_CONFIG_VER,
+        'release' => [
+            'name' => 'multi-static',
+            'type' => 'static',
+            'description' => 'Static multi-site release test',
+            'outputDir' => $staticDeployDir,
+        ],
+        'static' => [
+            'pack' => true,
+            'clear' => true,
+            'sites' => [
+                ['siteDir' => "$srcSites/alpha", 'mode' => 'all', 'groupId' => '', 'targetId' => ''],
+                ['siteDir' => "$srcSites/beta", 'mode' => 'target', 'groupId' => '', 'targetId' => 'top'],
+            ],
+        ],
+    ];
+    writeText($staticReleaseCfgPath, json_encode($staticReleaseCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+    [$staticRelExit, $staticRelOut, $staticRelErr] = command([$cli, 'release', '-f', "--config=$staticReleaseCfgPath"], $project);
+    expect($staticRelExit === 0 && $staticRelErr === '' && str_contains($staticRelOut, 'process complete!')
+        && str_contains($staticRelOut, 'sites  : 2')
+        && is_file("$staticDeployDir/alpha/top.html")
+        && is_file("$staticDeployDir/beta/top.html"),
+        "mghtool release static multi-site config succeeded\n$staticRelOut\n$staticRelErr");
+
+    // レスポンシブ機能（デバイス判定・テンプレート切替・mgh:MENU ハンバーガー/エクスパンダー・各タグ属性）
+    $respSiteDir = "$fixture/responsive_site";
+    \MergeHtml\Core\ensureDirectory("$respSiteDir/conf");
+    \MergeHtml\Core\ensureDirectory("$respSiteDir/template/pc");
+    \MergeHtml\Core\ensureDirectory("$respSiteDir/template/tablet");
+    \MergeHtml\Core\ensureDirectory("$respSiteDir/template/mobile");
+    \MergeHtml\Core\ensureDirectory("$respSiteDir/contents");
+    writeText("$respSiteDir/conf/mghsite.json", json_encode([
+        'configVer' => '2.1.0',
+        'site' => [
+            'endpoint' => '/resp',
+            'topPage' => '/index.html',
+            'docRoot' => '..',
+            'tableFile' => 'mghtable.json',
+            'template' => './template/pc',
+            'templateTablet' => './template/tablet',
+            'templateMobile' => './template/mobile',
+            'defaultTitle' => 'Responsive Site',
+            'docTypeRule' => '^<!DOCTYPE html>$',
+            'writeState' => false,
+        ],
+        'responsive' => ['enabled' => true, 'tabletMaxWidth' => 900, 'mobileMaxWidth' => 600],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+    writeText("$respSiteDir/conf/mghtable.json", json_encode([
+        'version' => '2.1.0',
+        'groups' => [
+            ['level' => 0, 'parent' => '', 'groupid' => 'root', 'option' => ['menuDropdown' => false, 'menuBarPages' => false, 'groupMenuPages' => false], 'contents' => ['ja' => ['caption' => 'Root', 'url' => '', 'target' => '_top']]],
+            ['level' => 1, 'parent' => 'root', 'groupid' => 'g1', 'option' => ['menuDropdown' => true, 'menuBarPages' => true, 'groupMenuPages' => true], 'contents' => ['ja' => ['caption' => 'Group1', 'url' => '', 'target' => '_top']]],
+        ],
+        'pages' => [
+            ['groupid' => 'g1', 'pageid' => 'top', 'template' => '${template}/page.html', 'contents' => ['ja' => ['caption' => 'Top', 'default' => true, 'content1' => 'contents/top.html', 'content_sp' => 'contents/top_sp.html']]],
+        ],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+    writeText("$respSiteDir/contents/top.html", "<!DOCTYPE html>\n<html><head><title>PC</title></head>\n<body>\n<!-- mgh-st:BODY -->\nPC-BODY\n<!-- mgh-ed:BODY -->\n</body></html>\n");
+    writeText("$respSiteDir/contents/top_sp.html", "<!DOCTYPE html>\n<html><head><title>SP</title></head>\n<body>\n<!-- mgh-st:BODY -->\nSP-BODY\n<!-- mgh-ed:BODY -->\n</body></html>\n");
+    writeText("$respSiteDir/template/pc/page.html", "<!DOCTYPE html><html><head><title>T</title></head><body>PC-TPL <!-- mgh:MENU type=\"bar\" mobile_mode=\"hamburger\" hamburger_label=\"Menu\" hamburger_title=\"SiteTitle\" --> <!-- mgh:MENU type=\"group\" mobile_mode=\"expander\" expander_default=\"open\" --> <!-- mgh:SEARCH type=\"box\" mobile_mode=\"toggle\" --> <!-- mgh:SELECTOR selectkey=\"contentid\" selectkeys=\"ja:JA\" type=\"button\" mobile_type=\"dropdown\" --> <!-- mgh:CONTENT type=\"body\" key=\"content1\" key_mobile=\"content_sp\" --> <!-- mgh:FORM name=\"note\" type=\"text\" mobile_fullwidth=\"true\" mobile_size=\"10\" --></body></html>\n");
+    writeText("$respSiteDir/template/tablet/page.html", "<!DOCTYPE html><html><head><title>T</title></head><body>TABLET-TPL <!-- mgh:CONTENT type=\"body\" key=\"content1\" --></body></html>\n");
+    writeText("$respSiteDir/template/mobile/page.html", "<!DOCTYPE html><html><head><title>T</title></head><body>MOBILE-TPL <!-- mgh:CONTENT type=\"body\" key=\"content1\" key_mobile=\"content_sp\" --> <!-- mgh:FORM name=\"note\" type=\"text\" mobile_fullwidth=\"true\" mobile_size=\"10\" --></body></html>\n");
+    [$respCfg, $respTbl] = loadConfig(filename: "$respSiteDir/conf/mghsite.json");
+    $pcHtml = (new MergeContext($respCfg, $respTbl, 'top', local: true, device: 'pc'))->mergeHtml();
+    $tabHtml = (new MergeContext($respCfg, $respTbl, 'top', local: true, device: 'tablet'))->mergeHtml();
+    $mobHtml = (new MergeContext($respCfg, $respTbl, 'top', local: true, device: 'mobile'))->mergeHtml();
+    expect(str_contains($pcHtml, 'PC-TPL'), 'resp: PC-TPL');
+    expect(str_contains($pcHtml, 'PC-BODY'), 'resp: PC-BODY');
+    expect(str_contains($pcHtml, 'mgh-menu-bar-mobile-hamburger'), 'resp: hamburger class');
+    expect(str_contains($pcHtml, 'data-mgh-hamburger-toggle="1"'), 'resp: hamburger button');
+    expect(str_contains($pcHtml, 'role="dialog" aria-modal="true"'), 'resp: hamburger dialog role');
+    expect(str_contains($pcHtml, 'mgh-hamburger-dialog') && str_contains($pcHtml, 'data-mgh-hamburger-close="1"'), 'resp: hamburger dialog close controls');
+    expect(str_contains($pcHtml, '<span class="mgh-hb-bar-title">SiteTitle</span>'), 'resp: hamburger bar title');
+    expect(str_contains($pcHtml, 'mgh-menu-group-mobile-expander mgh-is-open'), 'resp: group expander open');
+    expect(str_contains($pcHtml, 'mgh-search-mobile-toggle'), 'resp: search toggle');
+    expect(str_contains($pcHtml, 'mgh-selector-has-mobile'), 'resp: selector mobile');
+    expect(str_contains($pcHtml, 'max-width: 600px'), 'resp: mobile breakpoint');
+    expect(str_contains($pcHtml, 'max-width: 900px'), 'resp: tablet breakpoint');
+    expect(str_contains($tabHtml, 'TABLET-TPL'), 'resp: TABLET-TPL');
+    expect(str_contains($mobHtml, 'MOBILE-TPL'), 'resp: MOBILE-TPL');
+    expect(str_contains($mobHtml, 'SP-BODY'), 'resp: SP-BODY');
+    expect(str_contains($mobHtml, 'mgh-mobile-fullwidth'), 'resp: mobile fullwidth');
+    expect(str_contains($mobHtml, 'size="10"'), 'resp: mobile size');
+    expect(\MergeHtml\Core\detectDevice(['device' => 'mobile'], [], 'Mozilla/5.0') === 'mobile'
+        && \MergeHtml\Core\detectDevice([], ['mgh_device' => 'tablet'], 'Mozilla/5.0') === 'tablet'
+        && \MergeHtml\Core\detectDevice([], [], 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X)') === 'mobile'
+        && \MergeHtml\Core\detectDevice([], [], 'Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X)') === 'tablet'
+        && \MergeHtml\Core\detectDevice([], [], 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)') === 'pc',
+        'detectDevice resolves query, cookie, and UA priority correctly');
+
     // 永続カウンタと世代切替先を用意
     writeText("$deployDir/data/alpha/counter.dat", '#' . date('Y/m/d') . "\n#99\n#10\n#5\n#\n");
     createMinimalSitePackage("$deployDir/sites/alpha-v2", 'Alpha v2', 'ALPHA-REV-2', 'alpha_tpl', '/alpha');
@@ -1347,7 +1441,7 @@ try {
         ];
     }
     $pages[] = ['groupid' => 'section'];
-    writeText("$fixture/table.json", json_encode(['version' => '2.0.0', 'groups' => $groups, 'pages' => $pages], JSON_THROW_ON_ERROR));
+    writeText("$fixture/table.json", json_encode(['version' => '2.1.0', 'groups' => $groups, 'pages' => $pages], JSON_THROW_ON_ERROR));
     writeText("$fixture/source/template/page.html", <<<'HTML'
         <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
         <html><head><title>Test</title>
