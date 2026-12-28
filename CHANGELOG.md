@@ -2,6 +2,23 @@
 
 Merge HTML の主な変更履歴です。バージョン番号は [セマンティックバージョニング](https://semver.org/lang/ja/) に従います。
 
+## [2.1.0] - 2026-12-28
+
+### Added
+- **mghcore / mghserver / mghtool / mghstudio**：レスポンシブ対応（`pc` / `tablet` / `mobile` デバイス自動判定・テンプレート／本文上書き・`responsive` ブレイクポイント設定・各種 `mgh:` タグのデバイス別属性・`mghtool merge --device`）を追加
+- **mghcore**：`MENU type="bar"` のハンバーガーバー中央タイトルを指定できる `hamburger_title` 属性を追加
+- **mghcore / mghstudio**：設定ファイルスキーマ `configVer: "2.1.0"` を導入（旧 `"2.0.0"` の後方互換読み込みおよび `mghstudio` での `2.0.0` → `2.1.0` 変換機能をサポート）
+- **mghtool / mghstudio**：リリースコンフィグセットに静的 HTML 出力モード（`release.type: "static"`）を追加し、サイトごとの出力範囲（全ページ／グループ／単一ページ）指定に対応
+- **mghstudio**：PC / Tablet / Mobile のレスポンシブプレビュー機能、およびコンテンツ詳細・ページ編集フォーム・診断チェック・ファイル参照スキャンの `templateTablet` / `templateMobile` 対応を追加
+- **sites/tutorial**：2.1.0 のレスポンシブ機能を解説・実演する **Lesson 9（レスポンシブ対応）** を追加
+
+### Changed
+- **mghcore**：モバイル／タブレットのハンバーガーメニューを、左側にトップボタンを残したバー形状＋右端からのサイドドロワー UI（背面スクロール抑止・`Esc`／背景クリック対応）に刷新し、検索ボックスのボタン文字折り返しを防止
+- **sites/reference / sites/tutorial**：PC 用テンプレートをそのまま維持しつつタブレット／モバイル専用テンプレート（`templateTablet` / `templateMobile`）を分離し、設定・管理テーブル・コンテンツを 2.1.0 仕様へ更新
+
+### Fixed
+- **mghcore**：`url(...)` パス変換の正規表現に単語境界を追加し、JavaScript 内の `URL.createObjectURL(...)` などが誤変換されないよう修正
+
 ## [2.0.2] - 2026-12-17
 
 ### Added

@@ -47,10 +47,10 @@ Unlike portable distribution ZIPs (which bundle a self-contained PHP runtime and
 
 | Path | Role | Purpose |
 | --- | --- | --- |
-| `mghcore/` | Core Engine | Rendering engine, config loader (`MGH_SYSTEM_VER = '2.0.2'`, `MGH_CONFIG_VER = '2.0.0'`), unified `attr="value"` tag expansion, stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`, `logo.svg`). |
-| `mghserver/` | Web Server | HTTP web server for local preview and production hosting (clean URLs `/<endpoint>/<pageid>[/<contentid>]`, `/<endpoint>/search`, `/<endpoint>/stylesw`, static assets, and `GET`-only counter/banner/access-report state updates). |
+| `mghcore/` | Core Engine | Rendering engine, config loader (`MGH_SYSTEM_VER = '2.1.0'`, `MGH_CONFIG_VER = '2.1.0'`, backward-compatible with `'2.0.0'`), unified `attr="value"` tag expansion, responsive device/template resolution (`pc` / `tablet` / `mobile`), stateful form tags (`mghform.php`), built-in search, counter/banner/ranking logic, and built-in assets (`mghcore/assets/`: `mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`, `logo.svg`). |
+| `mghserver/` | Web Server | HTTP web server for local preview and production hosting (clean URLs `/<endpoint>/<pageid>[/<contentid>]`, `/<endpoint>/search`, `/<endpoint>/stylesw`, automatic device detection with `Vary: User-Agent`, static assets, and `GET`-only counter/banner/access-report state updates). |
 | `mghtool/` | CLI Tool | 7-language CLI (`version`, `check`, `merge`, `serve`, `release`; `--lang`: `en` default, `ja`, `zh-CN`, `es`, `fr`, `de`, `pt`). Has no config file of its own; controlled via CLI flags. |
-| `mghstudio/` | Local GUI | Independent local 7-language GUI editor & live preview server (`127.0.0.1:5173`) with page/file browser tabs, Ace Editor source editing, 2-tab settings UI, and 1-folder release package builder. Excluded from production uploads. |
+| `mghstudio/` | Local GUI | Independent local 7-language GUI editor & live preview server (`127.0.0.1:5173`) with page/file browser tabs, Ace Editor source editing, responsive preview (`PC` / `Tablet` / `Mobile`), 2-tab settings UI (supporting both `2.1.0` and legacy `2.0.0` with an upgrade prompt), and dynamic/static release manager. Excluded from production uploads. |
 | `sites/` | Sample Sites | Self-contained sample site packages (`sites/reference/`, `sites/tutorial/`), each containing `conf/mghsite.json`, `conf/mghtable.json`, `contents/`, `template/`. |
 | `conf/` | Server Configs | Local `conf/mghserver.json` and production web server examples (e.g., `nginx-public.conf.example`). |
 | `tests/` | Core Tests | Automated regression test suite for `mghcore`, `mghserver`, and `mghtool` (`php tests/run.php`). |
@@ -84,7 +84,7 @@ Unlike portable distribution ZIPs (which bundle a self-contained PHP runtime and
 5. **Encoding & Timezone**:
    - Save all JSON files, HTML templates, HTML content fragments, CSS, JS, and PHP source files as **UTF-8 (without BOM)**.
 6. **Strict Configuration & Table Rules**:
-   - Every config JSON (`conf/mghserver.json`, `mghstudio/conf/mghstudio.json`, `sites/<site>/conf/mghsite.json`, `mghstudio/conf/releases/<name>.json`) MUST include `"configVer": "2.0.0"` at the top level (matching `MGH_CONFIG_VER` in `mghcore/config.php`).
+   - Every config JSON (`conf/mghserver.json`, `mghstudio/conf/mghstudio.json`, `sites/<site>/conf/mghsite.json`, `mghstudio/conf/releases/<name>.json`) MUST include `"configVer": "2.1.0"` at the top level (matching `MGH_CONFIG_VER` in `mghcore/config.php`; legacy `"2.0.0"` is also accepted for backward compatibility via `MGH_COMPAT_CONFIG_VERS`).
    - Never put hostnames or port numbers in `sites/<site>/conf/mghsite.json` — keep site packages portable across local and production environments.
    - Never create or reference obsolete `conf/mghsystem.json` or `conf/mghtool.json`.
    - `mghtable.json` `option` fields MUST use strict boolean objects (`menuDropdown`, `menuBarPages`, `groupMenuPages` for groups; `hideInMenu` for pages). Legacy integer bitmasks are rejected.
@@ -135,8 +135,8 @@ Below are the core operational areas for developing and operating Merge HTML. Or
   .\build\build-all.ps1 -CleanStaging
 
   # Specific version / target
-  .\build\build-all.ps1 -Version 2.0.0 -Target win-zip
-  .\build\build-all.ps1 -Version 2.0.0 -Target mac-zip
+  .\build\build-all.ps1 -Version 2.1.0 -Target win-zip
+  .\build\build-all.ps1 -Version 2.1.0 -Target mac-zip
   ```
   ```sh
   # macOS / Linux
@@ -203,10 +203,10 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 - **GUI features & AI collaboration**:
   - **Site Switcher & 7-Language UI**: Switch sites under `workspace.sitesDir`, create/delete sites (with confirmation), switch UI language (`ja`, `en`, `zh-CN`, `es`, `fr`, `de`, `pt`).
   - **Page List & File Browser Tabs**: Browse `mghtable.json` hierarchy or inspect `template/` and `contents/` with unreferenced-file analysis, template-based creation (`POST /api/files`), bulk deletion (`DELETE /api/files`), and right-pane selection sync.
-  - **Ace Editor & Split Preview**: Syntax checking (save-anyway warning modal), individual EOL/space/tab visibility toggles, relative path copy bar, vertical/horizontal split view with auto-fit, and live form preview.
+  - **Ace Editor & Responsive Split Preview**: Syntax checking (save-anyway warning modal), individual EOL/space/tab visibility toggles, relative path copy bar, vertical/horizontal split view with auto-fit, live form preview, and viewport switching (`Full` / `PC` / `Tablet` / `Mobile`) synced with `?device=` and `responsive` breakpoints.
   - **Live Auto-Refresh (SSE)**: Editing `sites/<site>/conf/*`, `contents/*`, or `template/*` directly from an AI agent automatically triggers `check -gcr` and refreshes the open Studio tab.
-  - **2-Tab Settings View**: Edits `sites/<site>/conf/mghsite.json` and `mghstudio/conf/mghstudio.json` independently of `conf/mghserver.json`.
-  - **Release View**: Manages `mghstudio/conf/releases/<name>.json` and builds 1-folder production packages via `mghtool release --lang=<ui-lang>` (set `MGH_STUDIO_NO_EXPLORER=1` during automated runs to suppress OS file explorer launch).
+  - **2-Tab Settings View & Legacy Upgrade**: Edits `sites/<site>/conf/mghsite.json` (including `site.templateTablet`, `site.templateMobile`, and `responsive` thresholds) and `mghstudio/conf/mghstudio.json` independently of `conf/mghserver.json`. Supports both `2.1.0` and legacy `2.0.0` configs, prompting to upgrade (`POST /api/config/upgrade`) when opening `2.0.0` files.
+  - **Release View**: Manages `mghstudio/conf/releases/<name>.json` for both **dynamic** (`release.type: "dynamic"`, 1-folder PHP package) and **static** (`release.type: "static"`, multi-site HTML export under `<outputDir>/<siteName>/`) via `mghtool release --lang=<ui-lang>` (set `MGH_STUDIO_NO_EXPLORER=1` during automated runs to suppress OS file explorer launch).
 
 ### 4.3 Local Preview & Public Web Server (`mghserver`)
 
@@ -233,6 +233,7 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 - **Routing & built-in endpoints**:
   - `webRoot` = `server.origin` (`conf/mghserver.json`) + `site.endpoint` (`sites/<site>/conf/mghsite.json`).
   - Clean content URLs: `/<endpoint>/<pageid>` and `/<endpoint>/<pageid>/<contentid>` (`GET`/`HEAD`; stateful `mgh:FORM` values persist client-side in `sessionStorage` via `./mghform.js`).
+  - Device detection (priority): `?device=pc|tablet|mobile` query -> `mgh_device` cookie -> `Sec-CH-UA-Mobile` / `User-Agent` header (emits `Vary: User-Agent`).
   - Legacy `/<endpoint>/mgh?contentid=<id>` returns HTTP `301` redirect to `/<endpoint>/<id>`.
   - Built-in routes:
     - `/<endpoint>/search?q=<keyword>` — full-text site search
@@ -247,7 +248,7 @@ Below are the core operational areas for developing and operating Merge HTML. Or
   | `404 Not Found` | Unmatched `site.endpoint`, unregistered `pageid`/`contentid`, or disallowed asset extension. | Run `php mghtool/index.php serve --dry-run` and `php mghtool/index.php check -gcr --site=./sites/<site>`. |
   | `413 Payload Too Large` | Request body exceeds the 8 KiB limit. | Send `GET`/`HEAD` requests within the allowed size limit. |
   | `503 Service Unavailable` | Site has `"enabled": false` in extended `sites[]` of `conf/mghserver.json`. | Set `"enabled": true` to resume serving. |
-  | `500 Internal Server Error` | Invalid JSON syntax, missing/wrong `"configVer"` (must be `"2.0.0"`), or unreadable `mghtable.json`. | Check server stderr/logs and validate config JSON files. |
+  | `500 Internal Server Error` | Invalid JSON syntax, missing/unsupported `"configVer"` (must be `"2.1.0"` or legacy `"2.0.0"`), or unreadable `mghtable.json`. | Check server stderr/logs and validate config JSON files. |
 
 ### 4.4 Command-Line Tool (`mghtool`)
 
@@ -270,10 +271,10 @@ Below are the core operational areas for developing and operating Merge HTML. Or
   php mghtool/index.php serve --site=./sites
   php mghtool/index.php release -f --config=./mghstudio/conf/releases/prod.json --output=./dist/prod
   ```
-  - `merge` flags: `-a` (all pages), `-g <groupid>` (group), `-p` (pack referenced images/CSS), `-c` (clear files directly inside output dir), `-f` (skip prompts).
+  - `merge` flags & options: `-a` (all pages), `-g <groupid>` (group), `-p` (pack referenced images/CSS), `-c` (clear files directly inside output dir), `-f` (skip prompts), `--device=pc|tablet|mobile` (default `pc`; selects device template and device-specific tag fallbacks).
   - Core built-in assets (`mghmenu.js`, `mghmenu.css`, `mghsearch.css`, `mghsearch.js`, `mghform.js`, `mghselector.css`, `mghselector.js`) referenced by a page are automatically copied from `mghcore/assets/` into `--output` (and preserved when `-p` is used).
   - Static search box (`mgh:SEARCH type="box"`) emits a visual dummy form (`data-mgh-static-search="1"`) plus `mghsearch.js` / `mghsearch.css` so layout matches dynamic mode; submitting displays `static_message` via `window.alert()`.
-  - `release` generates a self-contained 1-folder upload package: `public/` (`index.php`, `.htaccess`), root `.htaccess`, `conf/mghserver.json`, `app/` (`mghcore/`, `mghserver/`, `vendor/`), `sites/<site>/` (excluding `runtime/`, `html/`, hidden files), empty `data/` & `logs/`, and `Require all denied` `.htaccess` in private directories.
+  - `release` supports both `release.type: "dynamic"` (self-contained 1-folder upload package: `public/`, root `.htaccess`, `conf/mghserver.json`, `app/`, `sites/<site>/`, `data/`, `logs/`, and `Require all denied` `.htaccess` in private directories) and `release.type: "static"` (multi-site static HTML export under `<outputDir>/<siteName>/`).
 
 ### 4.5 Site Authoring & Content Management (`sites/<site>/`)
 
@@ -283,7 +284,7 @@ Below are the core operational areas for developing and operating Merge HTML. Or
      ```sh
      php mghstudio/index.php init ./sites/my-site
      ```
-     Creates `conf/mghsite.json` (`"configVer": "2.0.0"`), `conf/mghtable.json`, `template/default/page.html`, `style.css`, `contents/welcome.html`, and `banner.html`.
+     Creates `conf/mghsite.json` (`"configVer": "2.1.0"`), `conf/mghtable.json`, `template/default/page.html`, `style.css`, `contents/welcome.html`, and `banner.html`.
   2. **Add a new page (3 steps)**:
      - Create the content HTML fragment under `sites/<site>/contents/` (UTF-8 no BOM, line 1 matches `site.docTypeRule`, `<title>` holds heading, `<body>`/`</body>` or `<!-- mgh-st:BODY -->`/`<!-- mgh-ed:BODY -->` on their own lines).
      - Register the page in `sites/<site>/conf/mghtable.json` under `pages[]` (with its `contents` map keyed by `contentid`, and add a group in `groups[]` in depth-first preorder only if introducing a new section):
@@ -314,7 +315,7 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 
 - **When to use**: Editing or validating `conf/mghserver.json`, `mghstudio/conf/mghstudio.json`, `sites/<site>/conf/mghsite.json`, or `mghstudio/conf/releases/<name>.json`, setting up multi-site routing, or creating release config sets.
 - **Rules**:
-  - Strict separation of the 4 JSON files; all require `"configVer": "2.0.0"`.
+  - Strict separation of the 4 JSON files; use `"configVer": "2.1.0"` for new/upgraded configs (legacy `"2.0.0"` remains supported for backward compatibility).
   - Relative paths resolve from the directory of the JSON file where the key is defined (`${docRoot}` and `${dataDir}` expand first).
   - `accessReport.excludeContents` is always a JSON array of strings (e.g., `["top"]` or `["top/en"]`).
   - After editing, validate with:
@@ -335,11 +336,10 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 - **Case-preserved**: file paths, table values, form field `name`/`state`/user values, UI display labels.
 - **Quotes**: both `"` and `'` are supported. **Always use `'` inside HTML double-quoted attributes**: `<a href="<!-- mgh:CONTENT type='url' target='top' -->">Home</a>`.
 - **Expansion order**:
-  1. Load template (strip `mgh-st:COMMENT`–`mgh-ed:COMMENT`) and convert template asset paths / `<title>`.
+  1. Resolve device template (`mobile` -> `tablet` -> `pc`), load template (strip `mgh-st:COMMENT`–`mgh-ed:COMMENT`), and convert template asset paths / `<title>`.
   2. Iteratively expand `CONTENT` (`title`, `body`, `value`), `IMPORT` (`title`, `body`), `GROUP` (`value`) up to 100 passes until stable.
   3. Expand `MENU`, `ACCESS`, `BANNER`, `SEARCH`, `SELECTOR`, `FORM`.
-  4. Expand `CONTENT type="url"`.
-  5. Apply `replaceWord` regex replacements (values HTML-escaped).
+  4. Expand `CONTENT type="url"`, inject responsive breakpoint CSS (`data-mgh-responsive-css="1"`), and apply `replaceWord` regex replacements (values HTML-escaped).
 
 #### Range Markers (3 Pairs, No Attributes)
 
@@ -351,17 +351,19 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 
 #### Output Tags (9 Tags)
 
+- **Common responsive visibility attributes (all 9 tags)**: `device="all|pc|tablet|mobile"` (comma-separated, e.g. `device="pc,tablet"`) and `hide="pc|tablet|mobile"` (comma-separated, e.g. `hide="mobile"`). Controlled via responsive CSS breakpoints defined in `mghsite.json` (`responsive.tabletMaxWidth` / `mobileMaxWidth`).
+
 **1. `CONTENT`, `IMPORT`, `GROUP`**
 
 | Tag | Mode | Required Attrs | Optional Attrs (Default) | Example & Behavior |
 | --- | --- | --- | --- | --- |
-| `CONTENT` | Title | `type="title"`, `key` | — | `<!-- mgh:CONTENT type="title" key="content1" -->` — Extracts `<title>` from key `content1` of active content pattern. |
-| `CONTENT` | Body | `type="body"`, `key` | — | `<!-- mgh:CONTENT type="body" key="content1" -->` — Extracts body from key `content1` and converts relative paths. |
-| `CONTENT` | Value | `type="value"`, `key` | — | `<!-- mgh:CONTENT type="value" key="lastupd" -->` — Outputs key from current content pattern (`&`, `<`, `>` escaped; empty if missing). |
+| `CONTENT` | Title | `type="title"`, `key` | `key_tablet`, `key_mobile`, `device`, `hide` | `<!-- mgh:CONTENT type="title" key="content1" -->` — Extracts `<title>` from key `content1` (or device-specific key when set) of active content pattern. |
+| `CONTENT` | Body | `type="body"`, `key` | `key_tablet`, `key_mobile`, `device`, `hide` | `<!-- mgh:CONTENT type="body" key="content1" key_mobile="content1_sp" -->` — Extracts body and converts relative paths; falls back to `key` if device key is absent. |
+| `CONTENT` | Value | `type="value"`, `key` | `device`, `hide` | `<!-- mgh:CONTENT type="value" key="lastupd" -->` — Outputs key from current content pattern (`&`, `<`, `>` escaped; empty if missing). |
 | `CONTENT` | URL | `type="url"`, `target` | — | `<!-- mgh:CONTENT type='url' target='top' -->` or `target='top/ja'` — Resolves `[pageid]` or `[pageid]/[contentid]` to `./<pageid>[/<contentid>]` (Web) or `./<pageid>[/<contentid>].html` (static; uses `../` prefix at depth 1). When `contentid` is omitted, inherits the current explicit `contentid` if present on the target page, otherwise falls back to default. Valid in `groups[].url`. |
-| `IMPORT` | Title | `type="title"`, `src` | `pageid`, `contentid` | `<!-- mgh:IMPORT type="title" src="contents/common.html" -->` — Extracts `<title>` from `docRoot`-relative path. When `pageid` and/or `contentid` is set, expands only if matching the current page; otherwise outputs empty string. |
-| `IMPORT` | Body | `type="body"`, `src` | `pageid`, `contentid` | `<!-- mgh:IMPORT type="body" src="contents/common.html" -->` — Extracts body from `docRoot`-relative path. When `pageid` and/or `contentid` is set, expands only if matching the current page; otherwise outputs empty string. |
-| `GROUP` | Value | `type="value"`, `key` | `level` (current) | `<!-- mgh:GROUP type="value" key="caption" level="1" -->` — Outputs key from ancestor group at depth `level` (`0` = `root`; out-of-range outputs empty string). |
+| `IMPORT` | Title | `type="title"`, `src` | `src_tablet`, `src_mobile`, `pageid`, `contentid`, `device`, `hide` | `<!-- mgh:IMPORT type="title" src="contents/common.html" -->` — Extracts `<title>` from `docRoot`-relative path (substituting `src_tablet` / `src_mobile` per device). |
+| `IMPORT` | Body | `type="body"`, `src` | `src_tablet`, `src_mobile`, `pageid`, `contentid`, `device`, `hide` | `<!-- mgh:IMPORT type="body" src="contents/header.html" src_mobile="contents/header_sp.html" -->` — Extracts body from `docRoot`-relative path with optional page/device filtering. |
+| `GROUP` | Value | `type="value"`, `key` | `level` (current), `device`, `hide` | `<!-- mgh:GROUP type="value" key="caption" level="1" -->` — Outputs key from ancestor group at depth `level` (`0` = `root`; out-of-range outputs empty string). |
 
 *Missing/invalid file behavior*: Missing file replaces rendered HTML with `content is not found.`; out-of-`docRoot` (when `upperLevelAccess: false`) or `docTypeRule` mismatch inserts `content is not found.` at tag position.
 
@@ -369,24 +371,24 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 
 | `type` | Optional Attrs (Default) | Example & Behavior |
 | --- | --- | --- |
-| `bar` | `groupid` (omit for level 0) | `<!-- mgh:MENU type="bar" -->` / `<!-- mgh:MENU type="bar" groupid="reference" -->` — Renders direct child groups under `groupid` (or level 0 when omitted) as a horizontal menu bar with `setMenuData(...)` + `./mghmenu.js`, auto-injects `./mghmenu.css` (unless custom `menu.css` linked). Controlled by `option.menuDropdown`, `option.menuBarPages`, `width`. Multiple `bar` tags per page are supported; unknown `groupid` outputs empty string. |
-| `content` | — | `<!-- mgh:MENU type="content" -->` — Lists pages in current group (excluding `option.hideInMenu: true`). |
-| `route` | — | `<!-- mgh:MENU type="route" -->` — Breadcrumbs from `root` to current group (`target="_top"`). |
-| `group` | `level` (`1`), `expand` (`""` / `"open"`) | `<!-- mgh:MENU type="group" level="1" expand="open" -->` — Hierarchical group menu from `level`. |
-| `page` | — | `<!-- mgh:MENU type="page" -->` — Prev/next links within current group (includes `hideInMenu: true` pages). |
+| `bar` | `groupid` (omit for level 0), `mobile_mode`, `tablet_mode` (`"bar"` / `"hamburger"` / `"scroll"` / `"hidden"`), `hamburger_label` (`"Menu"`), `hamburger_pos` (`"right"` / `"left"`), `hamburger_open` (`"closed"` / `"open"`), `device`, `hide` | `<!-- mgh:MENU type="bar" mobile_mode="hamburger" hamburger_label="Menu" -->` — Horizontal menu bar with `setMenuData(...)` + `./mghmenu.js` + auto-injected `./mghmenu.css`. In `hamburger` mode, switches to a toggle button and collapsible panel at the configured breakpoint. |
+| `content` | `mobile_mode`, `tablet_mode` (`"list"` / `"expander"` / `"hidden"`), `expander_default` (`"closed"` / `"open"`), `expander_label` (`"Menu"`), `device`, `hide` | `<!-- mgh:MENU type="content" mobile_mode="expander" expander_default="closed" -->` — Lists pages in current group (excluding `option.hideInMenu: true`), optionally collapsible on tablet/mobile. |
+| `route` | `mobile_mode`, `tablet_mode` (`"normal"` / `"scroll"` / `"compact"` / `"hidden"`), `device`, `hide` | `<!-- mgh:MENU type="route" mobile_mode="scroll" -->` — Breadcrumbs from `root` to current group (`target="_top"`). |
+| `group` | `level` (`1`), `expand` (`""` / `"open"`), `mobile_mode`, `tablet_mode` (`"list"` / `"expander"` / `"hidden"`), `expander_default` (`"closed"` / `"open"`), `expander_label` (`"Menu"`), `toggle_groups` (`"1"` / `"0"`), `device`, `hide` | `<!-- mgh:MENU type="group" level="1" expand="open" mobile_mode="expander" expander_default="closed" -->` — Hierarchical group menu from `level`, optionally collapsible via expander on tablet/mobile. |
+| `page` | `mobile_mode`, `tablet_mode` (`"normal"` / `"compact"` / `"hidden"`), `device`, `hide` | `<!-- mgh:MENU type="page" mobile_mode="compact" -->` — Prev/next links within current group (includes `hideInMenu: true` pages). |
 
 **3. `ACCESS`, `BANNER`, `SEARCH`, `SELECTOR`**
 
 | Tag | `type` | Required | Optional Attrs (Default) | Example & Behavior |
 | --- | --- | --- | --- | --- |
-| `ACCESS` | `count` | `type` | `range` (`"total"` / `"yesterday"` / `"today"`) | `<!-- mgh:ACCESS type="count" range="total" -->` — Formatted visit count (`0` in static builds or if missing). |
-| `ACCESS` | `report` | `type` | `days` (`1`), `top` (`1`), `view` (`"content_only"` / `"simple"` / `"simple2"` / `"detail"`), `title` (`"0"` / `"1"`), `pageids` (`"*"`), `contentids` (`""`) | `<!-- mgh:ACCESS type="report" days="7" top="10" view="simple" title="1" contentids="${contentid}" -->` — Access ranking table. `pageids` / `contentids` accept `"*"` (distinguish all), `""` (merge/exclude axis), or comma-separated IDs (supporting `${pageid}` / `${contentid}`). |
-| `BANNER` | `rotation` (default) | `src` (compat: `file`) | `type` (`"rotation"`), `count` (`1`), `view` (`""` [`<BR>`] / `"list"` / `"table"`), `pageid`, `contentid` | `<!-- mgh:BANNER type="rotation" src="contents/banner.html" count="2" view="list" -->` — Rotating banners from `<BR>`-separated items inside `mgh-st:BANNER`–`mgh-ed:BANNER`. When `pageid` and/or `contentid` is set, expands only if matching the current page. |
-| `SEARCH` | `box` (default) | — | `type` (`"box"`), `placeholder`, `button`, `class`, `static_message` | `<!-- mgh:SEARCH type="box" placeholder="Search..." button="Go" -->` — `./search` form + auto-injected `./mghsearch.css`. Static builds emit visual dummy form + `./mghsearch.js` alerting `static_message`. |
-| `SELECTOR` | `dropdown` (default) / `button` | `selectkey`, `selectkeys` | `type` (`"dropdown"` / `"button"`), `class` (`""`) | `<!-- mgh:SELECTOR selectkey="contentid" type="button" class="lang-switch" selectkeys="ja:日本語,en:English" -->` — Switches current page's `pageid` or `contentid`. Marks the matching item active (`selected` / `.mgh-selector-active`), or leaves unmatched unselected. Auto-injects `./mghselector.css` (and `./mghselector.js` for `dropdown`). |
+| `ACCESS` | `count` | `type` | `range` (`"total"` / `"yesterday"` / `"today"`), `device`, `hide` | `<!-- mgh:ACCESS type="count" range="total" -->` — Formatted visit count (`0` in static builds or if missing). |
+| `ACCESS` | `report` | `type` | `days` (`1`), `top` (`1`), `view` (`"content_only"` / `"simple"` / `"simple2"` / `"detail"`), `title` (`"0"` / `"1"`), `pageids` (`"*"`), `contentids` (`""`), `tablet_top`, `mobile_top`, `tablet_view`, `mobile_view` (incl. `"hidden"`), `device`, `hide` | `<!-- mgh:ACCESS type="report" days="7" top="10" view="detail" mobile_top="5" mobile_view="simple" -->` — Access ranking table with optional tablet/mobile count and view overrides. |
+| `BANNER` | `rotation` (default) | `src` (compat: `file`) | `type` (`"rotation"`), `count` (`1`), `view` (`""` [`<BR>`] / `"list"` / `"table"` / `"stack"`), `pageid`, `contentid`, `tablet_count`, `mobile_count`, `tablet_view`, `mobile_view` (incl. `"stack"` / `"hidden"`), `device`, `hide` | `<!-- mgh:BANNER type="rotation" src="contents/banner.html" count="3" mobile_count="1" mobile_view="stack" -->` — Rotating banners with optional tablet/mobile count and layout overrides. |
+| `SEARCH` | `box` (default) | — | `type` (`"box"`), `placeholder`, `button`, `class`, `static_message`, `tablet_mode`, `mobile_mode` (`"normal"` / `"compact"` / `"toggle"` / `"hidden"`), `device`, `hide` | `<!-- mgh:SEARCH type="box" mobile_mode="toggle" -->` — `./search` form + auto-injected `./mghsearch.css` (`toggle` collapses behind a button on mobile/tablet). |
+| `SELECTOR` | `dropdown` (default) / `button` | `selectkey`, `selectkeys` | `type` (`"dropdown"` / `"button"`), `tablet_type`, `mobile_type` (`"dropdown"` / `"button"` / `"hidden"`), `class` (`""`), `device`, `hide` | `<!-- mgh:SELECTOR selectkey="contentid" type="button" mobile_type="dropdown" selectkeys="ja:日本語,en:English" -->` — Switches current page's `pageid` or `contentid` (e.g., buttons on PC, dropdown on mobile). |
 
 **4. `FORM` (Stateful Client-Side Controls via `sessionStorage`)**
-- Common attributes: `name` (**required**), `state` (alias `key`, optional; defaults to `page:<pageid>` for cross-page sharing), `id`/`html_id`, `class`, `disabled`. No inline `on*` events are emitted.
+- Common attributes: `name` (**required**), `state` (alias `key`, optional; defaults to `page:<pageid>` for cross-page sharing), `id`/`html_id`, `class`, `disabled`, `device`, `hide`, `mobile_fullwidth` (`"true"` / `"1"`), `mobile_size`, `mobile_rows`, `mobile_cols`. No inline `on*` events are emitted.
 - Supported `type` values:
   - Input types: `text` (default), `number`, `email`, `url`, `tel`, `date`, `time`, `month`, `week`, `datetime-local`, `color`, `range`, `search`, `hidden`, `password` (excluded from storage). Optional: `value`, `placeholder`, `maxlength`, `minlength`, `min`, `max`, `step`, `size`, `pattern`, `autocomplete`, `required`, `readonly`.
   - `checkbox` / `radio`: optional `value` (`"1"` for checkbox), `checked` (`false`), `label` (wraps in `.mgh-checkbox-label` / `.mgh-radio-label`), `required`. Unchecked state is explicitly persisted on submit.
@@ -410,7 +412,7 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 ### 5.2 Management Table Schema (`sites/<site>/conf/mghtable.json`)
 
 #### Top-Level Keys
-- `version` (string, required): Table version string (e.g., `"2.0.0"`).
+- `version` (string, required): Table version string (e.g., `"2.1.0"`).
 - `groups` (array of object, required): Depth-first preorder tree. Index `0` MUST be `{"level": 0, "parent": "", "groupid": "root", ...}`.
 - `pages` (array of object, required): Ordered page list (determines menu order and `MENU type="page"` prev/next order within each group). Each page holds a `contents` map keyed by `contentid`.
 
@@ -429,7 +431,8 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 #### `pages[]` Fields & `contents{}` Map
 - `groupid` (string, required): Must exist in `groups[]`.
 - `pageid` (string, required): Unique filename-safe ASCII ID (no `/`, `\`, `.`, `..`, control chars, or Windows reserved names).
-- `template` (string, required): `docRoot`-relative template path (e.g., `"${template}/page.html"`), shared across content patterns of the page.
+- `template` (string, required): `docRoot`-relative PC/default template path (e.g., `"${template}/page.html"`), shared across content patterns of the page.
+- `templateTablet` / `templateMobile` (string, optional): Per-page tablet/mobile template overrides (fallback chain: `mobile` -> `tablet` -> `pc`; when omitted, `site.templateMobile` / `site.templateTablet` directory substitution is tried automatically).
 - `option` (object, optional): Boolean flags only (`false` default): `hideInMenu`.
 - `width` (int, optional, default `200`): Menu bar item width (px), overridable per content pattern.
 - `contents` (object, required, >= 1 entry): Map of `<contentid>` (e.g., `"ja"`, `"en"`) to content pattern objects:
@@ -448,7 +451,7 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 #### Complete `mghtable.json` Example
 ```json
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "groups": [
     {
       "level": 0,
@@ -521,17 +524,17 @@ Below are the core operational areas for developing and operating Merge HTML. Or
 
 ### 5.3 Configuration Schema Reference (4 JSON Files)
 
-All 4 files require `"configVer": "2.0.0"`, camelCase keys/placeholders (`${docRoot}`, `${webRoot}`, `${dataDir}`, `${template}`), and UTF-8 (no BOM). Relative paths resolve from the directory of the JSON file.
+All 4 files use `"configVer": "2.1.0"` (legacy `"2.0.0"` is also accepted for backward compatibility), camelCase keys/placeholders (`${docRoot}`, `${webRoot}`, `${dataDir}`, `${template}`), and UTF-8 (no BOM). Relative paths resolve from the directory of the JSON file.
 
 #### 1. `conf/mghserver.json` (Server Config)
-- `configVer`: `"2.0.0"`
+- `configVer`: `"2.1.0"` (compat: `"2.0.0"`)
 - `server`: `origin` (e.g. `"http://127.0.0.1:5000"`), `siteDir` (`"../sites"` — single site or parent folder), `dataDir` (optional, e.g. `"../data"`), `upperLevelAccess` (`false`).
 - `sites[]` (optional extended format for multi-domain / per-site overrides / maintenance): array of `{ siteDir, enabled, default?, endpoint?, origin? }` (`enabled: false` returns HTTP 503 with `Retry-After: 300`; at most one `default: true` per host redirects root `/` to that site's `/<endpoint>/top`).
 - `log`: `file` (`""` disables), `maxSize` (`1024000`).
 - `lock`: `dir` (`"${docRoot}/runtime/locks"` or `"${dataDir}/locks"`), `retryCount` (`50`), `waitTime` (`0.2`), `timeOut` (`10`).
 
 #### 2. `mghstudio/conf/mghstudio.json` (Local GUI Config)
-- `configVer`: `"2.0.0"`
+- `configVer`: `"2.1.0"` (compat: `"2.0.0"`)
 - `server`: `host` (`"127.0.0.1"` — MUST remain loopback), `port` (`5173`), `autoPort` (`true`), `openBrowser` (`false`).
 - `watch`: `intervalMs` (`250`), `debounceMs` (`200`).
 - `workspace`: `sitesDir` (`"../../sites"`), `upperLevelAccess` (`false`).
@@ -539,8 +542,9 @@ All 4 files require `"configVer": "2.0.0"`, camelCase keys/placeholders (`${docR
 - `lock`: `dir` (`"${docRoot}/runtime/locks"`), `retryCount` (`50`), `waitTime` (`0.2`), `timeOut` (`10`).
 
 #### 3. `sites/<site>/conf/mghsite.json` (Portable Site Config — No Host/Port)
-- `configVer`: `"2.0.0"`
-- `site`: `endpoint` (`"/my-site"` or `""`), `topPage` (`"/index.html"`), `docRoot` (`".."`), `webAssetRoot` (`""`), `tableFile` (`"mghtable.json"`), `template` (`"./template/default"`), `defaultTitle` (`"My Site"`), `docTypeRule` (`"^<!DOCTYPE html>$"`), `writeState` (`true`; optional boolean — set `false` to disable access counter increments, banner persistence, daily access logs, and ranking aggregation on Web requests).
+- `configVer`: `"2.1.0"` (compat: `"2.0.0"`)
+- `site`: `endpoint` (`"/my-site"` or `""`), `topPage` (`"/index.html"`), `docRoot` (`".."`), `webAssetRoot` (`""`), `tableFile` (`"mghtable.json"`), `template` (`"./template/default"`), `templateTablet` (`""`, optional), `templateMobile` (`""`, optional), `defaultTitle` (`"My Site"`), `docTypeRule` (`"^<!DOCTYPE html>$"`), `writeState` (`true`; optional boolean — set `false` to disable access counter increments, banner persistence, daily access logs, and ranking aggregation on Web requests).
+- `responsive` (v2.1.0, optional; defaults applied on `2.0.0`): `enabled` (`true`), `tabletMaxWidth` (`1024`), `mobileMaxWidth` (`767`, must be `< tabletMaxWidth`). Defines the CSS breakpoint thresholds for Mobile (`<= mobileMaxWidth`), Tablet (`mobileMaxWidth + 1`..`tabletMaxWidth`), and PC (`> tabletMaxWidth`).
 - `pathConvert`: `img`, `background`, `href`, `url` (`true`), `absolute` (`false`).
 - `replaceWord`: `{ "<regex>": "<replacement>" }` (values HTML-escaped).
 - `counter`: `file` (`"../runtime/data/counter.dat"`), `useCookie`, `ipRestriction`, `commaSeparate` (`true`), `fixedNumber` (`9`).
@@ -548,12 +552,15 @@ All 4 files require `"configVer": "2.0.0"`, camelCase keys/placeholders (`${docR
 - `accessReport`: `logFile`, `logCount` (`31`), `reportFile` (`"../runtime/data/access_report.dat"`), `sumDays` (`7`), `excludeContents` (string array of `pageid` or `pageid/contentid`, e.g. `["top"]`).
 
 #### 4. `mghstudio/conf/releases/<name>.json` (Release Config Set)
-- `configVer`: `"2.0.0"`
-- `release`: `name`, `description`, `outputDir` (e.g. `"../../../dist/prod-site"`), `httpsRedirect` (`true`).
-- `server`: `origin` (`"https://example.com"`), `dataDir` (`"../data"`), `upperLevelAccess` (`false`).
-- `sites[]`: array of `{ siteDir, enabled, default?, endpoint?, origin? }` (optional `default: true`, at most one per host, to redirect `server.origin` root `/` to that site; omit for no default site).
-- `log`: `file` (`"../logs/mghserver.log"`), `maxSize` (`1024000`).
-- `lock`: `dir` (`"${dataDir}/locks"`), `retryCount` (`50`), `waitTime` (`0.2`), `timeOut` (`10`).
+- `configVer`: `"2.1.0"` (compat: `"2.0.0"`)
+- `release`: `name`, `type` (`"dynamic"` or `"static"`, default `"dynamic"`), `description`, `outputDir` (e.g. `"../../../dist/prod-site"`), `httpsRedirect` (`true`, dynamic only).
+- **When `release.type` is `"dynamic"` (default)**:
+  - `server`: `origin` (`"https://example.com"`), `dataDir` (`"../data"`), `upperLevelAccess` (`false`).
+  - `sites[]`: array of `{ siteDir, enabled, default?, endpoint?, origin? }` (optional `default: true`, at most one per host, to redirect `server.origin` root `/` to that site; omit for no default site).
+  - `log`: `file` (`"../logs/mghserver.log"`), `maxSize` (`1024000`).
+  - `lock`: `dir` (`"${dataDir}/locks"`), `retryCount` (`50`), `waitTime` (`0.2`), `timeOut` (`10`).
+- **When `release.type` is `"static"`**:
+  - `static`: `pack` (`-p`, default `true`), `clear` (`-c`, default `false`), `sites[]`: array of `{ siteDir, mode, groupId?, targetId? }` (`mode`: `"all"` = `-a`, `"group"` = `-g`, `"target"` = single page/content). Output is always placed under `<outputDir>/<siteName>/`.
 
 #### Environment Variable Overrides
 | Variable | Effect |

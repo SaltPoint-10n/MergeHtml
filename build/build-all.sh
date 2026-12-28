@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Build portable Merge HTML ZIP packages for Windows and macOS (macOS / Linux host).
 # Usage:
-#   ./build/build-all.sh [--version 1.0.0] [--target all|win-zip|mac-zip|mac-arm64|mac-x64]
+#   ./build/build-all.sh [--version 2.1.0] [--target all|win-zip|mac-zip|mac-arm64|mac-x64]
 
 BUILD_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "${BUILD_DIR}/.." && pwd)"

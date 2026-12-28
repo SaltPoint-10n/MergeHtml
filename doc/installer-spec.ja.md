@@ -256,13 +256,13 @@ flowchart TD
 .\build\build-all.ps1 -CleanStaging
 
 # バージョン・ターゲット指定
-.\build\build-all.ps1 -Version 2.0.0 -Target win-zip
-.\build\build-all.ps1 -Version 2.0.0 -Target mac-zip
+.\build\build-all.ps1 -Version 2.1.0 -Target win-zip
+.\build\build-all.ps1 -Version 2.1.0 -Target mac-zip
 ```
 
 ```sh
 # macOS / Linux で全ターゲットを一括ビルド
-./build/build-all.sh --version 2.0.0 --target all --clean-staging
+./build/build-all.sh --version 2.1.0 --target all --clean-staging
 ```
 
 | PowerShell (`build-all.ps1`) | bash (`build-all.sh`) | 役割・既定値 |

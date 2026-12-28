@@ -9,8 +9,8 @@
 
 .EXAMPLE
     .\build\build-all.ps1
-    .\build\build-all.ps1 -Version 1.0.0 -Target win-zip
-    .\build\build-all.ps1 -Version 1.0.0 -Target mac-zip
+    .\build\build-all.ps1 -Version 2.1.0 -Target win-zip
+    .\build\build-all.ps1 -Version 2.1.0 -Target mac-zip
 #>
 [CmdletBinding()]
 param(

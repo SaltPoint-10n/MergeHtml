@@ -67,21 +67,21 @@ Web ではリクエストごとに `loadConfig()` で設定と管理テーブル
 
 ## 3. 設定とデータ
 
-### 3.1 設定の読み込み（基本 3 種類＋リリースコンフィグセット・`configVer` 厳密検証）
+### 3.1 設定の読み込み（基本 3 種類＋リリースコンフィグセット・`configVer` 検証）
 
-設定は目的に応じて以下の基本 3 種類＋公開先別のリリースコンフィグセットに分離する（`conf/mghsystem.json`・`conf/mghtool.json` は廃止）。すべての設定 JSON は `"configVer": "2.0.0"`（PHP 定数 `MGH_CONFIG_VER`）を必須とし、不一致または未記載の場合はサポート外バージョンエラーを送出する。システムバージョンは `MGH_SYSTEM_VER = '2.0.2'` 定数として `mghcore/config.php` に定義する。
+設定は目的に応じて以下の基本 3 種類＋公開先別のリリースコンフィグセットに分離する（`conf/mghsystem.json`・`conf/mghtool.json` は廃止）。すべての設定 JSON は `"configVer": "2.1.0"`（PHP 定数 `MGH_CONFIG_VER`）を推奨・既定とし、後方互換として旧 `"2.0.0"`（`MGH_COMPAT_CONFIG_VERS`）もそのまま受け付ける。サポート外バージョンまたは未記載の場合はサポート外バージョンエラーを送出する。システムバージョンは `MGH_SYSTEM_VER = '2.1.0'` 定数として `mghcore/config.php` に定義する。
 
 | 種別 | 配置場所 | 上書き指定 | 主な設定内容 |
 | --- | --- | --- | --- |
 | 公開サーバー（`mghserver`） | `conf/mghserver.json`（ローカル用）<br/>`<MGH_HOME>/conf/mghserver.json`（公開用） | `MGH_SERVER_CONFIG` / `MGH_HOME` / `MGH_SITE_DIR` / `MGH_SERVER_ORIGIN` | 単体完結のサーバー設定（`server.origin`・`server.siteDir`・`server.dataDir`・`server.upperLevelAccess`・`log`・`lock`、拡張形式で `sites` 配列） |
 | ローカル GUI（`mghstudio`） | `mghstudio/conf/mghstudio.json` | CLI オプション（`--port`・`--open` 等） | 内蔵サーバー（`server`）・監視（`watch`）・ワークスペース（`workspace.sitesDir`・`upperLevelAccess`）・専用 `log`・`lock` |
-| サイト固有 | `sites/<site>/conf/mghsite.json` | `MGH_SITE_CONFIG` / `MGH_SITE_DIR` / `MGH_CONFIG` | ホスト・ポートを持たない 6 カテゴリ階層設定（`site`・`pathConvert`・`replaceWord`・`counter`・`banner`・`accessReport`） |
+| サイト固有 | `sites/<site>/conf/mghsite.json` | `MGH_SITE_CONFIG` / `MGH_SITE_DIR` / `MGH_CONFIG` | ホスト・ポートを持たない 7 カテゴリ階層設定（`site`〔`templateTablet`・`templateMobile` 含む〕・`responsive`〔v2.1.0 追加〕・`pathConvert`・`replaceWord`・`counter`・`banner`・`accessReport`） |
 | リリースコンフィグセット | `mghstudio/conf/releases/<name>.json` | `mghtool release --config=<path>` | 公開先別設定（`release`・`server`・`sites`・`log`・`lock`） |
 
 1. `loadConfig()` はサーバー設定（`conf/mghserver.json` または `selectServerSite()` の解決結果）とサイト固有設定（`conf/mghsite.json`）を `loadConfigJson()`（`configVer` 厳密検証付き）で読み込み、階層 JSON をコア内部配列へ正規化する。`mghserver.json` の `server.siteDir` および `mghtool serve --site=<dir>` は単一サイトフォルダ・複数サイト親フォルダの双方を `discoverSitesFromDir()` で自動判別し、各サイトの `webRoot` を `origin` + `site.endpoint` から合成する。
 2. サイト固有設定の探索は、明示引数 `$filename` または環境変数 `MGH_CONFIG` → 引数 `$siteDir` → `conf/mghserver.json` の `server.siteDir`（環境変数 `MGH_SITE_DIR` が設定されていれば最優先上書き） → 環境変数 `MGH_SITE_CONFIG` → `sites/` 配下の先頭サイトの順に解決する。
 3. `MGH_DOC_ROOT` が設定されていれば `docRoot` の値を置き換える。相対パスの `docRoot`、`webAssetRoot`、`dataDir`、状態ファイル、`tableFile` は各キーが定義されていた設定 JSON のディレクトリを基準に解決する（CLI の `htmlOutputDir` はカレントディレクトリ基準で未指定時 `./html`、`cmdToolEncode` は既定 `UTF-8`）。`dataDir`（または `MGH_DATA_DIR`）指定時は `<docRoot>/runtime/{data,locks,log}` を自動的に `dataDir` 配下へリマップする。
-4. `topPage` は `webRoot` と合成（または `${webRoot}` / `${WEB_ROOT}` 展開）し、公開素材・状態・出力先の `${docRoot}`、テーブル中の `${template}` を展開する。`accessReport.excludeContents` 配列は内部配列でカンマ区切り文字列へ正規化する。
+4. `topPage` は `webRoot` と合成（または `${webRoot}` / `${WEB_ROOT}` 展開）し、公開素材・状態・出力先の `${docRoot}`、テーブル中の `${template}` を展開する。`accessReport.excludeContents` 配列は内部配列でカンマ区切り文字列へ正規化する。`responsive` セクションが未記載（旧 `2.0.0` 等）の場合は既定値（`enabled: true`, `tabletMaxWidth: 1024`, `mobileMaxWidth: 767`）を自動適用し、`tabletMaxWidth <= mobileMaxWidth` の場合は `max(1024, mobileMaxWidth + 1)` へ正規化する。
 5. 真偽値の設定項目は `true` / `false`（既存互換のため `0` / `1` も可）として検証し、不正な型は `RuntimeException` を送出する。
 6. `[$config, $tables]` の 2 要素配列を返す。読取不能・非 UTF-8・`configVer` 不一致・不正な真偽値は `RuntimeException`、JSON 構文エラーは `JsonException` を呼出元へ伝える。
 
@@ -140,7 +140,7 @@ Web の起動には、ホスト名を含む HTTP または HTTPS の `webRoot` �
 
 | URL | 入力 | 応答・処理 |
 | --- | --- | --- |
-| `P/<pageid>`、`P/<pageid>/<contentid>` | GET / HEAD | 登録済み `pages` のクリーン URL（`<contentid>` 省略時は既定コンテンツ・深度 0、明示時は深度 1）。`GET` 時は `writeState: true`（`HEAD` 時は `writeState: false`）の `MergeContext` でページを生成してカウンタ・バナー位置・日別アクセスログを更新し、`filterPageAssets()` 適用後、ファビコン未設定時は `</head>` 直前にファビコンリンク（サイト直下の独自 `favicon.{svg,png,ico}` を優先し、未配置時は深度に応じて `./favicon.svg` または `../favicon.svg`）を挿入して `Cache-Control: private, no-store` と `text/html; charset=utf-8` を返す。カウンタ Cookie 発行時は `HttpOnly; SameSite=Lax`（HTTPS 時は `Secure`、`Path` は対象エンドポイント限定）を付与する。`mgh:FORM` タグを含む場合は `mghform.js` を自動挿入し、クライアント側の HTML5 `sessionStorage` で状態を保持・共有する。 |
+| `P/<pageid>`、`P/<pageid>/<contentid>` | GET / HEAD | 登録済み `pages` のクリーン URL（`<contentid>` 省略時は既定コンテンツ・深度 0、明示時は深度 1）。デバイス種別（`pc` / `tablet` / `mobile`）を `?device=` クエリ → `mgh_device` Cookie → `Sec-CH-UA-Mobile` / `User-Agent` ヘッダーの優先順で自動判定し、応答ヘッダーに `Vary: User-Agent` を付与する。`GET` 時は `writeState: true`（`HEAD` 時は `writeState: false`）の `MergeContext` でページを生成してカウンタ・バナー位置・日別アクセスログを更新し、`filterPageAssets()` 適用後、ファビコン未設定時は `</head>` 直前にファビコンリンク（サイト直下の独自 `favicon.{svg,png,ico}` を優先し、未配置時は深度に応じて `./favicon.svg` または `../favicon.svg`）を挿入して `Cache-Control: private, no-store` と `text/html; charset=utf-8` を返す。カウンタ Cookie 発行時は `HttpOnly; SameSite=Lax`（HTTPS 時は `Secure`、`Path` は対象エンドポイント限定）を付与する。`mgh:FORM` タグを含む場合は `mghform.js` を自動挿入し、クライアント側の HTML5 `sessionStorage` で状態を保持・共有する。 |
 | `P/mgh` | `pageid` または `contentid`（`pageid` 優先、同名パラメータは末尾値）。省略・空値なら空文字。 | 互換ルート。`<pageid>` または `<pageid>/<contentid>` を解析し、登録済みならクリーン URL `P/<pageid>` または `P/<pageid>/<contentid>` へ HTTP 301 リダイレクトする。未登録・未指定の ID は `E01001` を含む HTTP 200 のエラー HTML になる。 |
 | `P/search` | `q`（検索語） | サイト内全文検索を実行し、検索結果 HTML を返す。 |
 | `P/favicon.svg`、`P/favicon.ico`、`P/favicon.png`、`/favicon.ico` | GET | 公開素材ルート直下から要求ファイル名を優先して `favicon.svg`・`favicon.ico`・`favicon.png`（シンボリックリンク除外）を探索して配信する。未配置時は同梱の Merge HTML メインロゴ（`mghcore/assets/logo.svg`、`image/svg+xml; charset=utf-8`、`Cache-Control: public, max-age=86400`）を既定ファビコンとして返す。 |
@@ -201,9 +201,9 @@ flowchart TB
 | `check -r` | 先頭のルート、配列の並び順に沿った親子関係、階層の飛びを確認する。`E201`～`E204`。 |
 | `merge <pageid>`、`merge <pageid>/<contentid>` | `<pageid>` 単体指定時は既定の `<pageid>.html` と全パターンの `<pageid>/<contentid>.html` を出力先（`--output` 未指定時は `./html`）へ書き出す。`<pageid>/<contentid>` 指定時は `<pageid>/<contentid>.html` のみ 1 ファイルを生成する。 |
 | `merge -g <groupid>`、`merge -a` | 指定グループに直接所属するページ、または全ページをテーブル順に書き出す（各ページの既定 `<pageid>.html` と全 `<pageid>/<contentid>.html`）。`-a` と `-g` を併用した場合は `-a` を優先する。 |
-| `merge` の `-p`、`-c`、`-f` | `-p` は関連素材を収集する。`-c` は出力先直下のファイルを削除し、`-p` 併用時は出力の `image/` 直下も対象とする。`-f` は作成・削除の確認入力を省略する。 |
+| `merge` の `-p`、`-c`、`-f`、`--device` | `-p` は関連素材を収集する。`-c` は出力先直下のファイルを削除し、`-p` 併用時は出力の `image/` 直下も対象とする。`-f` は作成・削除の確認入力を省略する。`--device=pc\|tablet\|mobile`（既定 `pc`）は出力対象デバイスを指定し、デバイステンプレートおよびタグのデバイス別属性フォールバックに反映する。 |
 | `serve [option]` | ローカル確認用に `mghserver` を起動する。`--site=<dir>`（単一サイト／親フォルダ自動判別、複数回指定不可）、`--host=<host>`、`--port=<port>`、`--dry-run` を指定でき、`conf/mghserver.json` の `server.siteDir` / `server.origin` を起動時のみ一時上書きして `php -S` 子プロセスへ環境変数（`MGH_SERVER_CONFIG`・`MGH_SITE_DIR`・`MGH_SERVER_ORIGIN`）で引き渡す。 |
-| `release [option]` | リリースコンフィグセット（`--config=<path>` / `-c`）と対象サイトから、そのまま公開サーバーへアップロード可能な 1 フォルダ完結の公開パッケージ（`public/{index.php,.htaccess}`・`conf/mghserver.json`・`app/{mghcore,mghserver,vendor}`・`sites/<site>/`〔`favicon.{svg,ico,png}` 含む〕・永続データ空枠 `data/`・`logs/`・ルートおよび非公開ディレクトリ保護 `.htaccess`）を生成する（旧 `dist-server` を廃止統合。ローカルの `runtime/`・`html/`・隠しファイルは除外）。`-f` / `--force`（確認省略）、`--output=<dir>` / `-o`（または位置引数。省略時はコンフィグセットの `release.outputDir`、未指定時は `<projectRoot>/dist/<name>`）を指定できる。 |
+| `release [option]` | リリースコンフィグセット（`--config=<path>` / `-c`）の `release.type` に応じて、**動的モード**（`"dynamic"`・既定：そのまま公開サーバーへアップロード可能な 1 フォルダ完結の PHP 公開パッケージ `public/{index.php,.htaccess}`・`conf/mghserver.json`・`app/{mghcore,mghserver,vendor}`・`sites/<site>/`〔`favicon.{svg,ico,png}` 含む〕・永続データ空枠 `data/`・`logs/`・ルートおよび非公開ディレクトリ保護 `.htaccess`）または **静的モード**（`"static"`：`static.pack`・`static.clear`・`static.sites[]` に従い `<outputDir>/<siteName>/` 配下へ静的 HTML を一括出力）を生成する（旧 `dist-server` を廃止統合。ローカルの `runtime/`・`html/`・隠しファイルは除外）。`-f` / `--force`（確認省略）、`--output=<dir>` / `-o`（または位置引数。省略時はコンフィグセットの `release.outputDir`、未指定時は `<projectRoot>/dist/<name>`）を指定できる。 |
 
 短いフラグは `-gcr` のように連結できる。ページまたはグループの指定には、オプション以外の最後の引数を使う。`check` または `merge` の後ろに引数がない場合は使用方法を表示する。`check` に引数があり、`g`・`c`・`r` のどれも指定されない場合は、診断を実行せず終了コード 0 を返す。
 
@@ -263,10 +263,10 @@ flowchart TB
     D --> M
 ```
 
-- テンプレートと本文は正規化済みのファイルパスで開く。`upperLevelAccess` が `false` の場合は `docRoot` の外側を拒否する。
+- テンプレートはデバイス種別（`mobile` → `tablet` → `pc` のフォールバック順。ページ単位の `templateMobile` / `templateTablet`、未指定時は `site.templateMobile` / `site.templateTablet` によるディレクトリ置換を試行）で解決し、本文とともに正規化済みのファイルパスで開く。`upperLevelAccess` が `false` の場合は `docRoot` の外側を拒否する。
 - `readLines()` は `<!-- mgh-st:COMMENT -->` から `<!-- mgh-ed:COMMENT -->` までの区間を行単位で除去する。`readContent()` は属性を含まない `<TITLE>`・`<BODY>` と本文範囲マーカー（`<!-- mgh-st:BODY -->` 〜 `<!-- mgh-ed:BODY -->`）を認識する。本文の開始行でそれまでの内容を捨て、以降は `</BODY>` または `<!-- mgh-ed:BODY -->` で読み取りを止める。開始行を認識しない場合は、読み込んだ各行が本文に残る。読み取り結果は同じコンテキスト内で解決済みのパスをキーにキャッシュする。
 - パス変換は各ファイルの所在を基準に行う。`convImgPath`、`convBackgroundPath`、`convHrefPath` が有効なら HTML の二重引用符付き属性を、`convUrlPath` が有効なら `url()` を対象にする。変換対象の出力形式は `convAbsolutePath` で指定し、外部 URL、ルートからのパス、アンカーは保持する。
-- `defaultTitle` が空文字以外の場合は、テンプレートの同一行にある `<TITLE>…</TITLE>` をサイト名に置換し、グループ表示名があれば ` - ` で連結して表示する。`replaceWord` は最終段でキーを正規表現として適用し、置換値の `&`、`<`、`>` を HTML 本文用にエスケープする。
+- `defaultTitle` が空文字以外の場合は、テンプレートの同一行にある `<TITLE>…</TITLE>` をサイト名に置換し、グループ表示名があれば ` - ` で連結して表示する。`CONTENT type="url"` 展開後、`responsive.enabled` が有効であればブレイクポイント CSS（`<style data-mgh-responsive-css="1">`）を自動注入する。`replaceWord` は最終段でキーを正規表現として適用し、置換値の `&`、`<`、`>` を HTML 本文用にエスケープする。
 - テンプレートが存在しない場合や範囲外の場合は `topPage` へのリンクとエラーコメント `<!-- E01001 -->` を含むエラー HTML を返し、状態更新が有効なら診断ログ（`logFile`）へ記録する。Web は互換仕様として HTTP 200 でこの HTML を返し、CLI は通常の HTML として書き出す。
 
 ### 6.2 タグと展開規則
@@ -283,31 +283,31 @@ flowchart TB
 
 #### 画面置換・出力タグ（`mgh:` — 全 9 タグ・`type` 別属性仕様）
 
-各タグおよび `type` によって指定できる属性が異なります。必須属性・任意属性・既定値は以下のとおりです。
+各タグおよび `type` によって指定できる属性が異なります。**すべての出力タグで共通して**レスポンシブ表示制御属性 `device="all|pc|tablet|mobile"`（カンマ区切り複数指定可）および `hide="pc|tablet|mobile"`（カンマ区切り複数指定可）を指定できます。必須属性・任意属性・既定値は以下のとおりです。
 
 | タグ | `type`（または用途） | 必須属性 | 任意属性（既定値） | 記述例・展開動作 |
 | --- | --- | --- | --- | --- |
-| `CONTENT` | タイトル取込 | `type="title"`, `key` | なし | `<!-- mgh:CONTENT type="title" key="content1" -->` — 現在ページの指定キーのファイルから `<title>` を取り込む。 |
-| `CONTENT` | 本文取込 | `type="body"`, `key` | なし | `<!-- mgh:CONTENT type="body" key="content1" -->` — 現在ページの指定キーのファイルから本文を取り込む（相対パス変換あり）。 |
-| `CONTENT` | テーブル値出力 | `type="value"`, `key` | なし | `<!-- mgh:CONTENT type="value" key="lastupd" -->` — 管理テーブルの指定キーを HTML エスケープ出力（未定義は空文字）。 |
+| `CONTENT` | タイトル取込 | `type="title"`, `key` | `key_tablet`, `key_mobile`, `device`, `hide` | `<!-- mgh:CONTENT type="title" key="content1" -->` — 現在ページの指定キー（またはデバイス別キー）のファイルから `<title>` を取り込む。 |
+| `CONTENT` | 本文取込 | `type="body"`, `key` | `key_tablet`, `key_mobile`, `device`, `hide` | `<!-- mgh:CONTENT type="body" key="content1" key_mobile="content1_sp" -->` — 現在ページの指定キーのファイルから本文を取り込む（相対パス変換あり。デバイス別キー未定義時は `key` へフォールバック）。 |
+| `CONTENT` | テーブル値出力 | `type="value"`, `key` | `device`, `hide` | `<!-- mgh:CONTENT type="value" key="lastupd" -->` — 管理テーブルの指定キーを HTML エスケープ出力（未定義は空文字）。 |
 | `CONTENT` | ページ URL 出力 | `type="url"`, `target` | なし | `<!-- mgh:CONTENT type='url' target='top' -->` / `<!-- mgh:CONTENT type='url' target='top/ja' -->` — `[pageid]` または `[pageid]/[contentid]` を指定。Web は `./<pageid>` または `./<pageid>/<contentid>`、静的出力は `./<pageid>.html` または `./<pageid>/<contentid>.html` を返す（階層深度 1 のページでは `../` 基準）。`contentid` 省略時は現在ページの明示 `contentid` を遷移先へ引き継ぎ、未定義なら既定へフォールバック。`mghtable.json` の `groups[].url` 内でも使用可。 |
-| `IMPORT` | タイトル取込 | `type="title"`, `src` | `pageid`, `contentid` | `<!-- mgh:IMPORT type="title" src="contents/common.html" -->` — `docRoot` 基準パスから `<title>` を取り込む。`pageid` / `contentid` 指定時は現在ページと一致する場合のみ展開し、不一致なら空文字を返す。 |
-| `IMPORT` | 本文取込 | `type="body"`, `src` | `pageid`, `contentid` | `<!-- mgh:IMPORT type="body" src="contents/common.html" -->` — `docRoot` 基準パスから本文を取り込む。`pageid` / `contentid` 指定時は現在ページと一致する場合のみ展開し、不一致なら空文字を返す。 |
-| `GROUP` | グループ値出力 | `type="value"`, `key` | `level`（省略時は現在グループ） | `<!-- mgh:GROUP type="value" key="caption" level="1" -->` — 経路上の指定階層のグループキーを HTML エスケープ出力（範囲外は空文字）。 |
-| `MENU` | `type="bar"` | `type` | `groupid`（省略時はレベル 0 配下） | `<!-- mgh:MENU type="bar" -->` / `<!-- mgh:MENU type="bar" groupid="reference" -->` — 指定グループ（省略時はレベル 0）直下の子グループを横並びメニューバーとして展開し、ドロップダウン用データ（`setMenuData(...)`）と `<script src="./mghmenu.js">` を出力し、`./mghmenu.css` を自動挿入する（独自 `menu.css` 指定時はスキップ）。同一ページ内に複数配置可能。存在しない `groupid` は空文字。 |
-| `MENU` | `type="content"` | `type` | なし | `<!-- mgh:MENU type="content" -->` — 現在グループのページ一覧（`.ct_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
-| `MENU` | `type="route"` | `type` | なし | `<!-- mgh:MENU type="route" -->` — `root` から現在グループまでのパンくずリスト（`.rt_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
-| `MENU` | `type="group"` | `type` | `level`（`1`）, `expand`（`""` / `"open"`） | `<!-- mgh:MENU type="group" level="1" expand="open" -->` — 階層グループメニュー（`.gr_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
-| `MENU` | `type="page"` | `type` | なし | `<!-- mgh:MENU type="page" -->` — 同一グループ内の前後ページリンク（`.pg_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
-| `ACCESS` | `type="count"` | `type` | `range`（`"total"` / `"yesterday"` / `"today"`） | `<!-- mgh:ACCESS type="count" range="total" -->` — 累計・昨日・当日のカウンタを書式化して表示（状態更新かつ Cookie 有効時は `mgh_counter_key` で同日重複加算を防止）。 |
-| `ACCESS` | `type="report"` | `type` | `days`（`1`）, `top`（`1`）, `view`（`"content_only"` / `"simple"` / `"simple2"` / `"detail"`）, `title`（`0` / `1`）, `pageids`（`"*"`）, `contentids`（`""`） | `<!-- mgh:ACCESS type="report" days="7" top="10" view="simple" title="1" contentids="${contentid}" -->` — `days` 日前の累積集計を最大 `top` 件表示（`title="1"` で列見出し追加）。`pageids` / `contentids` は `"*"`（すべて区別）・`""`（区別・条件から除外して合算）・カンマ区切り ID 一覧（`${pageid}` / `${contentid}` で現在ページ値を動的展開）を指定可能。 |
-| `BANNER` | `type="rotation"`（省略時 `"rotation"`） | `src`（互換: `file`） | `type`（`"rotation"`）, `count`（`1`）, `view`（`""`〔`<BR>` 区切り〕 / `"list"` / `"table"`）, `pageid`, `contentid` | `<!-- mgh:BANNER type="rotation" src="contents/banner.html" count="2" view="list" -->` — `mgh-st:BANNER`〜`mgh-ed:BANNER` 内の `<BR>` 区切り項目を順に `count` 件出力。`pageid` / `contentid` 指定時は現在ページと一致する場合のみ展開し、不一致なら空文字を返す。不在時は `content is not found.`、一覧空で `view="list"` は `<ul></ul>`。 |
-| `SEARCH` | `type="box"`（省略時 `"box"`） | なし | `type`（`"box"`）, `placeholder`（`"サイト内検索..."`）, `button`（`"検索"`）, `class`（`""`）, `static_message`（`"静的 HTML 版ではサイト内検索は利用できません。"`） | `<!-- mgh:SEARCH type="box" placeholder="検索..." button="検索" class="my-search" -->` — `./search` 向けフォーム HTML（`.mgh-search-box` 系）と `./mghsearch.css` を展開。静的出力時は見た目を維持したダミーフォームと `./mghsearch.js` を出力し、送信時に `static_message` を `alert()` 表示する。 |
-| `SELECTOR` | `type="dropdown"` / `"button"` | `selectkey`, `selectkeys` | `type`（`"dropdown"`）, `class`（`""`） | `<!-- mgh:SELECTOR selectkey="contentid" type="button" class="lang-switch" selectkeys="ja:日本語,en:English" -->` — 現在ページの `pageid` または `contentid` を選択・切替するドロップダウン／ボタン UI を出力。現在ページと一致する項目を選択状態（`selected` / `.mgh-selector-active`）にし、不一致時は未選択。`./mghselector.css`（および `dropdown` 時は `./mghselector.js`）を自動挿入する。 |
+| `IMPORT` | タイトル取込 | `type="title"`, `src` | `src_tablet`, `src_mobile`, `pageid`, `contentid`, `device`, `hide` | `<!-- mgh:IMPORT type="title" src="contents/common.html" -->` — `docRoot` 基準パス（デバイス別 `src_tablet` / `src_mobile` 置換対応）から `<title>` を取り込む。`pageid` / `contentid` 指定時は現在ページと一致する場合のみ展開し、不一致なら空文字を返す。 |
+| `IMPORT` | 本文取込 | `type="body"`, `src` | `src_tablet`, `src_mobile`, `pageid`, `contentid`, `device`, `hide` | `<!-- mgh:IMPORT type="body" src="contents/common.html" src_mobile="contents/common_sp.html" -->` — `docRoot` 基準パスから本文を取り込む。`pageid` / `contentid` 指定時は現在ページと一致する場合のみ展開し、不一致なら空文字を返す。 |
+| `GROUP` | グループ値出力 | `type="value"`, `key` | `level`（省略時は現在グループ）, `device`, `hide` | `<!-- mgh:GROUP type="value" key="caption" level="1" -->` — 経路上の指定階層のグループキーを HTML エスケープ出力（範囲外は空文字）。 |
+| `MENU` | `type="bar"` | `type` | `groupid`（省略時はレベル 0 配下）, `mobile_mode`, `tablet_mode`（`"bar"` / `"hamburger"` / `"scroll"` / `"hidden"`）, `hamburger_label`（`"Menu"`）, `hamburger_pos`（`"right"` / `"left"`）, `hamburger_open`（`"closed"` / `"open"`）, `device`, `hide` | `<!-- mgh:MENU type="bar" mobile_mode="hamburger" hamburger_label="Menu" -->` — 指定グループ（省略時はレベル 0）直下の子グループを横並びメニューバーとして展開し、ドロップダウン用データ（`setMenuData(...)`）と `<script src="./mghmenu.js">` を出力し、`./mghmenu.css` を自動挿入する（独自 `menu.css` 指定時はスキップ）。`hamburger` 指定時はブレイクポイントで開閉ボタン付きパネルへ切替。同一ページ内に複数配置可能。存在しない `groupid` は空文字。 |
+| `MENU` | `type="content"` | `type` | `mobile_mode`, `tablet_mode`（`"list"` / `"expander"` / `"hidden"`）, `expander_default`（`"closed"` / `"open"`）, `expander_label`（`"Menu"`）, `device`, `hide` | `<!-- mgh:MENU type="content" mobile_mode="expander" expander_default="closed" -->` — 現在グループのページ一覧（`.ct_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
+| `MENU` | `type="route"` | `type` | `mobile_mode`, `tablet_mode`（`"normal"` / `"scroll"` / `"compact"` / `"hidden"`）, `device`, `hide` | `<!-- mgh:MENU type="route" mobile_mode="scroll" -->` — `root` から現在グループまでのパンくずリスト（`.rt_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
+| `MENU` | `type="group"` | `type` | `level`（`1`）, `expand`（`""` / `"open"`）, `mobile_mode`, `tablet_mode`（`"list"` / `"expander"` / `"hidden"`）, `expander_default`（`"closed"` / `"open"`）, `expander_label`（`"Menu"`）, `toggle_groups`（`"1"` / `"0"`）, `device`, `hide` | `<!-- mgh:MENU type="group" level="1" expand="open" mobile_mode="expander" expander_default="closed" -->` — 階層グループメニュー（`.gr_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
+| `MENU` | `type="page"` | `type` | `mobile_mode`, `tablet_mode`（`"normal"` / `"compact"` / `"hidden"`）, `device`, `hide` | `<!-- mgh:MENU type="page" mobile_mode="compact" -->` — 同一グループ内の前後ページリンク（`.pg_menu`）を出力し、`./mghmenu.css` を自動挿入する。 |
+| `ACCESS` | `type="count"` | `type` | `range`（`"total"` / `"yesterday"` / `"today"`）, `device`, `hide` | `<!-- mgh:ACCESS type="count" range="total" -->` — 累計・昨日・当日のカウンタを書式化して表示（状態更新かつ Cookie 有効時は `mgh_counter_key` で同日重複加算を防止）。 |
+| `ACCESS` | `type="report"` | `type` | `days`（`1`）, `top`（`1`）, `view`（`"content_only"` / `"simple"` / `"simple2"` / `"detail"`）, `title`（`0` / `1`）, `pageids`（`"*"`）, `contentids`（`""`）, `tablet_top`, `mobile_top`, `tablet_view`, `mobile_view`（`"hidden"` 可）, `device`, `hide` | `<!-- mgh:ACCESS type="report" days="7" top="10" view="detail" mobile_top="5" mobile_view="simple" -->` — `days` 日前の累積集計を最大 `top` 件表示（`title="1"` で列見出し追加。タブレット／モバイル別の件数・表示形式上書きに対応）。`pageids` / `contentids` は `"*"`（すべて区別）・`""`（区別・条件から除外して合算）・カンマ区切り ID 一覧（`${pageid}` / `${contentid}` で現在ページ値を動的展開）を指定可能。 |
+| `BANNER` | `type="rotation"`（省略時 `"rotation"`） | `src`（互換: `file`） | `type`（`"rotation"`）, `count`（`1`）, `view`（`""`〔`<BR>` 区切り〕 / `"list"` / `"table"` / `"stack"`）, `pageid`, `contentid`, `tablet_count`, `mobile_count`, `tablet_view`, `mobile_view`（`"stack"` / `"hidden"` 可）, `device`, `hide` | `<!-- mgh:BANNER type="rotation" src="contents/banner.html" count="3" mobile_count="1" mobile_view="stack" -->` — `mgh-st:BANNER`〜`mgh-ed:BANNER` 内の `<BR>` 区切り項目を順に `count` 件出力（タブレット／モバイル別の件数・レイアウト上書きに対応）。`pageid` / `contentid` 指定時は現在ページと一致する場合のみ展開し、不一致なら空文字を返す。不在時は `content is not found.`、一覧空で `view="list"` は `<ul></ul>`。 |
+| `SEARCH` | `type="box"`（省略時 `"box"`） | なし | `type`（`"box"`）, `placeholder`（`"サイト内検索..."`）, `button`（`"検索"`）, `class`（`""`）, `static_message`（`"静的 HTML 版ではサイト内検索は利用できません。"`）, `tablet_mode`, `mobile_mode`（`"normal"` / `"compact"` / `"toggle"` / `"hidden"`）, `device`, `hide` | `<!-- mgh:SEARCH type="box" mobile_mode="toggle" -->` — `./search` 向けフォーム HTML（`.mgh-search-box` 系）と `./mghsearch.css` を展開（`toggle` 指定時はモバイル／タブレットでボタン開閉式）。静的出力時は見た目を維持したダミーフォームと `./mghsearch.js` を出力し、送信時に `static_message` を `alert()` 表示する。 |
+| `SELECTOR` | `type="dropdown"` / `"button"` | `selectkey`, `selectkeys` | `type`（`"dropdown"`）, `tablet_type`, `mobile_type`（`"dropdown"` / `"button"` / `"hidden"`）, `class`（`""`）, `device`, `hide` | `<!-- mgh:SELECTOR selectkey="contentid" type="button" mobile_type="dropdown" selectkeys="ja:日本語,en:English" -->` — 現在ページの `pageid` または `contentid` を選択・切替するドロップダウン／ボタン UI を出力（デバイス別表示形式切替対応）。現在ページと一致する項目を選択状態（`selected` / `.mgh-selector-active`）にし、不一致時は未選択。`./mghselector.css`（および `dropdown` 時は `./mghselector.js`）を自動挿入する。 |
 
 ##### `FORM` タグの `type` 別属性仕様（`<!-- mgh:FORM type="..." ... -->`）
 
-すべての `type` で **`name`（必須）**・**`state` / `key`（任意：省略時は `page:<pageid>`〔未定義時は `page:default`〕、任意 ID 指定で別ページ間共有）** を指定できます（動的配信時は GET クエリパラメータによる初期値指定にも対応）。コントロール系ではさらに共通で `id` / `html_id`・`class`・`disabled` を指定でき（`on*` イベント属性は出力対象外）、`mgh:FORM` を 1 つ以上含むページでは動的配信・静的出力の両方で `</body>` 直前に外部 JS 参照（`<script src="./mghform.js" data-mgh-form-script="1" defer></script>`、深度 1 ページでは `../mghform.js`、インライン JS なし）を 1 行のみ自動挿入し、HTML5 **`sessionStorage`**（容量目安 約 5 MB・タブを閉じると自動消去）で入力値の保存・復元・別ページ共有を行います（`type="password"` はセキュリティ上保存対象外）。
+すべての `type` で **`name`（必須）**・**`state` / `key`（任意：省略時は `page:<pageid>`〔未定義時は `page:default`〕、任意 ID 指定で別ページ間共有）** を指定できます（動的配信時は GET クエリパラメータによる初期値指定にも対応）。コントロール系ではさらに共通で `id` / `html_id`・`class`・`disabled`・`device`・`hide`・`mobile_fullwidth`（`"true"` / `"1"`）・`mobile_size`・`mobile_rows`・`mobile_cols` を指定でき（`on*` イベント属性は出力対象外）、`mgh:FORM` を 1 つ以上含むページでは動的配信・静的出力の両方で `</body>` 直前に外部 JS 参照（`<script src="./mghform.js" data-mgh-form-script="1" defer></script>`、深度 1 ページでは `../mghform.js`、インライン JS なし）を 1 行のみ自動挿入し、HTML5 **`sessionStorage`**（容量目安 約 5 MB・タブを閉じると自動消去）で入力値の保存・復元・別ページ共有を行います（`type="password"` はセキュリティ上保存対象外）。
 
 | `type` | 必須属性 | 指定可能な専用属性（既定値） | 記述例・展開動作 |
 | --- | --- | --- | --- |
@@ -361,6 +361,53 @@ flowchart TB
    - **検索ボックスの文言・静的出力メッセージ**: `<!-- mgh:SEARCH type="box" placeholder="検索語..." button="Go" class="header-search" static_message="静的版では検索できません。" -->` のようにタグ属性で指定する。
    - **検索結果ページ（`P/search`）**: 動的配信時の `/search` ページは `mghcore/mghsearch.php` の `renderSearchPage()` が自己完結 HTML として出力する。
    - **CSS 内の画像パス参照（`mghstudio` 参照解析）**: `stylesw` 経由で配信される `style.css` 等に `docRoot` 基準の相対パス（例: `url(template/<site>/image/bg.gif)`）を書いた場合でも、`mghstudio` は CSS ファイルのディレクトリと `docRoot` の両方を基準に参照解決するため、未使用アセットとして誤判定されない。
+
+### 6.4 レスポンシブ・デバイス別描画仕様
+
+Merge HTML 2.1.0 のレスポンシブ機能は、**サーバー／CLI 側でのデバイス別描画**（テンプレート・`key_*`・`src_*` 解決）と、**ブラウザ側での CSS ブレイクポイント制御**（`mgh-hide-*`・`mobile_mode`・`tablet_mode` 等）のハイブリッド構成で動作する。実践的な記述例は [利用ガイド第 5 章](user-guide.ja.md#5-タブレットモバイルレスポンシブ対応) を参照。
+
+#### 1. デバイス種別と正規化（`normalizeDevice()`）
+
+内部のデバイス種別は `pc`・`tablet`・`mobile` の 3 値に正規化される。
+
+| 正規化結果 | 受け付ける入力値（大文字・小文字非区別） |
+| --- | --- |
+| `mobile` | `mobile`, `sp`, `phone`, `smartphone` |
+| `tablet` | `tablet`, `tab`, `pad` |
+| `pc` | `pc` およびその他すべての値（既定） |
+
+#### 2. デバイス自動判定の優先順位（`detectDevice()`）
+
+`mghserver` では以下の優先順で対象デバイスを決定し、キャッシュ共有による誤配信を防ぐため応答ヘッダーに `Vary: User-Agent` を付与する。
+
+1. URL クエリパラメータ `?device=`（複数指定時は末尾値）
+2. Cookie `mgh_device`
+3. Client Hints ヘッダー `Sec-CH-UA-Mobile: ?1`（→ `mobile`）
+4. `User-Agent` ヘッダー（`ipad` / `tablet` / `kindle` / `silk` / `playbook` / `Mobile` を含まない `android` → `tablet`、`iphone` / `ipod` / `android.*mobile` / `windows phone` / `blackberry` / `opera mini` / `mobile` → `mobile`）
+5. いずれにも一致しない場合は `pc`
+
+静的生成（`mghtool merge`）ではリクエストヘッダーが存在しないため、`--device=pc|tablet|mobile` オプション（既定 `pc`）で明示指定する。`mghstudio` プレビューでは `?device=` クエリを `MergeContext` へ直接渡す。
+
+#### 3. テンプレート解決のフォールバック順序
+
+テンプレートは以下の優先順で実在ファイルを探索する（`upperLevelAccess: false` 時は `docRoot` 外を拒否）。
+
+- **`mobile` 要求時**：`pages[].templateMobile` → `site.templateMobile`（`template` 基準パスからのディレクトリ置換）→ `pages[].templateTablet` → `site.templateTablet` → `pages[].template`（PC 既定）
+- **`tablet` 要求時**：`pages[].templateTablet` → `site.templateTablet` → `pages[].template`（PC 既定）
+- **`pc` 要求時**：`pages[].template`（PC 既定）
+
+同様に、`CONTENT` タグの `key_mobile` / `key_tablet` および `IMPORT` タグの `src_mobile` / `src_tablet` も `mobile` 時は `mobile` → `tablet` → 既定、`tablet` 時は `tablet` → 既定の順に解決される。
+
+#### 4. 自動注入ブレイクポイント CSS（`injectResponsiveStyles()`）
+
+`mghsite.json` の `responsive.enabled` が `true`（既定）の場合、`</head>` 直前（または先頭）へ `<style data-mgh-responsive-css="1">` をページあたり 1 回のみ自動挿入する。
+
+- 閾値の既定値は `mobileMaxWidth = 767`、`tabletMaxWidth = 1024`。`mobileMaxWidth <= 0` は `767` に、`tabletMaxWidth <= mobileMaxWidth` は `max(1024, mobileMaxWidth + 1)` に正規化される。
+- 生成されるメディアクエリ区間：
+  - PC: `@media (min-width: <tabletMaxWidth + 1>px)`
+  - Tablet: `@media (min-width: <mobileMaxWidth + 1>px) and (max-width: <tabletMaxWidth>px)`
+  - Mobile: `@media (max-width: <mobileMaxWidth>px)`
+- 制御対象クラス：`mgh-hide-{pc,tablet,mobile}`、`mgh-menu-bar-{tablet,mobile}-{hidden,scroll,hamburger}`、`mgh-menu-{group,content}-{tablet,mobile}-{hidden,expander}`、`mgh-menu-route-{tablet,mobile}-{hidden,scroll,compact}`、`mgh-menu-page-{tablet,mobile}-{hidden,compact}`、`mgh-search-{tablet,mobile}-{hidden,compact,toggle}`、`mgh-selector-{pc,tablet,mobile}`、`mgh-banner-{pc,tablet,mobile}`、`mgh-banner-stack`、`mgh-report-{pc,tablet,mobile}`、`mgh-mobile-fullwidth`。
 
 ## 7. 状態ファイルと排他制御
 
@@ -428,7 +475,7 @@ MergeHtml/
 | `php mghstudio/index.php open [site-dir]` | サーバー未起動時はバックグラウンド起動し、`POST /api/focus` で開いている GUI の表示対象を切り替えて URL を出力する。オプション：`--content <pageid\|pageid/contentid>`、`--group <id>`、`--asset <rel-path>`、`--config`、`--browser`、未起動時の起動用 `--port <port>`・`--mgh-root <path>`。 |
 | `php mghstudio/index.php init <site-dir>` | 最小構成のサイトパッケージ（`conf/mghsite.json`・`conf/mghtable.json`・`template/default/`・`contents/`）を新規生成する。 |
 | `php mghstudio/index.php pack <site-dir>` | `conf/`・`contents/`・`template/`（`--include-runtime` 指定時は `runtime/` も含む）を PHP 標準 `zlib` のみで標準 ZIP（Deflate/Store、UTF-8 ファイル名フラグ対応）にまとめる。出力先は `-o` / `--output`（省略時は `<site-dir>.zip`）。 |
-| `php mghstudio/index.php unpack <file.zip> <dest-dir>` | ZIP を展開し、パストラバーサル拒否・CRC 検証・`conf/mghsite.json`（`configVer: "2.0.0"`・`site` オブジェクト）の存在および JSON 構文検証を行う。 |
+| `php mghstudio/index.php unpack <file.zip> <dest-dir>` | ZIP を展開し、パストラバーサル拒否・CRC 検証・`conf/mghsite.json`（`configVer: "2.1.0"` または互換 `"2.0.0"`・`site` オブジェクト）の存在および JSON 構文検証を行う。 |
 
 ### 8.3 画面レイアウトと操作仕様
 
@@ -447,10 +494,10 @@ MergeHtml/
   - 選択中レコードの基本属性・カスタムキー・`contents` パターン一覧を表示し、参照ファイルを「テンプレート（`template`）」「コンテント（`content*` 等）」「バナー（`banner*` および使用テンプレート内の `mgh:BANNER` 参照）」「インポート（テンプレート／コンテント内の `mgh:IMPORT` 参照）」の 4 分類に分けてクリック可能なリンクで表示する。未作成ファイルには警告と「作成」ボタンを出す。
   - 「編集」モードではフォーム編集（`option` オブジェクトの `true` / `false` チェックボックス編集、`<datalist>` による `template/`・`contents/` ファイル候補サジェスト、任意キーの追加削除）を行える。
 - **右側ペイン（5 モード切替）**：
-  1. **結合ページプレビュー**：`mghcore` でマージした完成ページを `iframe` で表示する。表示幅切替（全幅 / PC 1200px / Tablet 768px / Mobile 390px）、マージ後 HTML ソース表示切替、別タブ表示を備える。フォームタグ（`mgh:FORM`）は `mghform.js` の `sessionStorage` による状態保持・画面間共有がそのまま動作する。
+  1. **結合ページプレビュー**：`mghcore` でマージした完成ページを `iframe` で表示する。表示幅切替（`Full` / `PC` / `Tablet` / `Mobile`、`?device=` クエリおよび `responsive` ブレイクポイント連動）、マージ後 HTML ソース表示切替、別タブ表示を備える。フォームタグ（`mgh:FORM`）は `mghform.js` の `sessionStorage` による状態保持・画面間共有がそのまま動作する。
   2. **個別ファイル表示・編集**（左下リンクまたはファイル一覧から編集可能ファイルを選択時）：「プレビュー」「ソース編集」「分割表示」の 3 タブと相対パスコピーバーを備える。プレビューでは `<base>` で相対パスを解決し、テンプレートは置換タグ（`mgh:`）と範囲マーカー（`mgh-st:` / `mgh-ed:`）の別色バッジ表示切替、バナー（`mgh-st:BANNER`〜`mgh-ed:BANNER`）は項目別カード表示を行う。ソース編集は **Ace Editor** によるシンタックスハイライト、構文チェック＆警告付き保存確認モーダル、改行・半角空白・タブの個別可視化トグル、`Ctrl+S` 保存（UTF-8）、`docTypeRule` 適合警告に対応する。分割表示は縦／横レイアウト切替、ドラッグリサイザー、プレビュー幅の自動フィットに対応する。
-  3. **設定管理画面（2 種別タブ）**：サイト固有（`mghsite.json`）・`mghstudio`（`mghstudio.json`）の 2 種類の設定ファイル（[config-spec.ja.md](config-spec.ja.md)）をタブ切替でカテゴリ別階層フォーム表示・編集し、パス項目には解決済み絶対パスと存在確認、および `replaceWord` 用キー・値テーブルエディタを提供する。
-  4. **リリース管理画面**：公開先別のリリースコンフィグセット（`mghstudio/conf/releases/<name>.json`）の一覧・作成・編集・複製・削除と、「リリースパッケージ作成」ボタン（内部で `POST /api/releases/build` から現在選択中の UI 言語を `--lang=<lang>` として `mghtool release` を実行し、出力先パス・生成ファイル数・実行ログを表示のうえ、正常完了時に出力フォルダを OS のファイルエクスプローラー〔Windows: `explorer` / macOS: `open` / Linux: `xdg-open`〕で自動表示。自動テスト時は抑止可能）を提供する。
+  3. **設定管理画面（2 種別タブ）**：サイト固有（`mghsite.json`：`site.templateTablet`・`site.templateMobile`・`responsive` ブレイクポイント含む）・`mghstudio`（`mghstudio.json`）の 2 種類の設定ファイル（[config-spec.ja.md](config-spec.ja.md)）をタブ切替でカテゴリ別階層フォーム表示・編集し、パス項目には解決済み絶対パスと存在確認、および `replaceWord` 用キー・値テーブルエディタを提供する。旧バージョン `2.0.0` の設定を開いた場合は `2.1.0` へのアップグレード確認（`POST /api/config/upgrade`）を表示する。
+  4. **リリース管理画面**：公開先別のリリースコンフィグセット（`mghstudio/conf/releases/<name>.json`）の一覧・作成・編集・複製・削除を提供する。各セットで **動的ページ**（`release.type: "dynamic"`、PHP サーバー用 1 フォルダ完結パッケージ）と **静的ページ**（`release.type: "static"`、`mghtool merge` 相当の静的 HTML 出力）を切り替えられ、選択形式に応じて設定項目が切り替わる。実行ボタン（内部で `POST /api/releases/build` から現在選択中の UI 言語を `--lang=<lang>` として `mghtool release` を実行）は、出力先パス・生成ファイル数・実行ログを表示のうえ、正常完了時に出力フォルダを OS のファイルエクスプローラー〔Windows: `explorer` / macOS: `open` / Linux: `xdg-open`〕で自動表示する（自動テスト時は抑止可能）。
   5. **汎用ファイル閲覧ビュー**：ファイル一覧タブで画像や非 HTML テキスト・設定ファイル等を選択した際に、画像プレビュー・読み取り専用テキスト表示・バイナリ情報表示（`mghsite.json` 選択時は「設定管理で開く」ボタン）を提供する。
 - **診断パネル（ドロワー）**：`check -gcr` 相当のエラー・警告一覧を表示し、各項目クリックで該当グループ・コンテンツノードへジャンプする。
 
@@ -503,6 +550,7 @@ sequenceDiagram
 | `/api/sites` | GET / POST / DELETE | 管理サイト一覧の取得、サイトパッケージの新規作成（自動切替）、確認フラグ（`confirm: true`）付きの安全なサイト削除 |
 | `/api/sites/switch` | POST | サーバー再起動なしで編集対象サイトを切り替え、監視対象・SSE を同期 |
 | `/api/config`（`?scope=site\|studio`） | GET / PUT | 2 種類の設定ファイル（`mghsite.json`・`mghstudio.json`）それぞれの取得・型検証付き保存 |
+| `/api/config/upgrade` | POST | 旧バージョン（`2.0.0`）の設定ファイルを最新（`2.1.0`）へ変換・保存（`scope`: `site` / `studio` / `all`） |
 | `/api/releases`・`/api/releases/detail` | GET / POST / PUT / DELETE | リリースコンフィグセット（`mghstudio/conf/releases/*.json`）の一覧・詳細・保存・削除 |
 | `/api/releases/build` | POST | `mghtool release` を実行して 1 フォルダ完結パッケージを生成し、完了時にエクスプローラーで出力先を表示 |
 | `/api/table` | GET / PUT | `mghtable.json` 全体の取得・検証付き保存 |
@@ -516,7 +564,7 @@ sequenceDiagram
 | `/api/focus` | POST | CLI（`open`）から表示中 GUI へ対象ページ・素材・設定画面への切替を通知 |
 | `/api/shutdown` | POST | CLI（`stop`）からバックグラウンド起動中サーバーを安全に停止 |
 | `/api/events` | GET (SSE) | ファイル変更通知およびフォーカス指示のリアルタイム配信 |
-| `/preview/mgh?contentid=<id>`・`/preview/<pageid>`・`/preview/<pageid>/<contentid>` | GET | `mghcore`（通常プレビューは `writeState: true` で `runtime/data/` のカウンタ・ログ・ランキングを更新、`raw=1` は `writeState: false` の生 HTML、ファビコン未設定時は `favicon.svg` を補完）。フォーム状態は `mghform.js` の `sessionStorage` でクライアント保持する |
+| `/preview/mgh?contentid=<id>`・`/preview/<pageid>`・`/preview/<pageid>/<contentid>` | GET | `mghcore`（通常プレビューは `writeState: true` で `runtime/data/` のカウンタ・ログ・ランキングを更新、`raw=1` は `writeState: false` の生 HTML、ファビコン未設定時は `favicon.svg` を補完）。`?device=pc\|tablet\|mobile` で表示デバイスを指定可能。フォーム状態は `mghform.js` の `sessionStorage` でクライアント保持する |
 | `/preview/search?q=<query>` | GET | サイト内全文検索のプレビュー結果 HTML を返却（`writeState: false`） |
 | `/preview/favicon.svg`、`/preview/favicon.ico`、`/preview/favicon.png` | GET | サイト独自ファビコンがあれば優先し、未配置時は Merge HTML メインロゴ SVG を配信 |
 | `/preview/mghform.js`、`/preview/mghmenu.js`、`/preview/mghmenu.css`、`/preview/mghsearch.css`、`/preview/mghselector.css`、`/preview/mghselector.js` | GET | `mgh:FORM`・`mgh:MENU`・`mgh:SEARCH`・`mgh:SELECTOR` 用のコア内蔵外部アセット（`mghcore/assets/`）を配信 |

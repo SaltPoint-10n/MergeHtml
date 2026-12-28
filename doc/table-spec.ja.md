@@ -5,7 +5,7 @@
 
 | キー | 型 / 必須条件 | 設定例 | 用途・注意事項 |
 | --- | --- | --- | --- |
-| `version` | string / 必須 | `2.0.0` | CLI の `version` で表示する管理テーブルのバージョン。 |
+| `version` | string / 必須 | `2.1.0` | CLI の `version` で表示する管理テーブルのバージョン。 |
 | `groups` | array of object / 必須 | 下記参照 | グループ定義の配列。先頭に `level: 0`・`groupid: "root"` を 1 件配置し、親の直後に子孫を並べる。 |
 | `pages` | array of object / 必須 | 下記参照 | ページ定義の配列。各ページは `contents` ハッシュに 1 つ以上のコンテンツパターン（`contentid` キー）を持つ。 |
 
@@ -30,7 +30,9 @@
 | --- | --- | --- | --- |
 | `groupid` | string / 必須 | 例 `guide` | 所属グループの `groupid`。 |
 | `pageid` | string / 必須 | 例 `top`、`guide001` | ページを一意に識別する ID。URL や静的出力ファイル名となるため `/`・`\`・制御文字・OS 予約名を含めない。 |
-| `template` | string / 条件付き必須 | 例 `${template}/page.html` | `docRoot` 基準のテンプレートファイルパス（ページ単位）。`${template}` は設定読込時に展開される（旧 `${TEMPLATE}` も互換展開）。全 `contents.<contentid>` に `template` を指定している場合は省略可。 |
+| `template` | string / 条件付き必須 | 例 `${template}/page.html` | `docRoot` 基準の PC／既定テンプレートファイルパス（ページ単位）。`${template}` は設定読込時に展開される（旧 `${TEMPLATE}` も互換展開）。全 `contents.<contentid>` に `template` を指定している場合は省略可。 |
+| `templateTablet` | string / 任意 | 例 `${template}/page_tablet.html` | ページ単位のタブレット向けテンプレート上書きパス（v2.1.0 追加。省略時は `site.templateTablet` のディレクトリ置換 → PC テンプレートへフォールバック）。 |
+| `templateMobile` | string / 任意 | 例 `${template}/page_mobile.html` | ページ単位のモバイル向けテンプレート上書きパス（v2.1.0 追加。省略時は `site.templateMobile` のディレクトリ置換 → タブレット → PC テンプレートへフォールバック）。 |
 | `option` | object / 任意 | `{}` | 表示フラグのオブジェクト（各キー省略時は `false`）。`hideInMenu`: `true` の場合、メニュー一覧から隠す（前後ページ移動と直接 URL アクセスは対象に含む）。 |
 | `width` | integer / 任意 | `200` | メニューバー内のページ項目の幅（px）。コンテンツ側で上書き可。 |
 | `contents` | object / 必須（1 件以上） | 下記参照 | `contentid`（例 `"ja"`, `"en"`）をキーとするコンテンツパターンのハッシュテーブル。キーとなる `contentid` も URL や静的出力ファイル名となるため `/`・`\`・制御文字・OS 予約名を含めない。 |
@@ -52,7 +54,7 @@
 
 ```json
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "groups": [
     {"level": 0, "parent": "", "groupid": "root", "caption": "トップ", "url": "<!-- mgh:CONTENT type=\"url\" target=\"top\" -->", "target": "_top"},
     {"level": 1, "parent": "root", "groupid": "guide", "caption": "案内", "option": {"menuDropdown": false, "menuBarPages": false, "groupMenuPages": true}, "width": 120, "url": "<!-- mgh:CONTENT type=\"url\" target=\"top\" -->", "target": "_top"}

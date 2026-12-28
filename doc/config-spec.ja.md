@@ -3,9 +3,9 @@
 Merge HTML の設定は、目的に応じて以下の **基本 3 種類＋リリースコンフィグセット（計 4 種類の UTF-8 JSON ファイル）** にて管理します。
 
 - `conf/mghsystem.json` および `conf/mghtool.json` は廃止しました。
-  - システムバージョン・設定フォーマットバージョンは [mghcore/config.php](../mghcore/config.php) の PHP 定数（`MGH_SYSTEM_VER = '2.0.2'`, `MGH_CONFIG_VER = '2.0.0'`）で管理します。
+  - システムバージョン・設定フォーマットバージョンは [mghcore/config.php](../mghcore/config.php) の PHP 定数（`MGH_SYSTEM_VER = '2.1.0'`, `MGH_CONFIG_VER = '2.1.0'`, `MGH_COMPAT_CONFIG_VERS = ['2.0.0']`）で管理します。
   - `mghtool` は設定ファイルを持たず、起動パラメータ（`--site`・`--output`/`-o`・`--encode`/`-e`・`--lang`/`-l`）と既定値（出力先: カレント `./html`、文字コード: `UTF-8`、表示言語: `en`）で完結します。
-- **すべての設定 JSON には、先頭に `"configVer": "2.0.0"` を必須記載**します。`MGH_CONFIG_VER` と一致しない場合（未記載含む）はサポート外バージョンエラーとして読み込みを拒否します。
+- **すべての設定 JSON には、先頭に `"configVer": "2.1.0"` を必須記載**します（後方互換として旧バージョン `"2.0.0"` も `MGH_COMPAT_CONFIG_VERS` 経由でそのまま読み込み可能）。サポート外バージョンまたは未記載の場合はエラーとして読み込みを拒否します。
 - 設定キーおよび設定値内のプレースホルダー（`${docRoot}`・`${webRoot}`・`${dataDir}`・`${template}`）はすべて **camelCase** に統一しています。
 
 | 種別 | 配置ファイル | 役割 |
@@ -84,7 +84,7 @@ MergeHtml/
 
 | カテゴリ | キー | 型 / 必須 | 設定例 | 用途・注意事項 |
 | --- | --- | --- | --- | --- |
-| ルート | `configVer` | string / 必須 | `"2.0.0"` | 設定スキーマバージョン（`MGH_CONFIG_VER` と一致必須）。 |
+| ルート | `configVer` | string / 必須 | `"2.1.0"` | 設定スキーマバージョン（`MGH_CONFIG_VER` `"2.1.0"` または互換 `"2.0.0"`）。 |
 | `server` | `origin` | string / 必須 | `"http://127.0.0.1:5000"` | 公開先オリジン（スキーム＋ホスト＋任意ポート）。 |
 | `server` | `siteDir` | string / 必須 | `"../sites"` | 単一サイトフォルダまたは複数サイト格納親フォルダ。 |
 | `server` | `dataDir` | string / 任意 | `"../data"` | 永続データルート（省略時は各サイト内 `runtime/`）。 |
@@ -100,7 +100,7 @@ MergeHtml/
 
 ```json
 {
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "origin": "http://127.0.0.1:5000",
     "siteDir": "../sites",
@@ -123,7 +123,7 @@ MergeHtml/
 
 ```json
 {
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "origin": "https://example.sakura.ne.jp",
     "siteDir": "../sites",
@@ -149,7 +149,7 @@ MergeHtml/
 
 ```json
 {
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "upperLevelAccess": false
   },
@@ -191,7 +191,7 @@ MergeHtml/
 
 | カテゴリ | キー | 型 / 必須 | 設定例 | 用途・注意事項 |
 | --- | --- | --- | --- | --- |
-| ルート | `configVer` | string / 必須 | `"2.0.0"` | 設定スキーマバージョン。 |
+| ルート | `configVer` | string / 必須 | `"2.1.0"` | 設定スキーマバージョン（互換 `"2.0.0"` 可）。 |
 | `server` | `host` | string / 必須 | `"127.0.0.1"` | 待受ホスト（セキュリティ保護のため `127.0.0.1` 固定）。 |
 | `server` | `port` | integer / 必須 | `5173` | CLI `--port` 省略時の既定待受ポート（`1024`〜`65535`）。 |
 | `server` | `autoPort` | boolean / 必須 | `true` | ポート使用中時に空きポートを自動採番するかどうか。 |
@@ -211,7 +211,7 @@ MergeHtml/
 
 ```json
 {
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "host": "127.0.0.1",
     "port": 5173,
@@ -247,16 +247,19 @@ MergeHtml/
 
 | カテゴリ | キー | 型 / 必須 | 設定例 | 用途・注意事項 |
 | --- | --- | --- | --- | --- |
-| ルート | `configVer` | string / 必須 | `"2.0.0"` | 設定スキーマバージョン。 |
+| ルート | `configVer` | string / 必須 | `"2.1.0"` | 設定スキーマバージョン（互換 `"2.0.0"` 可）。 |
 | `site` | `endpoint` | string / 必須 | `"/sample"` | サイトの URL パスプレフィックス（ドメインルート時は `""`）。 |
 | `site` | `topPage` | string / 必須 | `"/index.html"` | エンドポイント基準のトップページパス。 |
 | `site` | `docRoot` | string / 必須 | `".."` | `contents/`・`template/` を置くサイトルート（`MGH_DOC_ROOT` で上書き可）。 |
 | `site` | `webAssetRoot` | string / 任意 | `""` | 公開素材ルート（空文字時は `docRoot`）。 |
 | `site` | `tableFile` | string / 任意 | `"mghtable.json"` | 管理テーブル JSON（省略時は同ディレクトリの `mghtable.json`）。 |
-| `site` | `template` | string / 必須 | `"./template/sample"` | `docRoot` 基準のテンプレートディレクトリ（`${template}` に展開）。 |
+| `site` | `template` | string / 必須 | `"./template/sample"` | `docRoot` 基準の PC／既定テンプレートディレクトリ（`${template}` に展開）。 |
+| `site` | `templateTablet` | string / 任意 | `""` | タブレット向けテンプレートディレクトリ基準パス（v2.1.0 追加。省略時は PC テンプレートへフォールバック）。 |
+| `site` | `templateMobile` | string / 任意 | `""` | モバイル向けテンプレートディレクトリ基準パス（v2.1.0 追加。省略時はタブレット → PC テンプレートへフォールバック）。 |
 | `site` | `defaultTitle` | string / 必須 | `"サンプルサイト"` | 既定タイトル（空文字時はテンプレートの `<title>`）。 |
 | `site` | `docTypeRule` | string / 任意 | `"^<!DOCTYPE html>$"` | 取り込む本文先頭行の PCRE2 正規表現（空文字で無効）。 |
 | `site` | `writeState` | boolean / 任意 | `true` | Web 公開時のアクセスカウンタ・バナー位置・日別アクセスログ・アクセス集計の自動更新を有効にする。`false` にするとアクセスカウンタの加算やアクセス集計が行われない（保存済みデータの読み取り表示のみ）。 |
+| `responsive` | `enabled` / `tabletMaxWidth` / `mobileMaxWidth` | bool / int / int（任意・v2.1.0） | `true` / `1024` / `767` | レスポンシブ CSS ブレイクポイント設定（旧 `2.0.0` では既定値を自動適用）。Mobile（`<= mobileMaxWidth`）・Tablet（`mobileMaxWidth + 1`〜`tabletMaxWidth`）・PC（`> tabletMaxWidth`）の境界を定義する（`mobileMaxWidth < tabletMaxWidth`）。 |
 | `pathConvert` | `img` / `background` / `href` / `url` / `absolute` | boolean / 必須 | `true` / `true` / `true` / `true` / `false` | HTML 属性・CSS `url()` のパス変換と相対/絶対出力制御。 |
 | `replaceWord` | `<正規表現>: <置換文字列>` | object / 任意 | `{}` | 全タグ展開後の正規表現置換辞書（値の HTML 特殊文字はエスケープ）。 |
 | `counter` | `file` / `useCookie` / `ipRestriction` / `commaSeparate` / `fixedNumber` | string / bool×3 / int（すべて必須） | `"../runtime/data/counter.dat"` 等 | アクセスカウンタ状態ファイル・重複防止・書式設定（`fixedNumber` は `0` 以上の整数）。 |
@@ -267,7 +270,7 @@ MergeHtml/
 
 ```json
 {
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "site": {
     "endpoint": "/reference",
     "topPage": "/index.html",
@@ -275,9 +278,16 @@ MergeHtml/
     "webAssetRoot": "",
     "tableFile": "mghtable.json",
     "template": "./template/reference",
+    "templateTablet": "",
+    "templateMobile": "",
     "defaultTitle": "Merge HTML リファレンス",
     "docTypeRule": "^<!DOCTYPE html>$",
     "writeState": true
+  },
+  "responsive": {
+    "enabled": true,
+    "tabletMaxWidth": 1024,
+    "mobileMaxWidth": 767
   },
   "pathConvert": {
     "img": true,
@@ -311,28 +321,32 @@ MergeHtml/
 
 ## 4. リリースコンフィグセット（`mghstudio/conf/releases/<name>.json`）
 
-`mghstudio` の「リリース」ビューで公開先ごとに複数管理し、`php mghtool/index.php release --config=<path>` へ渡して 1 フォルダ完結の公開パッケージを生成するための設定ファイルです。
+`mghstudio` の「リリース」ビューで公開先ごとに複数管理し、`php mghtool/index.php release --config=<path>` へ渡して動的サーバー用 1 フォルダ完結パッケージ（`release.type: "dynamic"`）または静的 HTML 出力（`release.type: "static"`）を生成するための設定ファイルです。
 
 | カテゴリ | キー | 型 / 必須 | 設定例 | 用途・注意事項 |
 | --- | --- | --- | --- | --- |
-| ルート | `configVer` | string / 必須 | `"2.0.0"` | 設定スキーマバージョン。 |
-| `release` | `name` / `description` / `outputDir` / `httpsRedirect` | string（GUI 必須・CLI 任意） / string（任意） / string（任意） / boolean（任意） | `"sakura-prod"`, `"../../../dist/sakura-prod"`, `true` | コンフィグセット名（`[A-Za-z0-9._-]+`、CLI 省略時はファイル名）・メモ・既定出力先（省略時は `dist/<name>`）・`.htaccess` HTTPS 転送有無（CLI 省略時 `false`、Studio 保存時既定 `true`）。 |
-| `server` | `origin` / `dataDir` / `upperLevelAccess` | string（条件付き必須） / string（任意） / boolean（任意） | `"https://example.sakura.ne.jp"`, `"../data"`, `false` | 公開先オリジン（全 `sites[]` に個別 `origin` がない場合は必須）・永続データルート（既定 `"../data"`）・上位階層アクセス制御（既定 `false`）。 |
-| `sites[]` | `siteDir` / `enabled` / `default`（任意） / `id`（任意） / `endpoint`（任意） / `origin`（任意） | string（必須） / boolean（任意） / boolean（任意） / string（任意） / string（任意） / string（任意） | `"../../../sites/tutorial"`, `true`, `true`, `""` | 公開対象サイト一覧。`enabled` 省略時は `true`、`default` は同一ホストにつき最大 1 サイトまで `true` 指定可（ルート `/` アクセス時にそのサイトへリダイレクト、省略時・既定なし時は 404）、`id`（CLI 対応・`[A-Za-z0-9._-]+`）省略時は `siteDir` 末尾名、`endpoint` 省略時は各サイトの `mghsite.json` を参照。 |
-| `log` | `file` / `maxSize` | string（任意） / integer（任意） | `"../logs/mghserver.log"` / `1024000` | 公開用 `mghserver.json` へ出力する診断ログ設定（既定 `"../logs/mghserver.log"` / `1024000`、Studio 保存時は `1024` 以上）。 |
-| `lock` | `dir` / `retryCount` / `waitTime` / `timeOut` | string / int / num / num（すべて任意） | `"${dataDir}/locks"` 等 | 公開用 `mghserver.json` へ出力する排他ロック設定（既定 `"${dataDir}/locks"` / `50` / `0.2` / `10`）。 |
+| ルート | `configVer` | string / 必須 | `"2.1.0"` | 設定スキーマバージョン（互換 `"2.0.0"` 可）。 |
+| `release` | `name` / `type` / `description` / `outputDir` / `httpsRedirect` | string（GUI 必須・CLI 任意） / string（任意） / string（任意） / string（任意） / boolean（任意・動的時） | `"sakura-prod"`, `"dynamic"` \| `"static"`, `"../../../dist/sakura-prod"`, `true` | コンフィグセット名（`[A-Za-z0-9._-]+`、CLI 省略時はファイル名）・出力形式（`"dynamic"` または `"static"`、省略時は `"dynamic"`）・メモ・既定出力先（省略時は `dist/<name>`）・`.htaccess` HTTPS 転送有無（動的時のみ。CLI 省略時 `false`、Studio 保存時既定 `true`）。 |
+| `server`（動的時） | `origin` / `dataDir` / `upperLevelAccess` | string（条件付き必須） / string（任意） / boolean（任意） | `"https://example.sakura.ne.jp"`, `"../data"`, `false` | 公開先オリジン（全 `sites[]` に個別 `origin` がない場合は必須）・永続データルート（既定 `"../data"`）・上位階層アクセス制御（既定 `false`）。 |
+| `sites[]`（動的時） | `siteDir` / `enabled` / `default`（任意） / `id`（任意） / `endpoint`（任意） / `origin`（任意） | string（必須） / boolean（任意） / boolean（任意） / string（任意） / string（任意） / string（任意） | `"../../../sites/tutorial"`, `true`, `true`, `""` | 公開対象サイト一覧。`enabled` 省略時は `true`、`default` は同一ホストにつき最大 1 サイトまで `true` 指定可（ルート `/` アクセス時にそのサイトへリダイレクト、省略時・既定なし時は 404）、`id`（CLI 対応・`[A-Za-z0-9._-]+`）省略時は `siteDir` 末尾名、`endpoint` 省略時は各サイトの `mghsite.json` を参照。 |
+| `log`（動的時） | `file` / `maxSize` | string（任意） / integer（任意） | `"../logs/mghserver.log"` / `1024000` | 公開用 `mghserver.json` へ出力する診断ログ設定（既定 `"../logs/mghserver.log"` / `1024000`、Studio 保存時は `1024` 以上）。 |
+| `lock`（動的時） | `dir` / `retryCount` / `waitTime` / `timeOut` | string / int / num / num（すべて任意） | `"${dataDir}/locks"` 等 | 公開用 `mghserver.json` へ出力する排他ロック設定（既定 `"${dataDir}/locks"` / `50` / `0.2` / `10`）。 |
+| `static`（静的時） | `pack` / `clear` / `sites[]`（`siteDir`, `mode`, `groupId`, `targetId`） | boolean（任意） / boolean（任意） / array（必須） | `pack: true`, `clear: false`, `sites: [{ siteDir: "../../../sites/reference", mode: "all" }]` | 静的 HTML 出力（`mghtool merge` 相当）の共通オプション（`-p` 参照素材パック既定 `true`、`-c` 出力先事前クリア既定 `false`）と、サイト別設定一覧（`"all"`=`-a` / `"group"`=`-g` / `"target"`=単一ページまたは `pageid/contentid`）。出力先は常に `<outputDir>/<サイト名>/` 配下へ生成される。 |
 
 > [!NOTE]
 > - `sites[]` 内の `endpoint` を省略した場合は対象サイトの `conf/mghsite.json` の `site.endpoint` がそのまま使われ、明示指定した場合（例：`""` でドメインルート公開）はその値で公開用 `mghserver.json` 側の上書き設定を出力します。
+> - **バージョン互換**: 現在の最新設定バージョンは `2.1.0` です。互換対象として旧バージョン `2.0.0` の設定ファイルもそのまま読み込み・編集・配信できます（`mghstudio` では旧バージョンを開いた際に `2.1.0` への変換確認を表示します）。
+> - **`mghsite.json`（v2.1.0 追加）**: `site.templateTablet` / `site.templateMobile`（デバイス別テンプレート基準パス）、および `responsive` セクション（`enabled`: boolean、`tabletMaxWidth`: int 既定 `1024`、`mobileMaxWidth`: int 既定 `767`、`mobileMaxWidth < tabletMaxWidth`）を追加しました。
 > - `mghtool release` が生成する `conf/mghserver.json` は、全サイトが `enabled: true`・`default` 指定なし・`endpoint` 上書きなし・`origin` 同一の場合は**基本形式**、それ以外は**拡張形式（`sites[]`）**を自動選択して出力します。
 
 #### 記述例（`mghstudio/conf/releases/sakura-prod.json`）
 
 ```json
 {
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "release": {
     "name": "sakura-prod",
+    "type": "dynamic",
     "description": "さくらのレンタルサーバ本番公開用",
     "outputDir": "../../../dist/sakura-prod",
     "httpsRedirect": true
