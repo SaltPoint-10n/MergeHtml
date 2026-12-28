@@ -30,8 +30,8 @@
     <tr>
       <td><code>configVer</code></td>
       <td>String / <strong>Required</strong></td>
-      <td>Fixed <code>"2.0.0"</code></td>
-      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>).</td>
+      <td><code>"2.1.0"</code> (compat: <code>"2.0.0"</code>)</td>
+      <td>Configuration schema version. Must match <code>MGH_CONFIG_VER</code> (<code>"2.1.0"</code>); legacy <code>"2.0.0"</code> is also accepted for backward compatibility.</td>
     </tr>
     <tr>
       <td><code>site.endpoint</code></td>
@@ -67,7 +67,19 @@
       <td><code>site.template</code></td>
       <td>String / <strong>Required</strong></td>
       <td>Path relative to <code>docRoot</code> (e.g., <code>"./template/reference"</code>)</td>
-      <td>Template directory expanded for the <code>${template}</code> placeholder in the management table.</td>
+      <td>Template directory expanded for the <code>${template}</code> placeholder in the management table (PC / common default).</td>
+    </tr>
+    <tr>
+      <td><code>site.templateTablet</code></td>
+      <td>String / Optional</td>
+      <td>Path relative to <code>docRoot</code> (default <code>""</code>)</td>
+      <td>Template directory preferred for tablet devices. Falls back to <code>site.template</code> when empty or when a file is missing.</td>
+    </tr>
+    <tr>
+      <td><code>site.templateMobile</code></td>
+      <td>String / Optional</td>
+      <td>Path relative to <code>docRoot</code> (default <code>""</code>)</td>
+      <td>Template directory preferred for mobile devices. Falls back to <code>site.templateTablet</code> &rarr; <code>site.template</code> when empty or missing.</td>
     </tr>
     <tr>
       <td><code>site.defaultTitle</code></td>
@@ -272,9 +284,47 @@
   </tbody>
 </table>
 
+<h2>6. <code>responsive</code> Section (Responsive Settings, v2.1.0)</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">Key</th>
+      <th style="white-space: nowrap;">Type / Required</th>
+      <th>Default / Allowed Values</th>
+      <th>Description &amp; Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>responsive.enabled</code></td>
+      <td>Boolean / Optional</td>
+      <td><code>true</code> / <code>false</code> (default <code>true</code>)</td>
+      <td>Enables automatic injection of responsive CSS (<code>data-mgh-responsive-css="1"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>responsive.tabletMaxWidth</code></td>
+      <td>Integer / Optional</td>
+      <td><code>1</code> or greater (default <code>1024</code>)</td>
+      <td>Maximum viewport width (px) for tablet layout. Widths above this value use PC layout.</td>
+    </tr>
+    <tr>
+      <td><code>responsive.mobileMaxWidth</code></td>
+      <td>Integer / Optional</td>
+      <td><code>1</code> or greater and less than <code>tabletMaxWidth</code> (default <code>767</code>)</td>
+      <td>Maximum viewport width (px) for mobile layout. <code>mobileMaxWidth + 1</code> through <code>tabletMaxWidth</code> use tablet layout.</td>
+    </tr>
+  </tbody>
+</table>
+
 <h2>Example (<code>sites/reference/conf/mghsite.json</code>)</h2>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "site": {
     "endpoint": "/reference",
     "topPage": "/index.html",
@@ -282,6 +332,8 @@
     "webAssetRoot": "",
     "tableFile": "mghtable.json",
     "template": "./template/reference",
+    "templateTablet": "",
+    "templateMobile": "",
     "defaultTitle": "Merge HTML Reference",
     "docTypeRule": "^&lt;!DOCTYPE html&gt;$",
     "writeState": true
@@ -310,6 +362,11 @@
     "reportFile": "../runtime/data/access_report.dat",
     "sumDays": 7,
     "excludeContents": ["top"]
+  },
+  "responsive": {
+    "enabled": true,
+    "tabletMaxWidth": 1024,
+    "mobileMaxWidth": 767
   }
 }</code></pre>
 <!-- mgh-ed:BODY -->

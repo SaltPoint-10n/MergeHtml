@@ -30,8 +30,8 @@
     <tr>
       <td><code>configVer</code></td>
       <td>String / <strong>Required</strong></td>
-      <td>Fixed <code>"2.0.0"</code></td>
-      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>).</td>
+      <td><code>"2.1.0"</code> (compat: <code>"2.0.0"</code>)</td>
+      <td>Configuration schema version. Must match <code>MGH_CONFIG_VER</code> (<code>"2.1.0"</code>); legacy <code>"2.0.0"</code> is also accepted for backward compatibility.</td>
     </tr>
     <tr>
       <td><code>release.name</code></td>
@@ -166,7 +166,7 @@
 
 <h2>Example (<code>mghstudio/conf/releases/sakura-prod.json</code>)</h2>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "release": {
     "name": "sakura-prod",
     "description": "Production deployment for Sakura Rental Server",

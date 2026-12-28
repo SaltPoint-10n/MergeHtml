@@ -1,5 +1,5 @@
 {
-    "configVer": "2.0.0",
+    "configVer": "2.1.0",
     "site": {
         "endpoint": "/reference",
         "topPage": "/index.html",
@@ -7,9 +7,11 @@
         "webAssetRoot": "",
         "tableFile": "mghtable.json",
         "template": "./template/reference",
-        "defaultTitle": "Merge HTML 2.0.0 reference",
+        "defaultTitle": "Merge HTML 2.1.0 reference",
         "docTypeRule": "^<!DOCTYPE html>$",
-        "writeState": true
+        "writeState": true,
+        "templateTablet": "./template/reference_tablet",
+        "templateMobile": "./template/reference_mobile"
     },
     "pathConvert": {
         "img": true,
@@ -40,5 +42,10 @@
         "excludeContents": [
             "top"
         ]
+    },
+    "responsive": {
+        "enabled": true,
+        "tabletMaxWidth": 1024,
+        "mobileMaxWidth": 767
     }
 }

@@ -7,11 +7,11 @@
 <body>
 <!-- mgh-st:BODY -->
 <p>
-  Merge HTML 2.0.0 の設定は、責務と運用スコープに応じて <strong>基本 3 種類＋リリースコンフィグセット（計 4 種類の UTF-8 JSON ファイル）</strong> と、サイトごとの管理テーブル（<code>mghtable.json</code>）で管理します。
+  Merge HTML 2.1.0 の設定は、責務と運用スコープに応じて <strong>基本 3 種類＋リリースコンフィグセット（計 4 種類の UTF-8 JSON ファイル）</strong> と、サイトごとの管理テーブル（<code>mghtable.json</code>）で管理します。
 </p>
 
 <ul>
-  <li>すべての設定 JSON の先頭には <code>"configVer": "2.0.0"</code> の記載が必須です（未記載・不一致の場合は読み込みを拒否します）。</li>
+  <li>すべての設定 JSON の先頭には <code>"configVer": "2.1.0"</code> の記載が必須です（旧 <code>"2.0.0"</code> は後方互換として読み込み可能で、<code>mghstudio</code> から <code>2.1.0</code> へ変換できます）。</li>
   <li>キー名およびプレースホルダー（<code>${docRoot}</code>・<code>${webRoot}</code>・<code>${dataDir}</code>・<code>${template}</code>）はすべて <code>camelCase</code> に統一されています。</li>
   <li>旧構成の <code>conf/mghsystem.json</code> および <code>conf/mghtool.json</code> は廃止されました。バージョンはコア定数、CLI（<code>mghtool</code>）は起動パラメータと既定値で完結します。</li>
 </ul>

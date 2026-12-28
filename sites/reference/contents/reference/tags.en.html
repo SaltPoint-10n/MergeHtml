@@ -14,6 +14,7 @@
 <ul>
   <li><strong>Case-insensitive</strong> — Prefixes (<code>mgh-st:</code> / <code>mgh-ed:</code> / <code>mgh:</code>), tag names, attribute names, and keyword values (<code>bar</code>, <code>open</code>, <code>total</code>, etc.) are recognized regardless of case (file paths, table values, and display labels preserve case).</li>
   <li><strong>Quotation marks (both <code>"</code> and <code>'</code> supported)</strong> — Attribute values can be enclosed in either double quotes or single quotes. Inside HTML attributes, such as <code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code>, using single quotes <code>'</code> prevents syntax warnings in editors.</li>
+  <li><strong>Common responsive attributes (v2.1.0)</strong> — All 9 output tags support <code>device="all|pc|tablet|mobile"</code> (comma-separated) and <code>hide="pc|tablet|mobile"</code>, controlling visibility according to the <code>responsive</code> breakpoints (<code>tabletMaxWidth</code> / <code>mobileMaxWidth</code>) in <code>mghsite.json</code>.</li>
   <li><strong>Named attributes only</strong> — Legacy positional argument syntax (<code>&lt;=</code>) and legacy standalone tag names (<code>MENU_BAR</code>, <code>SEARCH_BOX</code>, etc.) have been removed.</li>
 </ul>
 
@@ -21,8 +22,9 @@
 <ol>
   <li>Load template HTML (stripping <code>mgh-st:COMMENT</code> to <code>mgh-ed:COMMENT</code>) and rewrite relative asset paths inside the template</li>
   <li>Iteratively expand <code>mgh:CONTENT</code> (<code>title</code> / <code>body</code> / <code>value</code>), <code>mgh:IMPORT</code>, and <code>mgh:GROUP</code> (supports nesting, up to 100 passes)</li>
-  <li>Expand <code>mgh:MENU</code>, <code>mgh:ACCESS</code>, <code>mgh:BANNER</code>, <code>mgh:SEARCH</code>, and <code>mgh:FORM</code></li>
+  <li>Expand <code>mgh:MENU</code>, <code>mgh:ACCESS</code>, <code>mgh:BANNER</code>, <code>mgh:SEARCH</code>, <code>mgh:SELECTOR</code>, and <code>mgh:FORM</code></li>
   <li>Expand URLs for <code>mgh:CONTENT type="url" target="..."</code></li>
+  <li>Inject responsive breakpoint CSS (<code>data-mgh-responsive-css="1"</code>)</li>
   <li>Apply regex replacements via <code>replaceWord</code> in <code>mghsite.json</code> (replacement values are HTML-escaped)</li>
 </ol>
 

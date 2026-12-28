@@ -18,7 +18,7 @@
 
 <h2>Building a Release Package (<code>mghtool release</code> / Batch Launcher)</h2>
 <p>
-  First create a release config set per deployment target (<code>mghstudio/conf/releases/&lt;name&gt;.json</code>, <code>configVer: "2.0.0"</code>) in the "Release" tab of <code>mghstudio</code>, then build the release package with <code>mghtool release</code> (<code>mghstudio/</code>, <code>mghtool/</code>, and <code>runtime/</code> are automatically excluded).
+  First create a release config set per deployment target (<code>mghstudio/conf/releases/&lt;name&gt;.json</code>, <code>configVer: "2.1.0"</code>) in the "Release" tab of <code>mghstudio</code>, then build the release package with <code>mghtool release</code> (<code>mghstudio/</code>, <code>mghtool/</code>, and <code>runtime/</code> are automatically excluded).
 </p>
 
 <pre><code># Windows (batch launcher)
@@ -35,7 +35,7 @@
 ├─ public/
 │  ├─ index.php            # Web entry point
 │  └─ .htaccess
-├─ conf/mghserver.json     # Production server config (configVer: "2.0.0") + protective .htaccess
+├─ conf/mghserver.json     # Production server config (configVer: "2.1.0") + protective .htaccess
 ├─ app/                    # mghcore/, mghserver/, vendor/ + protective .htaccess
 ├─ sites/&lt;site&gt;/           # Target sites (runtime/ and html/ excluded) + protective .htaccess
 ├─ data/                   # Persistent data skeleton (counters, logs, form_state) + protective .htaccess

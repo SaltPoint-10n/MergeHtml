@@ -41,8 +41,8 @@
     <tr>
       <td><code>configVer</code></td>
       <td>String / <strong>Required</strong></td>
-      <td>Fixed <code>"2.0.0"</code></td>
-      <td>Configuration schema version. Must strictly match <code>MGH_CONFIG_VER</code> (<code>"2.0.0"</code>); missing or mismatched values cause a load error.</td>
+      <td><code>"2.1.0"</code> (compat: <code>"2.0.0"</code>)</td>
+      <td>Configuration schema version. Must match <code>MGH_CONFIG_VER</code> (<code>"2.1.0"</code>); legacy <code>"2.0.0"</code> is also accepted for backward compatibility.</td>
     </tr>
     <tr>
       <td><code>server.origin</code></td>
@@ -165,7 +165,7 @@
 
 <h3>1. Local Preview (<code>conf/mghserver.json</code>)</h3>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "origin": "http://127.0.0.1:5000",
     "siteDir": "../sites",
@@ -185,7 +185,7 @@
 
 <h3>2. Production — Basic Format (<code>MGH_HOME/conf/mghserver.json</code>)</h3>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "origin": "https://example.sakura.ne.jp",
     "siteDir": "../sites",
@@ -206,7 +206,7 @@
 
 <h3>3. Production — Extended Format (Multi-Domain &amp; <code>endpoint</code> Override)</h3>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "server": {
     "upperLevelAccess": false
   },

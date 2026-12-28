@@ -7,7 +7,7 @@
 <body>
 <!-- mgh-st:BODY -->
 <p>
-  Merge HTML 2.0.0 は、<strong>PHP 8.3 ランタイムと依存ライブラリを同梱したポータブル ZIP パッケージ</strong>として配布しています。PHP や Composer を別途インストールする必要はなく、ZIP を展開するだけですぐに <code>mghstudio</code>・<code>mghtool</code>・<code>mghserver</code> を利用できます。
+  Merge HTML 2.1.0 は、<strong>PHP 8.3 ランタイムと依存ライブラリを同梱したポータブル ZIP パッケージ</strong>として配布しています。PHP や Composer を別途インストールする必要はなく、ZIP を展開するだけですぐに <code>mghstudio</code>・<code>mghtool</code>・<code>mghserver</code> を利用できます。
 </p>
 
 <h2>1. ポータブル ZIP パッケージを展開する</h2>
@@ -24,17 +24,17 @@
   <tbody>
     <tr>
       <td>Windows 10 / 11 (x64)</td>
-      <td><code>MergeHtml-2.0.0-win-x64.zip</code></td>
+      <td><code>MergeHtml-2.1.0-win-x64.zip</code></td>
       <td><code>MergeHtmlStudio.bat</code> / <code>bin\mghtool.bat</code></td>
     </tr>
     <tr>
       <td>macOS (Apple Silicon)</td>
-      <td><code>MergeHtml-2.0.0-macos-arm64.zip</code></td>
+      <td><code>MergeHtml-2.1.0-macos-arm64.zip</code></td>
       <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
     </tr>
     <tr>
       <td>macOS (Intel)</td>
-      <td><code>MergeHtml-2.0.0-macos-x64.zip</code></td>
+      <td><code>MergeHtml-2.1.0-macos-x64.zip</code></td>
       <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
     </tr>
   </tbody>
@@ -49,7 +49,7 @@
 │  ├─ mghtool(.bat)                     # CLI ラッパー（check / merge / serve / release）
 │  └─ mghstudio(.bat)                   # GUI CLI ラッパー
 ├─ runtime/php/                         # 同梱 PHP 8.3 ランタイム（php.ini 設定済み）
-├─ conf/mghserver.json                  # ローカル確認用サーバー設定（configVer: "2.0.0"）
+├─ conf/mghserver.json                  # ローカル確認用サーバー設定（configVer: "2.1.0"）
 ├─ sites/
 │  ├─ reference/                        # リファレンスサイト（このサイト）
 │  └─ tutorial/                         # 全 mgh タグ実動チュートリアルサイト
@@ -77,7 +77,7 @@
 
 <h2>3. 最小構成のサイトを作成する</h2>
 <p>
-  GUI 上部の <strong>「+ サイト」</strong> ボタン、または CLI の <code>mghstudio init</code> を使うと、サイトパッケージ規約（<code>configVer: "2.0.0"</code>）に沿った最小構成を一括作成できます。
+  GUI 上部の <strong>「+ サイト」</strong> ボタン、または CLI の <code>mghstudio init</code> を使うと、サイトパッケージ規約（<code>configVer: "2.1.0"</code>）に沿った最小構成を一括作成できます。
 </p>
 
 <h3>Windows</h3>
@@ -90,7 +90,7 @@
 
 <pre><code>sites/mysample/
 ├─ conf/
-│  ├─ mghsite.json        # サイト固有設定（configVer: "2.0.0", docRoot: ".."）
+│  ├─ mghsite.json        # サイト固有設定（configVer: "2.1.0", docRoot: ".."）
 │  └─ mghtable.json       # グループとページの定義
 ├─ contents/
 │  ├─ welcome.html        # 本文 HTML

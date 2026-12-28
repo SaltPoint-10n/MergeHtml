@@ -1,5 +1,5 @@
 {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "groups": [
         {
             "level": 0,
@@ -238,6 +238,8 @@
             "groupid": "top",
             "pageid": "top",
             "template": "${template}/top.html",
+            "templateTablet": "./template/reference_tablet/top.html",
+            "templateMobile": "./template/reference_mobile/top.html",
             "contents": {
                 "en": {
                     "caption": "Home",
@@ -262,6 +264,8 @@
             "groupid": "guide",
             "pageid": "guide_overview",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "What is Merge HTML?",
@@ -282,6 +286,8 @@
             "groupid": "guide",
             "pageid": "guide_quickstart",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Install & Build Your First Page",
@@ -302,6 +308,8 @@
             "groupid": "guide",
             "pageid": "guide_workflow",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Workflow from Authoring to Publishing",
@@ -322,6 +330,8 @@
             "groupid": "studio",
             "pageid": "studio_overview",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "mghstudio Overview & Screen Layout",
@@ -342,6 +352,8 @@
             "groupid": "studio",
             "pageid": "studio_editing",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Tree Editing, Preview & Configuration",
@@ -362,6 +374,8 @@
             "groupid": "studio",
             "pageid": "studio_packaging",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Packaging & VS Code Integration",
@@ -382,6 +396,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tags",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "mgh Tags Overview",
@@ -402,6 +418,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_content",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Content (mgh:CONTENT)",
@@ -422,6 +440,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_import",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Import (mgh:IMPORT)",
@@ -442,6 +462,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_group",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Group (mgh:GROUP)",
@@ -462,6 +484,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_menu",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Menu (mgh:MENU)",
@@ -482,6 +506,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_access",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Access Counter & Report (mgh:ACCESS)",
@@ -502,6 +528,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_banner",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Banner (mgh:BANNER)",
@@ -522,6 +550,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_search",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Built-in Site Search (mgh:SEARCH)",
@@ -542,6 +572,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_form",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Form (mgh:FORM)",
@@ -562,6 +594,8 @@
             "groupid": "ref_tags",
             "pageid": "ref_tag_selector",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Selector (mgh:SELECTOR)",
@@ -582,6 +616,8 @@
             "groupid": "ref_config",
             "pageid": "ref_config",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Configuration Files Overview",
@@ -602,6 +638,8 @@
             "groupid": "ref_config",
             "pageid": "ref_config_server",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "mghserver Configuration (mghserver.json)",
@@ -622,6 +660,8 @@
             "groupid": "ref_config",
             "pageid": "ref_config_studio",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "mghstudio Configuration (mghstudio.json)",
@@ -642,6 +682,8 @@
             "groupid": "ref_config",
             "pageid": "ref_config_release",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Release Config Sets (releases/*.json)",
@@ -662,6 +704,8 @@
             "groupid": "ref_site",
             "pageid": "ref_site",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Site Structure Overview",
@@ -682,6 +726,8 @@
             "groupid": "ref_site",
             "pageid": "ref_config_site",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Site-Specific Configuration (mghsite.json)",
@@ -702,6 +748,8 @@
             "groupid": "ref_site",
             "pageid": "ref_table",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "Management Table (mghtable.json)",
@@ -722,6 +770,8 @@
             "groupid": "ref_cli",
             "pageid": "ref_cli",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "CLI Tool Overview (mghtool)",
@@ -742,6 +792,8 @@
             "groupid": "ref_cli",
             "pageid": "ref_cli_check",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "check Command",
@@ -762,6 +814,8 @@
             "groupid": "ref_cli",
             "pageid": "ref_cli_merge",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "merge Command",
@@ -782,6 +836,8 @@
             "groupid": "ref_cli",
             "pageid": "ref_cli_serve",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "serve Command",
@@ -802,6 +858,8 @@
             "groupid": "ref_cli",
             "pageid": "ref_cli_release",
             "template": "${template}/doc_group.html",
+            "templateTablet": "./template/reference_tablet/doc_group.html",
+            "templateMobile": "./template/reference_mobile/doc_group.html",
             "contents": {
                 "en": {
                     "caption": "release Command",
@@ -822,6 +880,8 @@
             "groupid": "deploy",
             "pageid": "deploy_static",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Static HTML Publishing",
@@ -842,6 +902,8 @@
             "groupid": "deploy",
             "pageid": "deploy_server",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Dynamic Publishing with mghserver (Single-Folder Deploy)",
@@ -862,6 +924,8 @@
             "groupid": "deploy",
             "pageid": "deploy_state",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "State Files, Rankings, and File Locking",
@@ -882,6 +946,8 @@
             "groupid": "demo",
             "pageid": "demo_showcase",
             "template": "${template}/doc.html",
+            "templateTablet": "./template/reference_tablet/doc.html",
+            "templateMobile": "./template/reference_mobile/doc.html",
             "contents": {
                 "en": {
                     "caption": "Live Feature Demo (All mgh Tags Showcase)",

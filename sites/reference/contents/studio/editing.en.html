@@ -61,7 +61,8 @@
   <p class="diagram-caption">Switch between site-specific settings and mghstudio settings via tabs, and edit safely using structured forms</p>
 </div>
 <ul>
-  <li><strong>Two Configuration Tabs</strong> — From "Config" in the header, switch tabs to edit site-specific settings (<code>mghsite.json</code>) and GUI settings (<code>mghstudio.json</code>). Form helpers prevent configuration mistakes, including <code>docRoot</code> path existence checks, <code>pathConvert</code> toggles, and table editing for <code>replaceWord</code>.</li>
+  <li><strong>Two Configuration Tabs</strong> — From "Config" in the header, switch tabs to edit site-specific settings (<code>mghsite.json</code>) and GUI settings (<code>mghstudio.json</code>). Form helpers prevent configuration mistakes, including <code>docRoot</code> path existence checks, <code>pathConvert</code> toggles, table editing for <code>replaceWord</code>, and <code>responsive</code> settings (<code>tabletMaxWidth</code> / <code>mobileMaxWidth</code>).</li>
+  <li><strong>Legacy Version Upgrade Prompt (<code>2.0.0</code> &rarr; <code>2.1.0</code>)</strong> — When opening a configuration file with <code>configVer: "2.0.0"</code>, an upgrade prompt appears in the Config panel so you can safely migrate to <code>2.1.0</code> with the new defaults.</li>
   <li><strong>Separation of Production Server Config</strong> — Production <code>mghserver.json</code> settings and deployment targets are managed separately per release config set from the "Release" view in the header.</li>
 </ul>
 

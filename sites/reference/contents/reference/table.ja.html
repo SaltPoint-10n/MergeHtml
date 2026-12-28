@@ -12,7 +12,7 @@
 
 <h2>基本構造</h2>
 <pre><code>{
-  "version": "2.0.0",
+  "version": "2.1.0",
   "groups": [
     {
       "level": 0,
@@ -162,7 +162,17 @@
     <tr>
       <td style="white-space: nowrap;"><code>template</code></td>
       <td style="white-space: nowrap;">必須</td>
-      <td>使用するテンプレート HTML のパス（<code>${template}/doc.html</code> など）。ページ内の全コンテンツパターンで共有します。</td>
+      <td>使用するテンプレート HTML のパス（<code>${template}/doc.html</code> など）。ページ内の全コンテンツパターンで共有します（PC / 共通既定）。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>templateTablet</code></td>
+      <td style="white-space: nowrap;">任意（v2.1.0）</td>
+      <td>タブレット判定時に優先使用するページ単位のテンプレート HTML パス（例: <code>./template/reference_tablet/doc.html</code>）。省略時は <code>mghsite.json</code> の <code>site.templateTablet</code> → <code>template</code> へフォールバックします。</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>templateMobile</code></td>
+      <td style="white-space: nowrap;">任意（v2.1.0）</td>
+      <td>モバイル判定時に優先使用するページ単位のテンプレート HTML パス（例: <code>./template/reference_mobile/doc.html</code>）。省略時は <code>mghsite.json</code> の <code>site.templateMobile</code> → タブレット → <code>template</code> の順にフォールバックします。</td>
     </tr>
     <tr>
       <td style="white-space: nowrap;"><code>option</code></td>

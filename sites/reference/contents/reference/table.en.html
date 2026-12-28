@@ -12,7 +12,7 @@
 
 <h2>Basic Structure</h2>
 <pre><code>{
-  "version": "2.0.0",
+  "version": "2.1.0",
   "groups": [
     {
       "level": 0,
@@ -162,7 +162,17 @@
     <tr>
       <td style="white-space: nowrap;"><code>template</code></td>
       <td style="white-space: nowrap;">Required</td>
-      <td>Path to the template HTML file (e.g., <code>${template}/doc.html</code>). Shared across all content patterns in the page.</td>
+      <td>Path to the template HTML file (e.g., <code>${template}/doc.html</code>). Shared across all content patterns in the page (PC / common default).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>templateTablet</code></td>
+      <td style="white-space: nowrap;">Optional (v2.1.0)</td>
+      <td>Per-page template HTML path preferred for tablet devices (e.g., <code>./template/reference_tablet/doc.html</code>). When omitted, falls back to <code>site.templateTablet</code> in <code>mghsite.json</code> &rarr; <code>template</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>templateMobile</code></td>
+      <td style="white-space: nowrap;">Optional (v2.1.0)</td>
+      <td>Per-page template HTML path preferred for mobile devices (e.g., <code>./template/reference_mobile/doc.html</code>). When omitted, falls back to <code>site.templateMobile</code> in <code>mghsite.json</code> &rarr; tablet &rarr; <code>template</code>.</td>
     </tr>
     <tr>
       <td style="white-space: nowrap;"><code>option</code></td>

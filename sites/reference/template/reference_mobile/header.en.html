@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Common Header (Mobile)</title>
+</head>
+<body>
+<!-- mgh-st:BODY -->
+<header class="site-header" id="page-top">
+  <nav class="header-nav" aria-label="Global navigation">
+    <div class="container">
+      <!-- mgh:MENU type="bar" mobile_mode="hamburger" hamburger_label="Menu" hamburger_pos="right" -->
+    </div>
+  </nav>
+  <div class="container">
+    <div class="header-top">
+      <div class="header-counter" aria-label="Access counter">
+        <span>Total <strong><!-- mgh:ACCESS type="count" range="total" --></strong></span>
+        <span>Yesterday <strong><!-- mgh:ACCESS type="count" range="yesterday" --></strong></span>
+        <span>Today <strong><!-- mgh:ACCESS type="count" range="today" --></strong></span>
+      </div>
+      <a class="brand" href="<!-- mgh:CONTENT type='url' target='top' -->">
+        <img class="brand-logo" src="../reference/images/logo.svg" alt="Merge HTML" width="34" height="34">
+        <div>
+          <p class="brand-title">Merge HTML 2.1.0</p>
+          <p class="brand-subtitle">PHP 8.3 Reference &amp; Sample Site</p>
+        </div>
+      </a>
+      <div class="header-lang" aria-label="Language selector">
+        <!-- mgh:SELECTOR selectkey="contentid" type="dropdown" class="header-lang-switch" selectkeys="en:English,ja:日本語" -->
+      </div>
+      <div class="header-search">
+        <!-- mgh:SEARCH type="box" placeholder="Search reference..." button="Search" -->
+      </div>
+    </div>
+  </div>
+</header>
+<!-- mgh-ed:BODY -->
+</body>
+</html>

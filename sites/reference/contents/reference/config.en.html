@@ -7,11 +7,11 @@
 <body>
 <!-- mgh-st:BODY -->
 <p>
-  Merge HTML 2.0.0 manages configuration according to responsibility and operational scope using <strong>3 core types + release config sets (4 types of UTF-8 JSON files in total)</strong> and a per-site management table (<code>mghtable.json</code>).
+  Merge HTML 2.1.0 manages configuration according to responsibility and operational scope using <strong>3 core types + release config sets (4 types of UTF-8 JSON files in total)</strong> and a per-site management table (<code>mghtable.json</code>).
 </p>
 
 <ul>
-  <li>Every configuration JSON file MUST begin with <code>"configVer": "2.0.0"</code> (files where it is missing or mismatched are rejected on load).</li>
+  <li>Every configuration JSON file MUST begin with <code>"configVer": "2.1.0"</code> (legacy <code>"2.0.0"</code> remains readable for backward compatibility and can be upgraded to <code>2.1.0</code> in <code>mghstudio</code>).</li>
   <li>All key names and placeholders (<code>${docRoot}</code>, <code>${webRoot}</code>, <code>${dataDir}</code>, <code>${template}</code>) are standardized in <code>camelCase</code>.</li>
   <li>The legacy <code>conf/mghsystem.json</code> and <code>conf/mghtool.json</code> files have been removed. The version is defined as a core constant, and the CLI (<code>mghtool</code>) operates solely with launch parameters and built-in defaults.</li>
 </ul>

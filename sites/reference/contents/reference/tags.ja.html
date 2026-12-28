@@ -14,6 +14,7 @@
 <ul>
   <li><strong>大文字・小文字を区別しない</strong> — プレフィックス（<code>mgh-st:</code> / <code>mgh-ed:</code> / <code>mgh:</code>）・タグ名・属性名・キーワード値（<code>bar</code>・<code>open</code>・<code>total</code> 等）は大文字・小文字を問わず認識されます（ファイルパス・テーブル値・表示ラベルは大文字小文字を保持）。</li>
   <li><strong>引用符（<code>"</code> / <code>'</code> 両対応）</strong> — 属性値は二重引用符・単一引用符のどちらも使用できます。<code>&lt;a href="&lt;!-- mgh:CONTENT type='url' target='top' --&gt;"&gt;</code> のように HTML 属性内では単一引用符 <code>'</code> を使うとエディタ上の構文エラーを防げます。</li>
+  <li><strong>レスポンシブ共通属性（v2.1.0）</strong> — 出力系 9 タグはいずれも <code>device="all|pc|tablet|mobile"</code>（カンマ区切り可）と <code>hide="pc|tablet|mobile"</code> に対応しており、<code>mghsite.json</code> の <code>responsive</code> 設定（<code>tabletMaxWidth</code> / <code>mobileMaxWidth</code>）に応じて表示・非表示を切り替えられます。</li>
   <li><strong>名前付き属性のみ対応</strong> — 旧バージョンの位置引数構文（<code>&lt;=</code>）や旧個別タグ名（<code>MENU_BAR</code>・<code>SEARCH_BOX</code> 等）は廃止されています。</li>
 </ul>
 
@@ -21,8 +22,9 @@
 <ol>
   <li>テンプレート HTML 読み込み（<code>mgh-st:COMMENT</code>〜<code>mgh-ed:COMMENT</code> の除去）およびテンプレート内アセットのパス変換</li>
   <li><code>mgh:CONTENT</code>（<code>title</code> / <code>body</code> / <code>value</code>）・<code>mgh:IMPORT</code>・<code>mgh:GROUP</code> の反復展開（入れ子対応・最大 100 パス）</li>
-  <li><code>mgh:MENU</code>・<code>mgh:ACCESS</code>・<code>mgh:BANNER</code>・<code>mgh:SEARCH</code>・<code>mgh:FORM</code> の展開</li>
+  <li><code>mgh:MENU</code>・<code>mgh:ACCESS</code>・<code>mgh:BANNER</code>・<code>mgh:SEARCH</code>・<code>mgh:SELECTOR</code>・<code>mgh:FORM</code> の展開</li>
   <li><code>mgh:CONTENT type="url" target="..."</code> の URL 展開</li>
+  <li>レスポンシブ CSS（<code>data-mgh-responsive-css="1"</code>）の自動注入</li>
   <li><code>mghsite.json</code> の <code>replaceWord</code> による正規表現置換（置換値は HTML エスケープ）</li>
 </ol>
 

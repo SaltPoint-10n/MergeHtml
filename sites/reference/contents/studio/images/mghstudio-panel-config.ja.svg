@@ -59,7 +59,7 @@
 
     <text x="44" y="274" class="mono" font-size="10" fill="#475569">configVer</text>
     <rect x="132" y="260" width="90" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
-    <text x="142" y="275" class="mono" font-size="10" fill="#475569">2.0.0</text>
+    <text x="142" y="275" class="mono" font-size="10" fill="#475569">2.1.0</text>
     <text x="232" y="275" class="ui" font-size="9.5" fill="#64748b">保存時にスキーマ検証を実施</text>
 
     <!-- 右カード: パス変換・置換ルール -->

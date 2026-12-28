@@ -18,7 +18,7 @@
 
 <h2>公開パッケージの生成（<code>mghtool release</code>・バッチ起動）</h2>
 <p>
-  あらかじめ <code>mghstudio</code> の「リリース」タブで公開先別のリリースコンフィグセット（<code>mghstudio/conf/releases/&lt;name&gt;.json</code>、<code>configVer: "2.0.0"</code>）を作成し、<code>mghtool release</code> で公開パッケージを生成します（<code>mghstudio/</code>・<code>mghtool/</code>・<code>runtime/</code> は自動で除外されます）。
+  あらかじめ <code>mghstudio</code> の「リリース」タブで公開先別のリリースコンフィグセット（<code>mghstudio/conf/releases/&lt;name&gt;.json</code>、<code>configVer: "2.1.0"</code>）を作成し、<code>mghtool release</code> で公開パッケージを生成します（<code>mghstudio/</code>・<code>mghtool/</code>・<code>runtime/</code> は自動で除外されます）。
 </p>
 
 <pre><code># Windows（バッチ起動）
@@ -35,7 +35,7 @@
 ├─ public/
 │  ├─ index.php            # Web エントリポイント
 │  └─ .htaccess
-├─ conf/mghserver.json     # 公開用サーバー設定（configVer: "2.0.0"）+ 保護 .htaccess
+├─ conf/mghserver.json     # 公開用サーバー設定（configVer: "2.1.0"）+ 保護 .htaccess
 ├─ app/                    # mghcore/・mghserver/・vendor/ + 保護 .htaccess
 ├─ sites/&lt;site&gt;/           # 対象サイト（runtime/・html/ 除外）+ 保護 .htaccess
 ├─ data/                   # 永続データ空枠（カウンタ・ログ・form_state）+ 保護 .htaccess

@@ -30,8 +30,8 @@
     <tr>
       <td><code>configVer</code></td>
       <td>文字列 / <strong>必須</strong></td>
-      <td><code>"2.0.0"</code> 固定</td>
-      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.0.0"</code>）と厳密一致が必須です。</td>
+      <td><code>"2.1.0"</code>（旧 <code>"2.0.0"</code> 後方互換）</td>
+      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.1.0"</code>）と一致する必要があります（旧 <code>"2.0.0"</code> も互換読み込み可）。</td>
     </tr>
     <tr>
       <td><code>site.endpoint</code></td>
@@ -67,7 +67,19 @@
       <td><code>site.template</code></td>
       <td>文字列 / <strong>必須</strong></td>
       <td><code>docRoot</code> 基準の相対パス（例: <code>"./template/reference"</code>）</td>
-      <td>管理テーブル内の <code>${template}</code> プレースホルダーに展開されるテンプレートディレクトリ。</td>
+      <td>管理テーブル内の <code>${template}</code> プレースホルダーに展開されるテンプレートディレクトリ（PC / 共通既定）。</td>
+    </tr>
+    <tr>
+      <td><code>site.templateTablet</code></td>
+      <td>文字列 / 任意</td>
+      <td><code>docRoot</code> 基準の相対パス（既定 <code>""</code>）</td>
+      <td>タブレット判定時に優先使用するテンプレートディレクトリ。空文字や対象ファイル不在時は <code>site.template</code> にフォールバックします。</td>
+    </tr>
+    <tr>
+      <td><code>site.templateMobile</code></td>
+      <td>文字列 / 任意</td>
+      <td><code>docRoot</code> 基準の相対パス（既定 <code>""</code>）</td>
+      <td>モバイル判定時に優先使用するテンプレートディレクトリ。空文字や対象ファイル不在時は <code>site.templateTablet</code> → <code>site.template</code> の順にフォールバックします。</td>
     </tr>
     <tr>
       <td><code>site.defaultTitle</code></td>
@@ -272,9 +284,47 @@
   </tbody>
 </table>
 
+<h2>6. <code>responsive</code> セクション（レスポンシブ設定・v2.1.0）</h2>
+<table>
+  <colgroup>
+    <col style="width: 176px;">
+    <col style="width: 125px;">
+    <col style="width: 25%;">
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="white-space: nowrap;">キー</th>
+      <th style="white-space: nowrap;">型 / 必須</th>
+      <th>既定値・許容条件</th>
+      <th>説明・注意事項</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>responsive.enabled</code></td>
+      <td>真偽値 / 任意</td>
+      <td><code>true</code> / <code>false</code>（既定 <code>true</code>）</td>
+      <td>レスポンシブ CSS の自動注入（<code>data-mgh-responsive-css="1"</code>）を有効にします。</td>
+    </tr>
+    <tr>
+      <td><code>responsive.tabletMaxWidth</code></td>
+      <td>整数 / 任意</td>
+      <td><code>1</code> 以上（既定 <code>1024</code>）</td>
+      <td>タブレット判定の最大画面幅（px）。この幅を超える画面は PC 扱いになります。</td>
+    </tr>
+    <tr>
+      <td><code>responsive.mobileMaxWidth</code></td>
+      <td>整数 / 任意</td>
+      <td><code>1</code> 以上かつ <code>tabletMaxWidth</code> 未満（既定 <code>767</code>）</td>
+      <td>モバイル判定の最大画面幅（px）。<code>mobileMaxWidth + 1</code> 〜 <code>tabletMaxWidth</code> がタブレット扱いになります。</td>
+    </tr>
+  </tbody>
+</table>
+
 <h2>記述例（<code>sites/reference/conf/mghsite.json</code>）</h2>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "site": {
     "endpoint": "/reference",
     "topPage": "/index.html",
@@ -282,6 +332,8 @@
     "webAssetRoot": "",
     "tableFile": "mghtable.json",
     "template": "./template/reference",
+    "templateTablet": "",
+    "templateMobile": "",
     "defaultTitle": "Merge HTML リファレンス",
     "docTypeRule": "^&lt;!DOCTYPE html&gt;$",
     "writeState": true
@@ -310,6 +362,11 @@
     "reportFile": "../runtime/data/access_report.dat",
     "sumDays": 7,
     "excludeContents": ["top"]
+  },
+  "responsive": {
+    "enabled": true,
+    "tabletMaxWidth": 1024,
+    "mobileMaxWidth": 767
   }
 }</code></pre>
 <!-- mgh-ed:BODY -->

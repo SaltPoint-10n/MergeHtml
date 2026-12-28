@@ -7,7 +7,7 @@
 <body>
 <!-- mgh-st:BODY -->
 <p>
-  Merge HTML 2.0.0 is distributed as a <strong>portable ZIP package bundled with the PHP 8.3 runtime and all dependencies</strong>. You do not need to install PHP or Composer separately—simply extract the ZIP archive to start using <code>mghstudio</code>, <code>mghtool</code>, and <code>mghserver</code> right away.
+  Merge HTML 2.1.0 is distributed as a <strong>portable ZIP package bundled with the PHP 8.3 runtime and all dependencies</strong>. You do not need to install PHP or Composer separately—simply extract the ZIP archive to start using <code>mghstudio</code>, <code>mghtool</code>, and <code>mghserver</code> right away.
 </p>
 
 <h2>1. Extract the Portable ZIP Package</h2>
@@ -24,17 +24,17 @@
   <tbody>
     <tr>
       <td>Windows 10 / 11 (x64)</td>
-      <td><code>MergeHtml-2.0.0-win-x64.zip</code></td>
+      <td><code>MergeHtml-2.1.0-win-x64.zip</code></td>
       <td><code>MergeHtmlStudio.bat</code> / <code>bin\mghtool.bat</code></td>
     </tr>
     <tr>
       <td>macOS (Apple Silicon)</td>
-      <td><code>MergeHtml-2.0.0-macos-arm64.zip</code></td>
+      <td><code>MergeHtml-2.1.0-macos-arm64.zip</code></td>
       <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
     </tr>
     <tr>
       <td>macOS (Intel)</td>
-      <td><code>MergeHtml-2.0.0-macos-x64.zip</code></td>
+      <td><code>MergeHtml-2.1.0-macos-x64.zip</code></td>
       <td><code>MergeHtmlStudio.command</code> / <code>bin/mghtool</code></td>
     </tr>
   </tbody>
@@ -49,7 +49,7 @@
 │  ├─ mghtool(.bat)                     # CLI wrapper (check / merge / serve / release)
 │  └─ mghstudio(.bat)                   # GUI CLI wrapper
 ├─ runtime/php/                         # Bundled PHP 8.3 runtime (with php.ini configured)
-├─ conf/mghserver.json                  # Local preview server config (configVer: "2.0.0")
+├─ conf/mghserver.json                  # Local preview server config (configVer: "2.1.0")
 ├─ sites/
 │  ├─ reference/                        # Reference site (this site)
 │  └─ tutorial/                         # Live tutorial site showcasing all mgh tags
@@ -77,7 +77,7 @@
 
 <h2>3. Create a Minimal Site</h2>
 <p>
-  Use the <strong>"+ Site"</strong> button at the top of the GUI, or run <code>mghstudio init</code> from the CLI, to scaffold a minimal site conforming to the site package convention (<code>configVer: "2.0.0"</code>).
+  Use the <strong>"+ Site"</strong> button at the top of the GUI, or run <code>mghstudio init</code> from the CLI, to scaffold a minimal site conforming to the site package convention (<code>configVer: "2.1.0"</code>).
 </p>
 
 <h3>Windows</h3>
@@ -90,7 +90,7 @@
 
 <pre><code>sites/mysample/
 ├─ conf/
-│  ├─ mghsite.json        # Site-specific config (configVer: "2.0.0", docRoot: "..")
+│  ├─ mghsite.json        # Site-specific config (configVer: "2.1.0", docRoot: "..")
 │  └─ mghtable.json       # Group and page definitions
 ├─ contents/
 │  ├─ welcome.html        # Content HTML

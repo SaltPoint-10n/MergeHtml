@@ -30,8 +30,8 @@
     <tr>
       <td><code>configVer</code></td>
       <td>文字列 / <strong>必須</strong></td>
-      <td><code>"2.0.0"</code> 固定</td>
-      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.0.0"</code>）と厳密一致が必須です。</td>
+      <td><code>"2.1.0"</code>（旧 <code>"2.0.0"</code> 後方互換）</td>
+      <td>設定スキーマバージョン。<code>MGH_CONFIG_VER</code>（<code>"2.1.0"</code>）と一致する必要があります（旧 <code>"2.0.0"</code> も互換読み込み可）。</td>
     </tr>
     <tr>
       <td><code>release.name</code></td>
@@ -166,7 +166,7 @@
 
 <h2>記述例（<code>mghstudio/conf/releases/sakura-prod.json</code>）</h2>
 <pre><code>{
-  "configVer": "2.0.0",
+  "configVer": "2.1.0",
   "release": {
     "name": "sakura-prod",
     "description": "さくらのレンタルサーバ本番公開用",

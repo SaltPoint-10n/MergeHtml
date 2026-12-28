@@ -1,0 +1,92 @@
+/* ========== Merge HTML リファレンス タブレット専用スタイルシート ========== */
+.header-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand lang"
+    "search counter";
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 0;
+}
+
+.header-utilities {
+  display: contents;
+}
+
+.brand {
+  grid-area: brand;
+  min-width: 0;
+}
+
+.header-lang {
+  grid-area: lang;
+  justify-self: end;
+}
+
+.header-search {
+  grid-area: search;
+  width: 100%;
+  min-width: 0;
+}
+
+.header-counter {
+  grid-area: counter;
+  justify-self: end;
+}
+
+.header-nav .mgh-menu-wrap {
+  padding: 0;
+}
+
+.mgh-expander-btn {
+  border-color: var(--mgh-border-strong);
+  color: var(--mgh-text);
+  background-color: var(--mgh-surface);
+}
+
+.mgh-expander-btn:hover {
+  border-color: var(--mgh-primary);
+  color: var(--mgh-primary-dark);
+  background-color: var(--mgh-primary-soft);
+}
+
+.hero-inner,
+.widget-grid,
+.doc-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero-inner > *,
+.widget-grid > *,
+.doc-layout > * {
+  min-width: 0;
+}
+
+.hero-inner {
+  gap: 24px;
+}
+
+.doc-layout {
+  gap: 20px;
+  padding: 20px 0 40px;
+}
+
+.doc-sidebar {
+  order: 0;
+  gap: 12px;
+}
+
+.doc-sidebar .sidebar-box:last-child {
+  display: none;
+}
+
+.doc-body table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
